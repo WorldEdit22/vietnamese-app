@@ -2,17 +2,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fold, esc, BOOK, QUESTION } from '../js/html.js';
 
-test('search folding: Swedish letters match what a Turkish keyboard can type', () => {
+test('search folding: Vietnamese tone marks and letters fold to plain ones', () => {
+  assert.equal(fold('Cà Phê'), 'ca phe');
+  assert.equal(fold('ĐÂU'), 'dau');
+  assert.equal(fold('đi'), 'di');
+  assert.equal(fold('Ổ bánh mì'), 'o banh mi');
+  assert.equal(fold('muỗng'), 'muong');
+});
+
+test('search folding: Swedish letters fold too', () => {
+  assert.equal(fold('Får'), 'far');
   assert.equal(fold('Här'), fold('har'));
   assert.equal(fold('ÖL'), 'ol');
   assert.equal(fold('Åka'), 'aka');
   assert.equal(fold('idé'), 'ide');
-});
-
-test('search folding: Turkish letters fold too, and the dotted capital İ', () => {
-  assert.equal(fold('Işık'), 'isik');
-  assert.equal(fold('İstanbul'), 'istanbul');
-  assert.equal(fold('çğşü'), 'cgsu');
 });
 
 test('esc escapes HTML, and the book and question icons are SVGs', () => {

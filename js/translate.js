@@ -1,4 +1,4 @@
-// Turkish ⇄ Swedish through Google Translate's free web endpoint (no key, no AI).
+// Swedish ⇄ Vietnamese through Google Translate's free web endpoint (no key, no AI).
 // The endpoint is unofficial: if it ever stops working, MyMemory is the planned backup.
 
 import { T } from './metin.js';
@@ -9,7 +9,7 @@ export const FAILED = T.translator.failed;
 
 export class TranslateError extends Error {}
 
-export const other = (lang) => (lang === 'tr' ? 'sv' : 'tr');
+export const other = (lang) => (lang === 'vi' ? 'sv' : 'vi');
 
 export const translateUrl = (text, from) =>
   `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${other(from)}&dt=t&q=${encodeURIComponent(text)}`;

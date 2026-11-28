@@ -68,9 +68,9 @@ const sayButton = (text) => `<button class="say" data-say="${esc(text)}" aria-la
 
 // ---------- speech ----------
 
-function swedishVoice() {
+function vietnameseVoice() {
   if (!('speechSynthesis' in window)) return null;
-  return speechSynthesis.getVoices().find((v) => (v.lang || '').toLowerCase().startsWith('sv')) || null;
+  return speechSynthesis.getVoices().find((v) => (v.lang || '').toLowerCase().startsWith('vi')) || null;
 }
 
 // iPhone and iPad (iPadOS reports itself as a Mac with touch).
@@ -80,12 +80,14 @@ const isAppleTouch = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.pl
 let soundHintShown = false;
 
 function speak(text) {
-  if (!('speechSynthesis' in window)) return;
+  if (!('speechSynthesis' in window)) return toast(T.noVoice, 4000);
   speechSynthesis.cancel();
+  // Another language's voice would read Vietnamese wrongly, so without a Vietnamese one nothing is spoken.
+  const v = vietnameseVoice();
+  if (!v) return toast(T.noVoice, 4000);
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'sv-SE';
-  const v = swedishVoice();
-  if (v) u.voice = v;
+  u.lang = 'vi-VN';
+  u.voice = v;
   u.rate = 0.9;
   if (isAppleTouch && !soundHintShown) {
     soundHintShown = true;
@@ -659,13 +661,13 @@ sheet.addEventListener('click', (e) => {
   if (e.target === sheet) sheet.close();
 });
 
-// ---------- translator (Google Translate, Turkish ⇄ Swedish) ----------
+// ---------- translator (Google Translate, Swedish ⇄ Vietnamese) ----------
 //
 // A second window that opens on top of anything, the sheet included; closing it
 // returns to what was below. Text and direction last while the app is open.
 
 const translator = $('#translator');
-const trState = { text: '', from: 'tr', result: '', resultFor: '', error: null }; // resultFor: the text `result` translates
+const trState = { text: '', from: 'sv', result: '', resultFor: '', error: null }; // resultFor: the text `result` translates
 let trSeq = 0; // bumped on every change, so a late answer to older text is dropped
 let trTimer = null;
 
@@ -910,7 +912,7 @@ function renderSettings() {
   const s = store.settings;
   const S = T.settings;
   const p = PROVIDERS[s.provider];
-  const voice = swedishVoice();
+  const voice = vietnameseVoice();
   const nP = PATTERNS.filter(mastered).length;
   const nW = WORDS.filter(mastered).length;
   const switchRow = (id, label, on) =>

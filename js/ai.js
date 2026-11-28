@@ -1,5 +1,5 @@
 // Free AI services: "More examples", and reading and explaining photographed
-// Swedish text (Gemini only). Keys are stored only on this device.
+// Vietnamese text (Gemini only). Keys are stored only on this device.
 //
 // Gemini uses Google's own API; the others share the OpenAI-style chat API.
 // Prompts are in English (models follow them best). Examples come back as { vi, sv }
@@ -7,6 +7,7 @@
 // a person reads comes from js/metin.js.
 
 import { T } from './metin.js';
+import { ADDRESS } from '../data/address.js';
 
 export const PROVIDERS = {
   gemini: {
@@ -77,7 +78,7 @@ export function parseExamples(text) {
   return out;
 }
 
-// Paragraphs of sentences read from a photo. [] means no Swedish text was found.
+// Paragraphs of sentences read from a photo. [] means no Vietnamese text was found.
 export function parsePage(text) {
   const obj = jsonObject(text);
   if (!obj || !Array.isArray(obj.paragraphs)) throw new AIError(T.ai.parsePage);
@@ -96,11 +97,14 @@ export function parseExplanation(text) {
   return { sv: str(obj.sv), structure: str(obj.structure), words };
 }
 
-const INTRO = 'You help a Turkish speaker learn everyday spoken Swedish.\n';
+const INTRO = 'You help a Swedish speaker learn everyday spoken Southern Vietnamese, for talking with relatives in southern Vietnam.\n';
 const RULES =
-  'Rules: short sentences (at most 8 words), natural casual everyday spoken Swedish, common vocabulary, ' +
-  'correct en/ett, word order and verb forms, and a natural Turkish translation. ' +
-  'Reply with JSON only, in this shape: {"examples":[{"vi":"Swedish sentence","sv":"Turkish translation"}]}';
+  'Rules: short sentences (at most 10 words), natural casual everyday spoken Southern Vietnamese as people speak it in Vietnam today ' +
+  '(for example ly, muỗng, heo, trái, ba/má, dạ, not the northern words), common vocabulary, ' +
+  'correct tone marks and diacritics, and a natural Swedish translation. ' +
+  `When a sentence is said to an older relative, he calls himself "${ADDRESS.me}", addresses them as "${ADDRESS.you}" ` +
+  '(or "cô" for one woman, "chú" for one man), starts or ends polite answers with "dạ" and ends polite sentences with "ạ". ' +
+  'Reply with JSON only, in this shape: {"examples":[{"vi":"Southern Vietnamese sentence","sv":"Swedish meaning"}]}';
 
 const KIND = { noun: 'noun', verb: 'verb', adj: 'adjective', adv: 'adverb', phrase: 'phrase', other: 'word' };
 
@@ -110,7 +114,7 @@ const avoid = (existing) =>
 export function patternPrompt({ variant, patternSv, words, existing = [], n = 4 }) {
   return (
     INTRO +
-    `Write ${n} new example sentences that use this Swedish pattern: "${variant.vi}" (in Turkish "${variant.sv}", from "${patternSv}").\n` +
+    `Write ${n} new example sentences that use this Southern Vietnamese pattern: "${variant.vi}" (in Swedish "${variant.sv}", from "${patternSv}").\n` +
     (words.length
       ? `Build them with these words the learner knows, one per sentence where it fits naturally: ${words.map((w) => `${w.vi} (${w.sv})`).join(', ')}.\n`
       : '') +
@@ -122,7 +126,7 @@ export function patternPrompt({ variant, patternSv, words, existing = [], n = 4 
 export function wordPrompt({ word, meaning, type, patterns, existing = [], n = 4 }) {
   return (
     INTRO +
-    `Write ${n} new example sentences that use the Swedish ${KIND[type] || 'word'} "${word}" (${meaning}).\n` +
+    `Write ${n} new example sentences that use the Southern Vietnamese ${KIND[type] || 'word'} "${word}" (${meaning}).\n` +
     (patterns.length
       ? `Where natural, use these patterns the learner knows: ${patterns.map((v) => `"${v.vi}" (${v.sv})`).join(', ')}.\n`
       : '') +
@@ -132,25 +136,27 @@ export function wordPrompt({ word, meaning, type, patterns, existing = [], n = 4
 }
 
 const PAGE_PROMPT =
-  'This photo shows Swedish text, for example a page of a book, a letter or a sign. Write out the Swedish text exactly as printed: ' +
-  'keep every letter (å ä ö é), the punctuation and the paragraphs, and correct nothing. ' +
+  'This photo shows Vietnamese text, for example a page of a book, a menu, a letter or a sign. Write out the Vietnamese text exactly as printed: ' +
+  'keep every letter with all its diacritics and tone marks (ă â đ ê ô ơ ư, à á ả ã ạ), the punctuation and the paragraphs, and correct nothing. ' +
   'Join words that are hyphenated across line ends. Split each paragraph into its sentences. ' +
-  'Leave out page numbers, running headers and any text that is not Swedish. ' +
-  'If there is no Swedish text, reply with an empty list. ' +
+  'Leave out page numbers, running headers and any text that is not Vietnamese. ' +
+  'If there is no Vietnamese text, reply with an empty list. ' +
   'Reply with JSON only, in this shape: {"paragraphs":[["First sentence.","Second sentence."],["A sentence of the next paragraph."]]}';
 
 const explainPrompt = (sentence) =>
-  'You help a Turkish speaker understand Swedish grammar. Write every explanation in Turkish.\n' +
-  `Explain this Swedish sentence: ${JSON.stringify(sentence)}\n` +
-  'Give "sv": a natural Turkish translation. ' +
-  'Give "structure": how the sentence is built, in 2 to 5 short plain sentences in Turkish (subject, verb and tense, ' +
-  'word order and the verb in second place, where "inte" goes, and any clause or connector). ' +
-  'Give "words": every word in order, each with "w" (as written), "base" (dictionary form: verbs as the infinitive, ' +
-  'nouns as the indefinite singular with en/ett, for example "en bil"), "sv" (its Turkish meaning here) and "parts" ' +
-  '(in Turkish: the stem and each ending with its meaning, for example "bil + -en (belirli hâli)"; just the word when it has no ending). ' +
+  'You help a Swedish speaker understand Southern Vietnamese. Write every explanation in Swedish.\n' +
+  `Explain this Vietnamese sentence: ${JSON.stringify(sentence)}\n` +
+  'Give "sv": a natural Swedish translation. ' +
+  'Give "structure": how the sentence is built, in 2 to 5 short plain sentences in Swedish (who is speaking to whom, ' +
+  'the word order subject, verb, object, tense and aspect words such as đã, đang, sẽ, classifiers, the question or negation word, ' +
+  'the polite words dạ and ạ, and the address words such as ' +
+  `"${ADDRESS.me}" and "${ADDRESS.you}", and any tone or Southern pronunciation that matters). ` +
+  'Give "words": every word in order, each with "w" (as written), "base" (dictionary form, for a noun with its classifier when it has one, ' +
+  'for example "cái muỗng"), "sv" (its Swedish meaning here) and "parts" ' +
+  '(in Swedish: for a compound word each syllable with its meaning, for example "cà phê = kaffe"; just the word when it is a single word). ' +
   'Reply with JSON only, in this shape: {"sv":"...","structure":"...","words":[{"w":"...","base":"...","sv":"...","parts":"..."}]}';
 
-// An error for a failed reply. The service's own explanation is English, so the Turkish
+// An error for a failed reply. The service's own explanation is English, so the app's own
 // message names only the status. A 429 names the quota that ran out: a per-minute one only
 // needs a short wait.
 async function httpError(res, limitMsg = T.ai.limit) {

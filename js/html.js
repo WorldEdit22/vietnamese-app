@@ -3,10 +3,14 @@
 export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// Search folding: lower-case the Turkish way (I → ı, İ → i), then drop the marks, so
-// "har" finds "här" and "isik" finds "ışık" on any keyboard.
-const FOLD = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u', å: 'a', ä: 'a', é: 'e' };
-export const fold = (s) => String(s).toLocaleLowerCase('tr').replace(/[çğıöşüâîûåäé]/g, (c) => FOLD[c]);
+// Search folding: lower case, then drop every combining mark after NFD, and đ → d, so
+// "ca phe" finds "cà phê" and "har" finds "här" on any keyboard. Used on Vietnamese and Swedish.
+export const fold = (s) =>
+  String(s)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd');
 
 export const SPEAKER =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';

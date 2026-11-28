@@ -17,22 +17,22 @@ function stubFetch(...replies) {
 }
 
 // Google's reply shape: segments of [translation, original, …].
-const REPLY = [[['Jag går hem imorgon. ', 'Yarın eve gideceğim. ', null, null, 3], ['Kommer du?', 'Gelir misin?', null, null, 3]], null, 'tr'];
+const REPLY = [[['Tôi đi về nhà ngày mai. ', 'Jag går hem imorgon. ', null, null, 3], ['Bạn có đến không?', 'Kommer du?', null, null, 3]], null, 'sv'];
 
 test('the endpoint URL carries both directions and the encoded text', () => {
-  assert.equal(translateUrl('Gelir misin?', 'tr'), 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=tr&tl=sv&dt=t&q=Gelir%20misin%3F');
-  assert.match(translateUrl('Hej', 'sv'), /sl=sv&tl=tr/);
-  assert.equal(other('tr'), 'sv');
-  assert.equal(other('sv'), 'tr');
+  assert.equal(translateUrl('Kommer du?', 'sv'), 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=sv&tl=vi&dt=t&q=Kommer%20du%3F');
+  assert.match(translateUrl('Xin chào', 'vi'), /sl=vi&tl=sv/);
+  assert.equal(other('vi'), 'sv');
+  assert.equal(other('sv'), 'vi');
 });
 
 test('the Google Translate link opens the same text and direction', () => {
-  assert.equal(googleLink('Çay', 'tr'), 'https://translate.google.com/?sl=tr&tl=sv&text=%C3%87ay&op=translate');
-  assert.equal(googleLink('Te', 'sv'), 'https://translate.google.com/?sl=sv&tl=tr&text=Te&op=translate');
+  assert.equal(googleLink('Vatten', 'sv'), 'https://translate.google.com/?sl=sv&tl=vi&text=Vatten&op=translate');
+  assert.equal(googleLink('Nước', 'vi'), 'https://translate.google.com/?sl=vi&tl=sv&text=N%C6%B0%E1%BB%9Bc&op=translate');
 });
 
 test('segments are joined into one translation', () => {
-  assert.equal(parseTranslation(REPLY), 'Jag går hem imorgon. Kommer du?');
+  assert.equal(parseTranslation(REPLY), 'Tôi đi về nhà ngày mai. Bạn có đến không?');
 });
 
 test('an unexpected reply is a failure', () => {
@@ -41,13 +41,13 @@ test('an unexpected reply is a failure', () => {
 
 test('translate asks once and returns the text', async () => {
   const urls = stubFetch({ status: 200, body: REPLY });
-  assert.equal(await translate(' Yarın eve gideceğim. Gelir misin? ', 'tr'), 'Jag går hem imorgon. Kommer du?');
-  assert.deepEqual(urls, [translateUrl('Yarın eve gideceğim. Gelir misin?', 'tr')]);
+  assert.equal(await translate(' Jag går hem imorgon. Kommer du? ', 'sv'), 'Tôi đi về nhà ngày mai. Bạn có đến không?');
+  assert.deepEqual(urls, [translateUrl('Jag går hem imorgon. Kommer du?', 'sv')]);
 });
 
 test('blank text is not sent', async () => {
   const urls = stubFetch({ status: 200, body: REPLY });
-  assert.equal(await translate('  ', 'tr'), '');
+  assert.equal(await translate('  ', 'sv'), '');
   assert.equal(urls.length, 0);
 });
 
@@ -63,33 +63,39 @@ test('a failed request says so', async (t) => {
   t.after(() => Object.defineProperty(globalThis, 'navigator', real));
 
   stubFetch({ status: 500, body: {} });
-  await assert.rejects(translate('Gel', 'tr'), { message: FAILED });
+  await assert.rejects(translate('Kom', 'sv'), { message: FAILED });
 
   stubFetch({ status: 200, body: { error: 'nope' } });
-  await assert.rejects(translate('Gel', 'tr'), { message: FAILED });
+  await assert.rejects(translate('Kom', 'sv'), { message: FAILED });
 
   stubFetch(new TypeError('Failed to fetch'));
   Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true });
-  await assert.rejects(translate('Gel', 'tr'), { message: OFFLINE });
+  await assert.rejects(translate('Kom', 'sv'), { message: OFFLINE });
 
   Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true });
-  await assert.rejects(translate('Gel', 'tr'), { message: FAILED });
+  await assert.rejects(translate('Kom', 'sv'), { message: FAILED });
 });
 
 test('swap moves the translation into the box only when it belongs to the text', () => {
-  const done = { text: 'Gel', from: 'tr', result: 'Kom', resultFor: 'Gel', error: null };
-  assert.deepEqual(swapState(done), { text: 'Kom', from: 'sv', result: '', resultFor: '', error: null });
-  assert.equal(swapState({ ...done, text: 'Gel ' }).text, 'Kom', 'a trailing space is the same text');
+  const done = { text: 'Kom', from: 'sv', result: 'Đến', resultFor: 'Kom', error: null };
+  assert.deepEqual(swapState(done), { text: 'Đến', from: 'vi', result: '', resultFor: '', error: null });
+  assert.equal(swapState({ ...done, text: 'Kom ' }).text, 'Đến', 'a trailing space is the same text');
   // The newer request failed: the old translation is not on screen, so the typed text stays.
-  assert.equal(swapState({ ...done, text: 'Gel buraya', error: FAILED }).text, 'Gel buraya');
-  assert.equal(swapState({ ...done, error: OFFLINE }).text, 'Gel');
+  assert.equal(swapState({ ...done, text: 'Kom hit', error: FAILED }).text, 'Kom hit');
+  assert.equal(swapState({ ...done, error: OFFLINE }).text, 'Kom');
   // Edited, and the new answer has not arrived yet.
-  assert.equal(swapState({ ...done, text: 'Gel buraya' }).text, 'Gel buraya');
+  assert.equal(swapState({ ...done, text: 'Kom hit' }).text, 'Kom hit');
   // Nothing translated yet.
-  assert.deepEqual(swapState({ text: 'Vatten', from: 'sv', result: '', resultFor: '', error: null }), { text: 'Vatten', from: 'tr', result: '', resultFor: '', error: null });
+  assert.deepEqual(swapState({ text: 'Nước', from: 'vi', result: '', resultFor: '', error: null }), { text: 'Nước', from: 'sv', result: '', resultFor: '', error: null });
 });
 
-test('the two messages are the Turkish copy', () => {
+test('the two messages are the app copy', () => {
   assert.equal(OFFLINE, T.translator.offline);
   assert.equal(FAILED, T.translator.failed);
+});
+
+test('the language names are Swedish and Vietnamese, and a standard-Vietnamese note exists', () => {
+  assert.deepEqual(Object.keys(T.translator.names), ['sv', 'vi']);
+  assert.equal(T.translator.names.vi, 'Vietnamesiska');
+  for (const word of ['tôi', 'bạn', 'con', 'cô', 'chú']) assert.ok(T.translator.standard.includes(word), word);
 });

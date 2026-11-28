@@ -578,7 +578,7 @@ dialog#translator { height: 92vh; height: 92dvh; }
 .tr-out { display: flex; align-items: flex-start; gap: 8px; min-height: 72px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
 .tr-text { flex: 1; margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tr-res { flex: 1; min-width: 0; }
-.tr-res .hint { margin-top: 4px; font-size: 14px; }
+.tr-note { margin: 8px 0 0; color: var(--faint); font-size: 13px; line-height: 1.35; }
 .tr-msg { flex: 1; margin: 0; color: var(--faint); font-size: 16px; }
 .tr-msg.err { color: var(--danger); }
 .tr-link { display: inline-block; margin: 14px 2px 0; color: var(--accent); font-size: 14px; font-weight: 700; }
@@ -634,8 +634,7 @@ dialog#translator { height: 92vh; height: 92dvh; }
 .ex-sv { font-size: 16px; }
 .ex-tr { color: var(--muted); font-size: 14px; }
 
-/* Pronunciation in Turkish letters, under Swedish text; the forms line on a word's window. */
-.hint { color: var(--faint); font-size: 13px; margin: 1px 0 2px; font-style: normal; letter-spacing: 0.01em; }
+/* The forms line on a word's window. */
 .forms { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .ex-from { color: var(--faint); font-size: 12px; margin-top: 2px; }
 

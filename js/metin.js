@@ -51,6 +51,7 @@ export const T = {
     openrouter: { label: 'OpenRouter (gratismodeller)', howTo: `Skapa ett gratis konto på openrouter.ai och skapa en nyckel. Modeller som slutar på ":free" är gratis.` },
   },
   sound: 'Inget ljud? Stäng av tyst läge',
+  noVoice: 'Ingen vietnamesisk röst hittades. Se Inställningar → Röst.',
   scans: {
     title: 'Skanningar',
     sentence: 'Mening',
@@ -70,7 +71,8 @@ export const T = {
   },
   translator: {
     title: 'Översätt',
-    names: { sv: 'Svenska', tr: 'Vietnamesiska' },
+    names: { sv: 'Svenska', vi: 'Vietnamesiska' },
+    standard: 'Översättningen är standardvietnamesiska (tôi / bạn). Med äldre släktingar säger du con om dig själv och cô / chú till dem.',
     placeholder: (name) => `Skriv på ${String(name).toLowerCase()}`,
     result: 'Översättning',
     link: 'Öppna i Google Översätt',

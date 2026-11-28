@@ -5,12 +5,12 @@ import { googleLink } from '../js/translate.js';
 import { esc } from '../js/html.js';
 import { T } from '../js/metin.js';
 
-const state = (o = {}) => ({ text: '', from: 'tr', result: '', error: null, ...o });
+const state = (o = {}) => ({ text: '', from: 'sv', result: '', error: null, ...o });
 const EVIL = '<img src=x onerror=alert(1)> & "q"';
-const hint = (s) => `H:${s}`;
+const NOTE = `<p class="tr-note">${esc(T.translator.standard)}</p>`;
 
 test("Google's text and yours are escaped", () => {
-  const html = translatorHtml(state({ text: EVIL, result: EVIL })) + translatorHtml(state({ text: EVIL, result: EVIL, from: 'sv' }));
+  const html = translatorHtml(state({ text: EVIL, result: EVIL })) + translatorHtml(state({ text: EVIL, result: EVIL, from: 'vi' }));
   assert.ok(!html.includes('<img'), 'no raw tag');
   assert.ok(!html.includes('onerror=alert(1)>'), 'no raw attribute');
   const escaped = esc(EVIL);
@@ -19,24 +19,25 @@ test("Google's text and yours are escaped", () => {
   assert.ok(html.includes(`data-say="${escaped}"`), 'speaker value is escaped');
 });
 
-test('Turkish to Swedish: the Swedish result has the speaker', () => {
-  const html = translatorHtml(state({ text: 'Gel', result: 'Kom' }));
+test('Swedish to Vietnamese: the Vietnamese result has the speaker', () => {
+  const html = translatorHtml(state({ text: 'En kaffe, tack.', result: 'Cho tôi một ly cà phê.' }));
   assert.match(html, /<h2>Översätt<\/h2>/);
-  assert.match(html, /Vietnamesiska<\/span>\s*<button class="tr-swap" data-act="swap" aria-label="Byt språk">⇄<\/button>\s*<span[^>]*>Svenska/);
-  assert.match(html, /placeholder="Skriv på vietnamesiska"/);
-  assert.match(html, /<textarea[^>]*lang="tr"/);
-  assert.ok(!html.includes('say-text'), 'no speaker on Turkish text');
-  assert.match(html, /<p class="tr-text" lang="sv">Kom<\/p>/);
-  assert.match(html, /data-say="Kom" aria-label="Lyssna"/);
+  assert.match(html, /Svenska<\/span>\s*<button class="tr-swap" data-act="swap" aria-label="Byt språk">⇄<\/button>\s*<span[^>]*>Vietnamesiska/);
+  assert.match(html, /placeholder="Skriv på svenska"/);
+  assert.match(html, /<textarea[^>]*lang="sv"/);
+  assert.ok(!html.includes('say-text'), 'no speaker on Swedish text');
+  assert.match(html, /<p class="tr-text" lang="vi">Cho tôi một ly cà phê\.<\/p>/);
+  assert.match(html, /data-say="Cho tôi một ly cà phê\." aria-label="Lyssna"/);
 });
 
-test('Swedish to Turkish: the Swedish text box has the speaker', () => {
-  const html = translatorHtml(state({ from: 'sv', text: 'En kaffe, tack.', result: 'Bir kahve lütfen.' }));
-  assert.match(html, /Svenska<\/span>\s*<button class="tr-swap"[^>]*>⇄<\/button>\s*<span[^>]*>Vietnamesiska/);
-  assert.match(html, /placeholder="Skriv på svenska"/);
+test('Vietnamese to Swedish: the Vietnamese text box has the speaker', () => {
+  const html = translatorHtml(state({ from: 'vi', text: 'Xin chào', result: 'Hej' }));
+  assert.match(html, /Vietnamesiska<\/span>\s*<button class="tr-swap"[^>]*>⇄<\/button>\s*<span[^>]*>Svenska/);
+  assert.match(html, /placeholder="Skriv på vietnamesiska"/);
+  assert.match(html, /<textarea[^>]*lang="vi"/);
   assert.match(html, /data-act="say-text" aria-label="Lyssna"/);
-  assert.match(html, /<p class="tr-text" lang="tr">Bir kahve lütfen\.<\/p>/);
-  assert.ok(!html.includes('data-say'), 'Turkish result has no speaker');
+  assert.match(html, /<p class="tr-text" lang="sv">Hej<\/p>/);
+  assert.ok(!html.includes('data-say'), 'Swedish result has no speaker');
 });
 
 test('the text box does not autocorrect and holds at most 1000 characters', () => {
@@ -51,16 +52,17 @@ test('the text box does not autocorrect and holds at most 1000 characters', () =
 
 test('the result area shows the placeholder, the error, or the translation', () => {
   assert.equal(resultHtml(state()), '<p class="tr-msg">Översättning</p>');
-  assert.equal(resultHtml(state({ result: 'old', error: 'Bağlantı yok.' })), '<p class="tr-msg err">Bağlantı yok.</p>');
-  assert.equal(resultHtml(state({ from: 'sv', result: 'Gel' })), '<p class="tr-text" lang="tr">Gel</p>');
-  assert.match(translatorHtml(state({ from: 'sv', result: 'Gel' })), /<div id="tr-result" class="tr-out" aria-live="polite"><p class="tr-text" lang="tr">Gel<\/p><\/div>/);
+  assert.equal(resultHtml(state({ result: 'old', error: 'Ingen anslutning.' })), '<p class="tr-msg err">Ingen anslutning.</p>');
+  assert.ok(resultHtml(state({ from: 'vi', result: 'Hej' })).includes('<p class="tr-text" lang="sv">Hej</p>'));
 });
 
-test('a Swedish result shows its hint, a Turkish one does not', () => {
-  assert.match(resultHtml(state({ result: 'Kom' }), hint), /<p class="tr-text" lang="sv">Kom<\/p><p class="hint" lang="tr">H:Kom<\/p>/);
-  assert.ok(!resultHtml(state({ result: 'Kom' })).includes('class="hint"'), 'no hint without the hint function');
-  assert.ok(!resultHtml(state({ from: 'sv', result: 'Gel' }), hint).includes('class="hint"'), 'no hint on Turkish');
-  assert.match(translatorHtml(state({ result: 'Kom' }), hint), /H:Kom/);
+test('every translation result shows the standard-Vietnamese note; messages do not', () => {
+  assert.ok(resultHtml(state({ result: 'Cho tôi nước' })).includes(NOTE), 'Swedish to Vietnamese');
+  assert.ok(resultHtml(state({ from: 'vi', result: 'Vatten' })).includes(NOTE), 'Vietnamese to Swedish');
+  assert.ok(translatorHtml(state({ result: 'Nước' })).includes(NOTE));
+  assert.ok(!resultHtml(state()).includes('tr-note'));
+  assert.ok(!resultHtml(state({ result: 'x', error: 'fel' })).includes('tr-note'));
+  assert.ok(!resultHtml(state({ result: 'Nước' })).includes('class="hint"'), 'no pronunciation hint');
 });
 
 test('the Google link follows the text and direction', () => {

@@ -180,7 +180,8 @@ test('a pattern window shows its variants with examples', () => {
 
 test('the translator opens', () => {
   $('#tr-btn').fire('click');
-  assert.ok($('#translator-body').innerHTML.includes(`placeholder="${METIN.translator.placeholder(METIN.translator.names.tr)}"`));
+  assert.ok($('#translator-body').innerHTML.includes(`placeholder="${METIN.translator.placeholder(METIN.translator.names.sv)}"`), 'opens with Swedish');
+  assert.ok($('#translator-body').innerHTML.includes('lang="sv"'));
   $('#translator').close();
 });
 
@@ -513,6 +514,9 @@ test('searching finds a word by its Swedish without å, ä, ö, and by its Vietn
   try {
     assert.ok(search('ata').includes('actions:ăn'), 'ata finds äta (ăn)');
     assert.deepEqual(search('phở'), ['food:phở']);
+    const coffee = WORDS.find((w) => w.vi === 'cà phê');
+    assert.ok(search('ca phe').includes(coffee.id), 'ca phe finds cà phê');
+    assert.ok(search('Cà Phê').includes(coffee.id));
   } finally {
     search('');
   }
@@ -737,6 +741,33 @@ test('after 15 new cards: Done for today with More; More gives 15 more', () =>
     assert.ok(clean(html));
   }));
 
+// Runs fn with a stand-in speech engine that has `voices`; every utterance spoken is pushed to `spoken`.
+function withVoices(voices, spoken, fn) {
+  globalThis.speechSynthesis = { cancel() {}, getVoices: () => voices, speak: (u) => spoken.push(u) };
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+  try {
+    fn();
+  } finally {
+    delete globalThis.speechSynthesis;
+    delete globalThis.SpeechSynthesisUtterance;
+  }
+}
+
+test('without a Vietnamese voice a speaker does not speak and says so', () =>
+  inPractice(() => {
+    const spoken = [];
+    withVoices([{ lang: 'sv-SE', name: 'Alva' }, { lang: 'en-US', name: 'Sam' }], spoken, () =>
+      tapList({ '[data-say]': { say: 'Xin chào' } }),
+    );
+    assert.deepEqual(spoken, [], 'no other voice is used');
+    assert.equal($('#toast').textContent, METIN.noVoice);
+    assert.ok(METIN.noVoice.includes('vietnames'));
+  }));
+
 test('the direction switch flips the front to the target language', () =>
   inPractice(() => {
     const w = newWords('understand')[0];
@@ -750,19 +781,12 @@ test('the direction switch flips the front to the target language', () =>
 
     // The speaker sits inside the tap-to-reveal area: tapping it speaks and reveals nothing.
     const spoken = [];
-    globalThis.speechSynthesis = { cancel() {}, getVoices: () => [], speak: (u) => spoken.push(u.text) };
-    globalThis.SpeechSynthesisUtterance = class {
-      constructor(text) {
-        this.text = text;
-      }
-    };
-    try {
-      tapList({ '[data-say]': { say: w.vi }, '[data-act]': { act: 'reveal' } });
-    } finally {
-      delete globalThis.speechSynthesis;
-      delete globalThis.SpeechSynthesisUtterance;
-    }
-    assert.deepEqual(spoken, [w.vi]);
+    withVoices([{ lang: 'sv-SE', name: 'Alva' }, { lang: 'vi_VN', name: 'Linh' }], spoken, () =>
+      tapList({ '[data-say]': { say: w.vi }, '[data-act]': { act: 'reveal' } }),
+    );
+    assert.deepEqual(spoken.map((u) => u.text), [w.vi]);
+    assert.equal(spoken[0].lang, 'vi-VN');
+    assert.equal(spoken[0].voice.name, 'Linh', 'the Vietnamese voice, not the Swedish one');
     assert.ok(!$('#list').innerHTML.includes('data-grade'), 'still unrevealed');
 
     reveal();

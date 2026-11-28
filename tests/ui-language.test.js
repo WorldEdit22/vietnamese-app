@@ -61,5 +61,5 @@ test('the main labels are Swedish', () => {
   assert.equal(T.book.title, 'Grammatik');
   assert.equal(T.book.next, 'Nästa');
   assert.equal(T.help.title, 'Hjälp');
-  assert.deepEqual(T.translator.names, { sv: 'Svenska', tr: 'Vietnamesiska' });
+  assert.deepEqual(T.translator.names, { sv: 'Svenska', vi: 'Vietnamesiska' });
 });

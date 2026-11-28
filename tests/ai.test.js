@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROVIDERS, parseExamples, parsePage, parseExplanation, readPage, explainSentence, generate, patternPrompt, wordPrompt } from '../js/ai.js';
 import { T } from '../js/metin.js';
+import { ADDRESS } from '../data/address.js';
 
 // Replaces fetch with canned replies, one per call; returns the recorded calls.
 function stubFetch(...replies) {
@@ -61,6 +62,18 @@ test('the example prompts name the pattern, the words and the reply fields vi an
   assert.ok(wordPrompt({ word: 'xin chào', meaning: 'hej', type: 'phrase', patterns: [] }).includes('phrase "xin chào" (hej)'));
 });
 
+test('the example prompts ask for present-day Southern Vietnamese with Swedish meanings, and address elders via ADDRESS', () => {
+  const p = patternPrompt({ variant: { vi: 'Con muốn ___', sv: 'Jag vill ___' }, patternSv: 'Jag vill ___', words: [] });
+  const w = wordPrompt({ word: 'ly', meaning: 'glas', type: 'noun', patterns: [] });
+  for (const prompt of [p, w]) {
+    assert.match(prompt, /Southern Vietnamese/);
+    assert.match(prompt, /Swedish speaker/);
+    for (const part of ['ly', 'muỗng', 'heo', 'trái', 'ba/má', 'dạ', 'Swedish', `"${ADDRESS.me}"`, `"${ADDRESS.you}"`]) assert.ok(prompt.includes(part), part);
+    assert.ok(!/Turkish|Swedish sentence/.test(prompt), 'no Turkish, and the sentence is not Swedish');
+    assert.match(prompt, /"vi":"Southern Vietnamese sentence","sv":"Swedish meaning"/);
+  }
+});
+
 test('generate with Gemini parses the examples', async () => {
   stubFetch(gemini('{"examples":[{"vi":"Xin chào!","sv":"Hej!"}]}'));
   assert.deepEqual(await generate({ provider: 'gemini', keys: { gemini: 'k' }, models: {} }, 'x'), [{ vi: 'Xin chào!', sv: 'Hej!' }]);
@@ -91,7 +104,10 @@ test('readPage sends the photo inline to Flash-Lite with the Gemini key and asks
   assert.match(calls[0].url, /models\/gemini-flash-lite-latest:generateContent$/);
   assert.equal(calls[0].init.headers['x-goog-api-key'], 'k');
   assert.deepEqual(calls[0].body.contents[0].parts[0], { inline_data: { mime_type: 'image/jpeg', data: 'QUJD' } });
-  assert.match(promptOf(calls[0]), /Swedish text/);
+  const prompt = promptOf(calls[0]);
+  assert.match(prompt, /Vietnamese text/);
+  assert.match(prompt, /diacritic|tone marks/);
+  assert.doesNotMatch(prompt, /Swedish text|Turkish/);
 });
 
 test('scans need a Gemini key', async () => {
@@ -187,4 +203,9 @@ test('explainSentence asks Gemini to explain the sentence, with the reply fields
   assert.match(prompt, /Đi\./);
   assert.match(prompt, /"sv"/);
   assert.doesNotMatch(prompt, /"tr"/);
+  assert.match(prompt, /Vietnamese sentence/);
+  assert.match(prompt, /in Swedish/);
+  assert.match(prompt, /Southern/);
+  assert.doesNotMatch(prompt, /Turkish/);
+  for (const part of ['"con"', '"cô chú"', 'classifier', 'tone']) assert.ok(prompt.includes(part), part);
 });
