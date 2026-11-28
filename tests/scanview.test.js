@@ -68,8 +68,8 @@ test('a sentence shows its hint when hint is given', () => {
   assert.ok(!sentenceHtml('Kom.', undefined, null).includes('class="hint"'));
 });
 
-test('scanTitle shortens a long first sentence; dates are Turkish', () => {
+test('scanTitle shortens a long first sentence; dates are Swedish', () => {
   assert.equal(scanTitle(scan([['Idag är det mycket fint väder och vi går till parken.']])), 'Idag är det mycket fint väder…');
   assert.equal(scanTitle(scan([['Hej!']])), 'Hej!');
-  assert.equal(scanDate('2026-11-21T10:00:00.000Z'), '21 Kas');
+  assert.equal(scanDate('2026-11-21T10:00:00.000Z'), '21 nov.');
 });

@@ -21,20 +21,20 @@ test("Google's text and yours are escaped", () => {
 
 test('Turkish to Swedish: the Swedish result has the speaker', () => {
   const html = translatorHtml(state({ text: 'Gel', result: 'Kom' }));
-  assert.match(html, /<h2>Çevir<\/h2>/);
-  assert.match(html, /Türkçe<\/span>\s*<button class="tr-swap" data-act="swap" aria-label="Dilleri değiştir">⇄<\/button>\s*<span[^>]*>İsveççe/);
-  assert.match(html, /placeholder="Türkçe yaz"/);
+  assert.match(html, /<h2>Översätt<\/h2>/);
+  assert.match(html, /Vietnamesiska<\/span>\s*<button class="tr-swap" data-act="swap" aria-label="Byt språk">⇄<\/button>\s*<span[^>]*>Svenska/);
+  assert.match(html, /placeholder="Skriv på vietnamesiska"/);
   assert.match(html, /<textarea[^>]*lang="tr"/);
   assert.ok(!html.includes('say-text'), 'no speaker on Turkish text');
   assert.match(html, /<p class="tr-text" lang="sv">Kom<\/p>/);
-  assert.match(html, /data-say="Kom" aria-label="Dinle"/);
+  assert.match(html, /data-say="Kom" aria-label="Lyssna"/);
 });
 
 test('Swedish to Turkish: the Swedish text box has the speaker', () => {
   const html = translatorHtml(state({ from: 'sv', text: 'En kaffe, tack.', result: 'Bir kahve lütfen.' }));
-  assert.match(html, /İsveççe<\/span>\s*<button class="tr-swap"[^>]*>⇄<\/button>\s*<span[^>]*>Türkçe/);
-  assert.match(html, /placeholder="İsveççe yaz"/);
-  assert.match(html, /data-act="say-text" aria-label="Dinle"/);
+  assert.match(html, /Svenska<\/span>\s*<button class="tr-swap"[^>]*>⇄<\/button>\s*<span[^>]*>Vietnamesiska/);
+  assert.match(html, /placeholder="Skriv på svenska"/);
+  assert.match(html, /data-act="say-text" aria-label="Lyssna"/);
   assert.match(html, /<p class="tr-text" lang="tr">Bir kahve lütfen\.<\/p>/);
   assert.ok(!html.includes('data-say'), 'Turkish result has no speaker');
 });
@@ -45,12 +45,12 @@ test('the text box does not autocorrect and holds at most 1000 characters', () =
   assert.match(box, /autocorrect="off"/);
   assert.match(box, /spellcheck="false"/);
   assert.match(box, /maxlength="1000"/);
-  assert.match(translatorHtml(state()), /data-act="clear" aria-label="Metni sil"/);
-  assert.match(translatorHtml(state()), /<button class="close" data-act="close" aria-label="Kapat">✕<\/button>/);
+  assert.match(translatorHtml(state()), /data-act="clear" aria-label="Rensa texten"/);
+  assert.match(translatorHtml(state()), /<button class="close" data-act="close" aria-label="Stäng">✕<\/button>/);
 });
 
 test('the result area shows the placeholder, the error, or the translation', () => {
-  assert.equal(resultHtml(state()), '<p class="tr-msg">Çeviri</p>');
+  assert.equal(resultHtml(state()), '<p class="tr-msg">Översättning</p>');
   assert.equal(resultHtml(state({ result: 'old', error: 'Bağlantı yok.' })), '<p class="tr-msg err">Bağlantı yok.</p>');
   assert.equal(resultHtml(state({ from: 'sv', result: 'Gel' })), '<p class="tr-text" lang="tr">Gel</p>');
   assert.match(translatorHtml(state({ from: 'sv', result: 'Gel' })), /<div id="tr-result" class="tr-out" aria-live="polite"><p class="tr-text" lang="tr">Gel<\/p><\/div>/);

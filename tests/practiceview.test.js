@@ -48,12 +48,12 @@ test('revealed: the other side, a speaker, the example and three answers with th
   );
   assert.ok(!html.includes('data-act="reveal"'));
   assert.match(html, /class="pc-target"[^>]*>vatten</);
-  assert.match(html, /<button class="say" data-say="vatten" aria-label="Dinle">/);
-  assert.match(html, /<button class="say" data-say="Jag dricker vatten" aria-label="Dinle">/);
+  assert.match(html, /<button class="say" data-say="vatten" aria-label="Lyssna">/);
+  assert.match(html, /<button class="say" data-say="Jag dricker vatten" aria-label="Lyssna">/);
   assert.ok(html.includes('Su içerim') && html.includes('yag driker vatın'));
   for (const g of ['forgot', 'hard', 'easy']) assert.match(html, new RegExp(`<button class="grade ${g}" data-grade="${g}">`));
-  assert.ok(html.includes('Bilemedim') && html.includes('Zor') && html.includes('Kolay'));
-  assert.ok(html.includes('bugün') && html.includes('1 gün') && html.includes('~3 gün'));
+  assert.ok(html.includes('Glömde') && html.includes('Svårt') && html.includes('Lätt'));
+  assert.ok(html.includes('idag') && html.includes('1 dag') && html.includes('~3 dagar'));
 });
 
 test('the understand side starts from the target text with a speaker and its hint', () => {
@@ -111,60 +111,60 @@ test('Undoshows only when there is something to undo', () => {
   assert.ok(!cardHtml(face(), opts()).includes('data-act="undo"'));
   const html = cardHtml(face(), opts({ canUndo: true }));
   assert.match(html, /data-act="undo"/);
-  assert.ok(html.includes('↶ Geri al'));
+  assert.ok(html.includes('↶ Ångra'));
 });
 
 test('done: More while unseen cards remain; otherwise when the next review is', () => {
   const more = doneHtml({ newToday: 15, canMore: true, nextIn: 2 });
-  assert.ok(more.includes('Bugünlük bu kadar'));
-  assert.ok(more.includes('Bugün 15 yeni kart'));
+  assert.ok(more.includes('Det räcker för idag'));
+  assert.ok(more.includes('15 nya kort idag'));
   assert.match(more, /data-act="more"/);
-  assert.ok(more.includes('Daha fazla yeni kart'));
-  assert.ok(!more.includes('Burada her şey tamam'));
+  assert.ok(more.includes('Fler nya kort'));
+  assert.ok(!more.includes('Allt är klart här'));
   const caught = doneHtml({ newToday: 0, canMore: false, nextIn: 4 });
   assert.ok(!caught.includes('data-act="more"'));
-  assert.ok(caught.includes('Burada her şey tamam. Sonraki tekrar 4 gün sonra.'));
+  assert.ok(caught.includes('Allt är klart här. Nästa repetition om 4 dagar.'));
   const none = doneHtml({ newToday: 0, canMore: false, nextIn: null });
-  assert.ok(!none.includes('Burada her şey tamam'));
+  assert.ok(!none.includes('Allt är klart här'));
 });
 
 test('done: Undo shows while the last answer can be undone', () => {
   assert.ok(!doneHtml({ newToday: 1, canMore: true, nextIn: null }).includes('data-act="undo"'));
   const html = doneHtml({ newToday: 1, canMore: true, nextIn: null, canUndo: true });
-  assert.ok(html.includes('<button class="pc-undo" data-act="undo">↶ Geri al</button>'));
+  assert.ok(html.includes('<button class="pc-undo" data-act="undo">↶ Ångra</button>'));
 });
 
 test("the window's practice section highlights each direction's last answer", () => {
   const html = recallHtml([
-    { dir: 'say', label: 'TR → SV', st: { kind: 'due', days: 0 }, last: 'hard' },
-    { dir: 'understand', label: 'SV → TR', st: { kind: 'new', days: 0 }, last: undefined },
+    { dir: 'say', label: 'SV → VI', st: { kind: 'due', days: 0 }, last: 'hard' },
+    { dir: 'understand', label: 'VI → SV', st: { kind: 'new', days: 0 }, last: undefined },
   ]);
-  assert.ok(html.includes('Çalışma'));
+  assert.ok(html.includes('Övning'));
   assert.equal(html.match(/data-act="recall"/g).length, 8);
   assert.equal(html.match(/class="on"/g).length, 2);
   assert.match(html, /<button class="on" data-act="recall" data-dir="say" data-grade="hard">/);
   assert.match(html, /<button class="on" data-act="recall" data-dir="understand" data-grade="new">/);
-  assert.ok(html.includes('Bugün tekrar') && html.includes('TR → SV'));
+  assert.ok(html.includes('Repetera idag') && html.includes('SV → VI'));
 });
 
 test('long intervals read in months', () => {
-  assert.equal(intervalText(90), '~3 ay');
-  assert.equal(intervalText(59), '~59 gün');
-  assert.equal(intervalText(0), 'bugün');
-  assert.equal(intervalText(1), '1 gün');
+  assert.equal(intervalText(90), '~3 mån');
+  assert.equal(intervalText(59), '~59 dagar');
+  assert.equal(intervalText(0), 'idag');
+  assert.equal(intervalText(1), '1 dag');
 });
 
 test('status and counts text', () => {
-  assert.equal(statusText({ kind: 'new', days: 0 }), 'Yeni');
-  assert.equal(statusText({ kind: 'due', days: 0 }), 'Bugün tekrar');
-  assert.equal(statusText({ kind: 'later', days: 5 }), '5 gün sonra');
-  assert.equal(statusText({ kind: 'mastered', days: 30 }), 'Ezberlendi · 30 gün sonra');
-  assert.equal(countsText(3, 12), '3 tekrar · 12 yeni');
+  assert.equal(statusText({ kind: 'new', days: 0 }), 'Ny');
+  assert.equal(statusText({ kind: 'due', days: 0 }), 'Repetera idag');
+  assert.equal(statusText({ kind: 'later', days: 5 }), 'Om 5 dagar');
+  assert.equal(statusText({ kind: 'mastered', days: 30 }), 'Inlärd · om 30 dagar');
+  assert.equal(countsText(3, 12), '3 repetitioner · 12 nya');
 });
 
 test('the practice strings exist in T', () => {
-  assert.equal(T.practice.modes.practice, 'Çalış');
-  assert.equal(T.practice.dirs.understand, 'SV → TR');
+  assert.equal(T.practice.modes.practice, 'Öva');
+  assert.equal(T.practice.dirs.understand, 'VI → SV');
 });
 
 test('text is escaped', () => {

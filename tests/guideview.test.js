@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inline, plain, guideListHtml, guideSectionHtml } from '../js/guideview.js';
+import { T } from '../js/metin.js';
 
 const count = (html, s) => html.split(s).length - 1;
 
@@ -41,7 +42,7 @@ test('the list shows a heading where the chapter changes, and none without chapt
 test('a section page can end with a Next button to the next section', () => {
   const sec = { id: 'a', icon: 'x', title: 'A', sub: 's', blocks: [{ p: 'Hi' }] };
   const html = guideSectionHtml(sec, { alphabet: '', next: { id: 'b"', title: 'Two & more' } });
-  assert.ok(html.endsWith('<button class="gd-next" data-act="next" data-id="b&quot;">Sonraki: Two &amp; more ›</button>'));
+  assert.ok(html.endsWith('<button class="gd-next" data-act="next" data-id="b&quot;">' + T.book.next + ': Two &amp; more ›</button>'));
   assert.ok(!guideSectionHtml(sec, { alphabet: '' }).includes('gd-next'));
 });
 

@@ -60,6 +60,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 // Seed before app.js loads: one real word mastered both ways, and a card for a word that no longer exists.
 const { dayOf } = await import('../js/srs.js');
 const { WORDS } = await import('../data/words.js');
+const { T: METIN } = await import('../js/metin.js');
 const mastered = () => ({ ivl: 30, due: dayOf(Date.now()) + 30, last: 'easy', prev: null });
 saved.set(
   'vi.practice',
@@ -99,7 +100,7 @@ test('the word list draws with Turkish labels and no broken values', () => {
 
 test('the word list has no learned look and counts mastered words; cards for words that no longer exist count nowhere', () => {
   assert.ok(!$('#list').innerHTML.includes('class="block on'));
-  assert.equal($('#progress').textContent, `1 / ${WORDS.length} ezberlendi`);
+  assert.equal($('#progress').textContent, METIN.mastered(1, WORDS.length));
 });
 
 test('the status filter and the learned sorts are gone', () => {
@@ -132,12 +133,11 @@ test('a pattern window shows its variants with examples', () => {
 
 test('the translator opens', () => {
   $('#tr-btn').fire('click');
-  assert.ok($('#translator-body').innerHTML.includes('placeholder="Türkçe yaz"'));
+  assert.ok($('#translator-body').innerHTML.includes(`placeholder="${METIN.translator.placeholder(METIN.translator.names.tr)}"`));
   $('#translator').close();
 });
 
 const { KITAP } = await import('../data/kitap.js');
-const { T: METIN } = await import('../js/metin.js');
 // A click inside the book: on a [data-act] button, and optionally also inside a [data-say] speaker.
 const clickBook = (dataset, say = null) =>
   $('#book').fire('click', { target: { closest: (s) => (s === '[data-act]' ? { dataset } : s === '[data-say]' ? say : null) } });
@@ -267,10 +267,11 @@ test('a speaker in a section speaks and stays', () => {
   }
 });
 
-test('Settings draws in Turkish', () => {
+test('Settings draws in Swedish', () => {
   $('#gear').fire('click');
   const html = $('#settings').innerHTML;
-  for (const text of ['Bloklar', 'Okunuş', 'İlerleme', 'Hakkında', 'id="set-showsv"', 'id="set-hints"']) assert.ok(html.includes(text), text);
+  const S = METIN.settings;
+  for (const text of [S.blocks, S.pron, S.progress, S.about, 'id="set-showsv"', 'id="set-hints"']) assert.ok(html.includes(text), text);
   assert.ok(clean(html));
   $('#gear').fire('click');
 });
@@ -360,7 +361,7 @@ test("a word window shows both directions' recall state with New highlighted", (
   try {
     const html = $('#sheet-body').innerHTML;
     assert.equal((html.match(/data-dir="/g) || []).length, 8, 'two rows of four buttons');
-    assert.ok(html.includes('TR → SV') && html.includes('SV → TR') && html.includes('Çalışma'));
+    assert.ok(html.includes('SV → VI') && html.includes('VI → SV') && html.includes(METIN.practice.title));
     assert.ok(onButton(html, 'say', 'new') && onButton(html, 'understand', 'new'));
     assert.ok(!html.includes('learn-btn') && clean(html));
   } finally {
@@ -396,11 +397,10 @@ test('tapping Easy in the window answers that direction now; tapping New puts it
   }
 });
 
-test('Settings shows mastered counts, in Turkish', () =>
+test('Settings shows mastered counts, in Swedish', () =>
   withSettings(() => {
     const html = $('#settings').innerHTML;
-    assert.ok(html.includes(`${WORDS.length} kelimeden 1 tanesi ezberlendi.`), html);
-    assert.ok(!/öğrenildi/.test(html));
+    assert.ok(html.includes(`1 av ${WORDS.length} ord är inlärda.`), html);
   }));
 
 test('Restore asks first: declined leaves the cards as they were', () =>
@@ -428,7 +428,7 @@ test('Reset clears practice data', () =>
     try {
       clickSettings('set-reset');
       assert.deepEqual(store.cards, {});
-      assert.ok($('#settings').innerHTML.includes(`${WORDS.length} kelimeden 0 tanesi ezberlendi.`));
+      assert.ok($('#settings').innerHTML.includes(`0 av ${WORDS.length} ord är inlärda.`));
     } finally {
       store.replaceCards(before);
     }
@@ -521,7 +521,7 @@ test('the mode buttons take their labels from T.practice.modes', async () => {
 });
 
 test("Practice shows the most common word's native text and hides the search row", () => {
-  store.toggleSelected('drinks:vatten'); // so Browse has a Temizle (1) button to hide
+  store.toggleSelected('drinks:vatten'); // so Browse has a Rensa (1) button to hide
   try {
     inPractice(() => {
       const html = $('#list').innerHTML;
@@ -532,7 +532,7 @@ test("Practice shows the most common word's native text and hides the search row
       assert.equal($('#sort').hidden, true);
       assert.equal($('#clear-sel').hidden, true);
       assert.equal($('#dir').hidden, false);
-      assert.equal($('#dir').textContent, 'TR → SV');
+      assert.equal($('#dir').textContent, 'SV → VI');
       assert.ok($('#types').innerHTML.includes('data-topic="food"'), 'topic chips');
       assert.ok(!$('#types').innerHTML.includes('data-type='), 'no word-type chips');
     });
@@ -556,7 +556,7 @@ test('revealing shows three answers; answering Easy saves the card and shows the
     assert.equal((html.match(/data-grade="/g) || []).length, 3);
     assert.ok(html.includes(`<span class="pc-target">${esc(a.sv)}</span>`), 'the Swedish is on the back');
     assert.ok(html.includes('class="pc-hint"'), 'with its pronunciation');
-    assert.ok(html.includes('1 gün') && html.includes('~3 gün'), "a new card's intervals");
+    assert.ok(html.includes(METIN.practice.days(1)) && html.includes(METIN.practice.days(3)), "a new card's intervals");
     assert.ok(clean(html));
 
     answerWith('easy');
@@ -620,7 +620,7 @@ test('Undo after the last card of a session brings that card back', () => {
       reveal();
       answerWith('easy');
       const html = $('#list').innerHTML;
-      assert.ok(html.includes('Bugünlük bu kadar') && html.includes('data-act="undo"'), 'Undo on the done screen');
+      assert.ok(html.includes(METIN.practice.done) && html.includes('data-act="undo"'), 'Undo on the done screen');
       act('undo');
       assert.equal(store.card(a.id, 'say'), undefined, 'as it was: never answered');
       assert.equal(store.doseLeft('say', t), 1, 'its new-card count is given back');
@@ -647,16 +647,16 @@ test('after 15 new cards: Done for today with More; More gives 15 more', () =>
     assert.equal(store.doseLeft('say', t), 15);
     assert.equal(answerAll(), 15);
     let html = $('#list').innerHTML;
-    assert.ok(html.includes('Bugünlük bu kadar'));
-    assert.ok(html.includes('Bugün 15 yeni kart'));
+    assert.ok(html.includes(METIN.practice.done));
+    assert.ok(html.includes(METIN.practice.newToday(15)));
     assert.match(html, /data-act="more"/);
-    assert.equal($('#progress').textContent, '0 tekrar · 0 yeni');
+    assert.equal($('#progress').textContent, METIN.practice.counts(0, 0));
 
     act('more');
     assert.equal(store.doseLeft('say', t), 15);
     assert.equal(answerAll(), 15, 'More gives 15 more');
     html = $('#list').innerHTML;
-    assert.ok(html.includes('Bugün 30 yeni kart'));
+    assert.ok(html.includes(METIN.practice.newToday(30)));
     assert.ok(clean(html));
   }));
 
@@ -665,7 +665,7 @@ test('the direction switch flips the front to the target language', () =>
     const w = newWords('understand')[0];
     $('#dir').fire('click');
     assert.equal(ui.dir, 'understand');
-    assert.equal($('#dir').textContent, 'SV → TR');
+    assert.equal($('#dir').textContent, 'VI → SV');
     const html = $('#list').innerHTML;
     assert.ok(html.includes(`<span class="pc-target">${esc(w.sv)}</span>`), 'the Swedish is on the front');
     assert.ok(html.includes('class="pc-hint"'), 'with its pronunciation');
@@ -691,7 +691,7 @@ test('the direction switch flips the front to the target language', () =>
     reveal();
     assert.ok($('#list').innerHTML.includes(`<div class="pc-native">${label(w)}</div>`));
     $('#dir').fire('click');
-    assert.equal($('#dir').textContent, 'TR → SV');
+    assert.equal($('#dir').textContent, 'SV → VI');
     assert.equal(front(), label(newWords('say')[0]));
   }));
 
@@ -712,7 +712,7 @@ test('"M new" and More count only the new cards that may be offered', () => {
   const drinks = WORDS.filter((w) => w.cat === 'drinks');
   inPractice(
     () => {
-      assert.equal($('#progress').textContent, '0 tekrar · 0 yeni');
+      assert.equal($('#progress').textContent, METIN.practice.counts(0, 0));
       assert.ok(!$('#list').innerHTML.includes('data-act="more"'), 'no More: every drink was just answered the other way');
     },
     () => {
@@ -728,7 +728,7 @@ test('a topic chip limits practice to that topic', () =>
     assert.equal(ui.topic, 'drinks');
     assert.ok($('#types').innerHTML.includes('class="chip on" data-topic="drinks"'));
     const drinks = newWords('say', 'drinks');
-    assert.equal($('#progress').textContent, `0 tekrar · ${Math.min(15, drinks.length)} yeni`);
+    assert.equal($('#progress').textContent, METIN.practice.counts(0, Math.min(15, drinks.length)));
     const shown = [];
     for (let i = 0; i < 3; i++) {
       shown.push(front());
@@ -786,14 +786,14 @@ test('the title row shows due and new counts', () => {
     () => {
       const t = today();
       const fresh = Math.min(store.doseLeft('say', t), newWords('say').length);
-      assert.equal($('#progress').textContent, `1 tekrar · ${fresh} yeni`, 'a card for a word no longer in the data counts nowhere');
+      assert.equal($('#progress').textContent, METIN.practice.counts(1, fresh), 'a card for a word no longer in the data counts nowhere');
       assert.equal(front(), label(w), 'due cards come first; the card for a word no longer in the data never does');
       reveal();
       answerWith('easy');
-      assert.equal($('#progress').textContent, `0 tekrar · ${fresh} yeni`);
+      assert.equal($('#progress').textContent, METIN.practice.counts(0, fresh));
       reveal();
       answerWith('easy');
-      assert.equal($('#progress').textContent, `0 tekrar · ${fresh - 1} yeni`);
+      assert.equal($('#progress').textContent, METIN.practice.counts(0, fresh - 1));
     },
     () => {
       const t = today();
@@ -809,14 +809,14 @@ test('a new day starts a new dose', () => {
   const w = newWords('say').at(-1); // due tomorrow
   inPractice(
     () => {
-      assert.ok($('#list').innerHTML.includes('Bugünlük bu kadar'), 'nothing left today');
+      assert.ok($('#list').innerHTML.includes(METIN.practice.done), 'nothing left today');
       Date.now = () => realNow() + 30 * 3600e3; // the next morning at the earliest, summer time or not
       try {
         const later = dayOf(Date.now());
         document.fire('visibilitychange'); // the app comes back to the screen
         assert.equal(store.doseLeft('say', later), 15, 'the dose is back');
         assert.equal(front(), label(w), 'the queue is rebuilt, with the card due now');
-        assert.equal($('#progress').textContent, '1 tekrar · 15 yeni');
+        assert.equal($('#progress').textContent, METIN.practice.counts(1, 15));
       } finally {
         Date.now = realNow;
       }

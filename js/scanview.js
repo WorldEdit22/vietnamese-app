@@ -15,7 +15,7 @@ export function scanTitle(scan, max = 6) {
   return words.length > max ? `${words.slice(0, max).join(' ')}…` : words.join(' ');
 }
 
-export const scanDate = (iso) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+export const scanDate = (iso) => new Date(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
 
 // status: null | 'reading' | 'empty' | { error }
 function readStatusHtml(status) {
