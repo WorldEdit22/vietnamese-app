@@ -5,15 +5,15 @@
 //             words or patterns
 // Pure functions, so they are tested in Node.
 //
-// A row is { sv, tr } for a hand-written example, or a fill() result
-// { sv, tr, svParts, trParts } for a generated one. Word-card rows made from a
-// pattern also carry `from` ("Jag vill ha ___ · ___ istiyorum").
+// A row is { vi, sv } for a hand-written example, or a fill() result
+// { vi, sv, viParts, svParts } for a generated one. Word-card rows made from a
+// pattern also carry `from` ("Con muốn ___ · Jag vill ___").
 
 import { fill, fits } from './combine.js';
 
 export const slotOf = (p, v) => v.slot || p.slot;
 
-const tpl = ([sv, tr]) => ({ sv, tr });
+const tpl = ([vi, sv]) => ({ vi, sv });
 const pick = (a, rand) => a[Math.floor(rand() * a.length)];
 
 function shuffle(arr, rand) {
@@ -28,8 +28,8 @@ function shuffle(arr, rand) {
 // Hand-written examples come first in `examples`, minus any that a generated
 // row repeats: no sentence appears twice.
 function sections(selected, notUsed, hand, extras) {
-  const gen = new Set([...selected, ...extras].map((r) => r.sv));
-  return { selected, notUsed, examples: [...hand.filter((r) => !gen.has(r.sv)), ...extras] };
+  const gen = new Set([...selected, ...extras].map((r) => r.vi));
+  return { selected, notUsed, examples: [...hand.filter((r) => !gen.has(r.vi)), ...extras] };
 }
 
 // Every variant with templates that the word fits, in pattern order.
@@ -39,9 +39,10 @@ export function wordPatternPairs(word, patterns) {
   return pairs;
 }
 
-export function patternExamples(p, vi, { words, isSelected, isKnown, rand = Math.random }) {
-  const v = p.variants[vi];
-  const hand = v.ex.map(([sv, tr]) => ({ sv, tr }));
+// `index`: which of the pattern's variants.
+export function patternExamples(p, index, { words, isSelected, isKnown, rand = Math.random }) {
+  const v = p.variants[index];
+  const hand = v.ex.map(tpl);
   const chosen = words.filter(isSelected);
   if (!v.t.length) return sections([], chosen, hand, []);
   const make = (w) => fill(tpl(pick(v.t, rand)), w);
@@ -60,7 +61,7 @@ export function patternExamples(p, vi, { words, isSelected, isKnown, rand = Math
 }
 
 export function wordExamples(w, { patterns, isSelected, isKnown, rand = Math.random }) {
-  const make = ({ p, v }) => ({ ...fill(tpl(pick(v.t, rand)), w), from: `${v.sv} · ${p.tr}` });
+  const make = ({ p, v }) => ({ ...fill(tpl(pick(v.t, rand)), w), from: `${v.vi} · ${p.sv}` });
   const pairs = wordPatternPairs(w, patterns);
   const used = new Set(pairs.map(({ p }) => p));
   const top = new Set(patterns.slice(0, 15));
@@ -69,7 +70,7 @@ export function wordExamples(w, { patterns, isSelected, isKnown, rand = Math.ran
   const known = free.filter(({ p }) => isKnown(p));
   const common = free.filter(({ p }) => top.has(p));
   const pool = known.length ? known : common.length >= 4 ? common : free.slice(0, 10);
-  const hand = w.ex ? [{ sv: w.ex[0], tr: w.ex[1] }] : [];
+  const hand = w.ex ? [tpl(w.ex)] : [];
   return sections(
     pairs.filter(({ p }) => isSelected(p)).map(make),
     patterns.filter((p) => isSelected(p) && !used.has(p)),

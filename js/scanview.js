@@ -37,7 +37,7 @@ export function scansListHtml(scans, { hasKey, status }) {
     .map(
       (s) =>
         `<div class="scan-row"><button class="scan-open" data-act="open-scan" data-id="${esc(s.id)}">` +
-        `<span class="scan-title" lang="sv">${esc(scanTitle(s))}</span><span class="scan-date">${esc(scanDate(s.date))}</span></button>` +
+        `<span class="scan-title" lang="vi">${esc(scanTitle(s))}</span><span class="scan-date">${esc(scanDate(s.date))}</span></button>` +
         `<button class="scan-del" data-act="delete-scan" data-id="${esc(s.id)}" aria-label="${esc(T.aria.deleteScan)}">${TRASH}</button></div>`,
     )
     .join('');
@@ -57,27 +57,26 @@ export function scanHtml(scan, isExplained) {
         '</p>',
     )
     .join('');
-  return `<p class="note">${esc(S.tap)}</p><div class="page" lang="sv">${paragraphs}</div>`;
+  return `<p class="note">${esc(S.tap)}</p><div class="page" lang="vi">${paragraphs}</div>`;
 }
 
-// data: { tr, structure, words } or undefined; status: null | 'loading' | { error };
-// hint: sentence → pronunciation, or null when hints are off.
-export function sentenceHtml(sentence, data, status, hint = null) {
+// data: { sv, structure, words: [{ w, base, sv, parts }] } or undefined (sv: the Swedish meaning);
+// status: null | 'loading' | { error }.
+export function sentenceHtml(sentence, data, status) {
   let h =
-    `<div class="s-tr sent-text"><span lang="sv">${esc(sentence)}</span>` +
-    `<button class="say" data-say="${esc(sentence)}" aria-label="${esc(T.aria.listen)}">${SPEAKER}</button></div>` +
-    (hint ? `<p class="hint" lang="tr">${esc(hint(sentence))}</p>` : '');
+    `<div class="s-tr sent-text"><span lang="vi">${esc(sentence)}</span>` +
+    `<button class="say" data-say="${esc(sentence)}" aria-label="${esc(T.aria.listen)}">${SPEAKER}</button></div>`;
   if (data) {
     h +=
-      `<p class="sent-en">${esc(data.tr)}</p>` +
+      `<p class="sent-en">${esc(data.sv)}</p>` +
       (data.structure ? `<div class="sub"><span>${esc(S.structure)}</span></div><p class="sent-structure">${esc(data.structure)}</p>` : '') +
       (data.words.length
         ? `<div class="sub"><span>${esc(S.words)}</span></div><div class="words">` +
           data.words
             .map(
               (w) =>
-                `<div class="word"><div class="w-tr" lang="sv">${esc(w.w)}</div><div class="w-base" lang="sv">${esc(w.base)}</div>` +
-                `<div class="w-en">${esc(w.tr)}</div><div class="w-parts">${esc(w.parts)}</div></div>`,
+                `<div class="word"><div class="w-tr" lang="vi">${esc(w.w)}</div><div class="w-base" lang="vi">${esc(w.base)}</div>` +
+                `<div class="w-en">${esc(w.sv)}</div><div class="w-parts">${esc(w.parts)}</div></div>`,
             )
             .join('') +
           '</div>'

@@ -26,12 +26,14 @@ export const countsText = (due, fresh) => P.counts(due, fresh);
 export const PRACTICE_TITLE = P.title;
 
 const speaker = (text) => `<button class="say" data-say="${esc(text)}" aria-label="${T.aria.listen}">${SPEAKER}</button>`;
-const optional = (cls, text) => (text ? `<div class="${cls}">${esc(text)}</div>` : '');
-// Target-language text with its speaker (`say` is what the speaker reads).
-const targetLine = (text, say) => `<div class="pc-line"><span class="pc-target">${esc(text)}</span>${speaker(say)}</div>`;
+const optional = (cls, text, lang = '') => (text ? `<div class="${cls}"${lang ? ` lang="${lang}"` : ''}>${esc(text)}</div>` : '');
+// Target-language (Vietnamese) text, and the line with its speaker (`say` is what the speaker reads).
+const targetSpan = (text) => `<span class="pc-target" lang="vi">${esc(text)}</span>`;
+const targetLine = (text, say) => `<div class="pc-line">${targetSpan(text)}${speaker(say)}</div>`;
 const UNDO = `<button class="pc-undo" data-act="undo">${P.undo}</button>`;
 
-// face: { native, target, say, icon, hint, forms, note, variant, example }
+// face: { native, target, say, icon, forms, note, variant, example }
+//   native is Swedish, target Vietnamese; forms is Vietnamese too (the classifier phrase).
 //   icon is the word's topic icon (none on a pattern), shown in the card's corner.
 //   variant is set only for a pattern; its front also shows the example, in the front's language.
 // state: { dir: 'say'|'understand', revealed, previews: { forgot, hard, easy }, canUndo }
@@ -41,22 +43,18 @@ export function cardHtml(face, { dir, revealed, previews, canUndo }) {
   const nativeLine = (text) => `<div class="pc-native">${esc(text)}</div>`;
 
   const frontEx =
-    face.variant && ex
-      ? `<div class="pc-front-ex">${dir === 'say' ? nativeLine(ex.native) : targetLine(ex.target, ex.target) + optional('pc-hint', ex.hint)}</div>`
-      : '';
-  const front = (dir === 'say' ? nativeLine(face.native) : targetLine(face.target, face.say) + optional('pc-hint', face.hint)) + frontEx;
+    face.variant && ex ? `<div class="pc-front-ex">${dir === 'say' ? nativeLine(ex.native) : targetLine(ex.target, ex.target)}</div>` : '';
+  const front = (dir === 'say' ? nativeLine(face.native) : targetLine(face.target, face.say)) + frontEx;
 
   let back = '';
   if (revealed) {
     back =
       '<div class="pc-back">' +
-      (dir === 'say' ? targetLine(face.target, face.say) + optional('pc-hint', face.hint) : nativeLine(face.native)) +
-      optional('pc-forms', face.forms) +
+      (dir === 'say' ? targetLine(face.target, face.say) : nativeLine(face.native)) +
+      optional('pc-forms', face.forms, 'vi') +
       optional('pc-note', face.note) +
-      (face.variant
-        ? `<div class="pc-variant"><span class="pc-native">${esc(face.variant.native)}</span> <span class="pc-target">${esc(face.variant.target)}</span></div>`
-        : '') +
-      (ex ? `<div class="pc-ex">${targetLine(ex.target, ex.target)}${nativeLine(ex.native)}${optional('pc-hint', ex.hint)}</div>` : '') +
+      (face.variant ? `<div class="pc-variant"><span class="pc-native">${esc(face.variant.native)}</span> ${targetSpan(face.variant.target)}</div>` : '') +
+      (ex ? `<div class="pc-ex">${targetLine(ex.target, ex.target)}${nativeLine(ex.native)}</div>` : '') +
       '</div>';
   }
 

@@ -67,7 +67,7 @@ saved.set(
   JSON.stringify({
     migrated: true,
     cards: {
-      'food:bröd': { say: mastered(), understand: mastered() },
+      'food:cơm': { say: mastered(), understand: mastered() },
       'food:gone': { say: mastered(), understand: mastered() },
     },
     daily: null,
@@ -91,11 +91,40 @@ const clickBlock = (key, onInfo) => {
 };
 const clean = (html) => !/undefined|NaN|\[object Object\]/.test(html);
 
-test('the word list draws with Turkish labels and no broken values', () => {
+test('the word list draws with Swedish labels and no broken values', () => {
   const html = $('#list').innerHTML;
-  assert.ok((html.match(/class="block/g) || []).length > 900, 'every word has a block');
-  assert.ok(html.includes('data-key="drinks:vatten"'));
+  assert.equal((html.match(/class="block/g) || []).length, WORDS.length, 'every word has a block');
+  assert.ok(html.includes('data-key="drinks:nước"'));
+  assert.ok(html.includes('<span>vatten</span>'), 'the block shows the Swedish');
+  assert.ok(!html.includes('class="b-sv"'), 'the Vietnamese waits until it is switched on');
   assert.ok(clean(html));
+});
+
+const keysIn = (html) => [...html.matchAll(/data-key="([^"]+)"/g)].map((m) => m[1]);
+
+test('"most common" is p, then the order of the word list', () => {
+  const byRank = [...WORDS].sort((a, b) => a.rank - b.rank).map((w) => w.id);
+  const expected = WORDS.map((w, i) => ({ w, i })).sort((a, b) => a.w.p - b.w.p || a.i - b.i).map(({ w }) => w.id);
+  assert.deepEqual(byRank, expected);
+  assert.equal(byRank[0], 'phrases:dạ');
+});
+
+test('A–Z vietnamesiska sorts in Vietnamese order: ă after a, đ after d', async () => {
+  const { compareVi } = await import('../js/viet.js');
+  const sortBy = (value) => $('#sort').fire('change', { target: { value } });
+  try {
+    sortBy('vi');
+    const keys = keysIn($('#list').innerHTML);
+    assert.deepEqual(keys, [...WORDS].sort((a, b) => compareVi(a.vi, b.vi)).map((w) => w.id));
+    const at = (id) => keys.indexOf(id);
+    assert.ok(at('actions:ăn') < at('family:ba'), 'ăn comes before ba');
+    assert.ok(at('family:dì') < at('actions:đi') && at('actions:đi') < at('drinks:nước'), 'đi comes after dì and before nước');
+    sortBy('sv');
+    const sv = keysIn($('#list').innerHTML).map((k) => WORDS.find((w) => w.id === k).label);
+    assert.deepEqual(sv, [...sv].sort((a, b) => a.localeCompare(b, 'sv')), 'A–Ö svenska sorts the Swedish labels');
+  } finally {
+    sortBy('topic');
+  }
 });
 
 test('the word list has no learned look and counts mastered words; cards for words that no longer exist count nowhere', () => {
@@ -109,24 +138,42 @@ test('the status filter and the learned sorts are gone', () => {
   assert.ok(!/value="(todo|learned)"/.test(html));
 });
 
-test('a word window shows the Swedish, its hint, forms and examples', () => {
-  clickBlock('drinks:vatten', true);
+test('a word window shows the Vietnamese, its classifier phrase and examples, and no pronunciation', () => {
+  clickBlock('drinks:nước', true);
   const html = $('#sheet-body').innerHTML;
-  assert.ok(html.includes('<h2>su</h2>'), 'Turkish title');
-  assert.ok(html.includes('lang="sv">vatten</span>'), 'Swedish headline');
-  assert.ok(html.includes('[vaten]'), 'pronunciation hint');
-  assert.ok(html.includes('vatten · vattnet'), 'forms line');
-  assert.ok(html.includes('class="ex-sv"'), 'examples');
+  assert.ok(html.includes('<h2>vatten</h2>'), 'Swedish title');
+  assert.ok(html.includes('<span lang="vi">nước</span>'), 'Vietnamese headline');
+  assert.ok(html.includes('data-say="nước"'), 'with a speaker');
+  assert.ok(html.includes('<div class="forms" lang="vi">ly nước</div>'), 'the classifier phrase');
+  assert.ok(!html.includes('class="hint"'), 'no pronunciation hint');
+  assert.ok(html.includes('class="ex-sv" lang="vi"'), 'examples');
   assert.ok(html.includes('data-act="book"') && html.includes('data-act="translate"'));
   assert.ok(clean(html));
+  $('#sheet').close();
+});
+
+test('a word window shows the Northern word where the North says something else', () => {
+  clickBlock('meal:muỗng', true);
+  try {
+    const html = $('#sheet-body').innerHTML;
+    assert.ok(html.includes('<div class="forms" lang="vi">cái muỗng</div>'));
+    assert.ok(html.includes(METIN.north('thìa')));
+  } finally {
+    $('#sheet').close();
+  }
+  clickBlock('drinks:nước', true);
+  assert.ok(!$('#sheet-body').innerHTML.includes(METIN.north('')), 'none where the North says the same');
   $('#sheet').close();
 });
 
 test('a pattern window shows its variants with examples', () => {
   clickBlock('p:want', true);
   const html = $('#sheet-body').innerHTML;
-  assert.ok(html.includes('Jag vill ha ___'));
-  assert.ok(html.includes('istiyorum'));
+  assert.ok(html.includes('<h2>Jag vill ___</h2>'), 'Swedish title');
+  assert.ok(html.includes('<span lang="vi">Con muốn ___</span>'), 'Vietnamese headline');
+  assert.ok(html.includes('<div class="v-sv" lang="vi">Cho con xin ___</div>') && html.includes('Kan jag få ___?'), 'every variant');
+  assert.ok(html.includes('class="ex-sv" lang="vi"'));
+  assert.ok(!html.includes('class="hint"'));
   assert.ok(clean(html));
   $('#sheet').close();
 });
@@ -169,14 +216,14 @@ test('opening the alphabet section shows the letters', () => {
     clickBook({ act: 'open-section', id: 'harfler' });
     const html = $('#book-body').innerHTML;
     assert.equal((html.match(/class="abc-row"/g) || []).length, 29);
-    assert.ok(html.includes('class="hint"'), 'the alphabet always shows hints');
+    assert.ok(!html.includes('class="hint"'), 'no pronunciation hints');
     assert.ok(html.includes('data-act="back"'));
+    assert.ok(clean(html));
   } finally {
     resetBook();
   }
 });
 
-const setHints = (checked) => $('#settings').fire('change', { target: { id: 'set-hints', checked } });
 const sectionHtml = (id) => {
   $('#book-btn').fire('click');
   clickBook({ act: 'open-section', id });
@@ -185,19 +232,11 @@ const sectionHtml = (id) => {
   return html;
 };
 
-test('a grammar section draws its blocks; the examples show hints only when hints are on', () => {
-  try {
-    setHints(true);
-    const on = sectionHtml('sira');
-    assert.ok(on.includes('class="gd-p"') && on.includes('class="ex"') && on.includes('class="gd-tip"'));
-    assert.ok(clean(on));
-    assert.ok(on.includes('class="hint"'), 'hints on: the examples show how to say them');
-    setHints(false);
-    assert.ok(!sectionHtml('sira').includes('class="hint"'), 'hints off: none');
-  } finally {
-    setHints(true);
-    resetBook();
-  }
+test('a grammar section draws its blocks, with no pronunciation lines', () => {
+  const html = sectionHtml('sira');
+  assert.ok(html.includes('class="gd-p"') && html.includes('class="ex"') && html.includes('class="gd-tip"'));
+  assert.ok(clean(html));
+  assert.ok(!html.includes('class="hint"'));
 });
 
 test('back returns to the list; the book reopens where you left it', () => {
@@ -239,7 +278,7 @@ test('the list and the section keep their own scroll positions', () => {
 });
 
 test('the book opened from a word window closes back to it', () => {
-  clickBlock('drinks:vatten', true);
+  clickBlock('drinks:nước', true);
   try {
     const html = $('#sheet-body').innerHTML;
     const btn = { dataset: { act: 'book' } };
@@ -267,13 +306,31 @@ test('a speaker in a section speaks and stays', () => {
   }
 });
 
-test('Settings draws in Swedish', () => {
+test('Settings draws in Swedish, without a pronunciation switch', () => {
   $('#gear').fire('click');
   const html = $('#settings').innerHTML;
   const S = METIN.settings;
-  for (const text of [S.blocks, S.pron, S.progress, S.about, 'id="set-showsv"', 'id="set-hints"']) assert.ok(html.includes(text), text);
+  for (const text of [S.blocks, S.voiceTitle, S.progress, S.about, 'id="set-showvi"']) assert.ok(html.includes(text), text);
+  assert.ok(!html.includes('set-hints') && !html.includes('set-showsv'));
   assert.ok(clean(html));
   $('#gear').fire('click');
+});
+
+// The switch is in Settings; the gear goes there and back to the list.
+const showVi = (checked) => {
+  $('#gear').fire('click');
+  $('#settings').fire('change', { target: { id: 'set-showvi', checked } });
+  $('#gear').fire('click');
+};
+
+test('the Settings switch shows the Vietnamese on the blocks', () => {
+  try {
+    showVi(true);
+    assert.ok($('#list').innerHTML.includes('<div class="b-sv" lang="vi">nước</div>'));
+  } finally {
+    showVi(false);
+  }
+  assert.ok(!$('#list').innerHTML.includes('class="b-sv"'));
 });
 
 const { YARDIM } = await import('../data/yardim.js');
@@ -357,7 +414,7 @@ const withSettings = async (fn) => {
 };
 
 test("a word window shows both directions' recall state with New highlighted", () => {
-  clickBlock('drinks:vatten', true);
+  clickBlock('drinks:nước', true);
   try {
     const html = $('#sheet-body').innerHTML;
     assert.equal((html.match(/data-dir="/g) || []).length, 8, 'two rows of four buttons');
@@ -372,11 +429,11 @@ test("a word window shows both directions' recall state with New highlighted", (
 test('tapping Easy in the window answers that direction now; tapping New puts it back, and Easy again restores it', () => {
   const today = dayOf(Date.now());
   const dose = store.doseLeft('say', today);
-  clickBlock('drinks:vatten', true);
+  clickBlock('drinks:nước', true);
   try {
     $('#sheet').scrollTop = 120;
     clickSheet({ act: 'recall', dir: 'say', grade: 'easy' });
-    assert.equal(store.card('drinks:vatten', 'say').last, 'easy');
+    assert.equal(store.card('drinks:nước', 'say').last, 'easy');
     assert.ok(onButton($('#sheet-body').innerHTML, 'say', 'easy'), 'the window is redrawn');
     assert.ok(onButton($('#sheet-body').innerHTML, 'understand', 'new'), 'the other direction is untouched');
     assert.equal($('#sheet').scrollTop, 120, 'the scroll position is kept');
@@ -384,15 +441,15 @@ test('tapping Easy in the window answers that direction now; tapping New puts it
 
     clickSheet({ act: 'recall', dir: 'say', grade: 'new' });
     assert.ok(onButton($('#sheet-body').innerHTML, 'say', 'new'));
-    assert.equal(store.card('drinks:vatten', 'say')?.last ?? 'new', 'new');
+    assert.equal(store.card('drinks:nước', 'say')?.last ?? 'new', 'new');
 
     clickSheet({ act: 'recall', dir: 'say', grade: 'easy' });
-    assert.equal(store.card('drinks:vatten', 'say').last, 'easy');
+    assert.equal(store.card('drinks:nước', 'say').last, 'easy');
     assert.equal(store.doseLeft('say', today), dose);
   } finally {
     $('#sheet').close();
     const cards = { ...store.cards };
-    delete cards['drinks:vatten'];
+    delete cards['drinks:nước'];
     store.replaceCards(cards);
   }
 });
@@ -446,12 +503,30 @@ test('switching tabs scrolls the list, not the window, back to the top', () => {
   }
 });
 
-test('searching without å, ä, ö finds the word', () => {
-  $('#search').value = 'har';
+const search = (text) => {
+  $('#search').value = text;
   $('#search').fire('input');
-  assert.ok($('#list').innerHTML.includes('data-key="basics:här"'));
-  $('#search').value = '';
-  $('#search').fire('input');
+  return keysIn($('#list').innerHTML);
+};
+
+test('searching finds a word by its Swedish without å, ä, ö, and by its Vietnamese', () => {
+  try {
+    assert.ok(search('ata').includes('actions:ăn'), 'ata finds äta (ăn)');
+    assert.deepEqual(search('phở'), ['food:phở']);
+  } finally {
+    search('');
+  }
+});
+
+test("searching Patterns also looks in the variants' Vietnamese and Swedish", () => {
+  tabTo('patterns');
+  try {
+    assert.deepEqual(search('cho con xin'), ['p:want']);
+    assert.deepEqual(search('långsammare'), ['p:understand']);
+  } finally {
+    search('');
+    tabTo('words');
+  }
 });
 
 // ---------- practice ----------
@@ -468,9 +543,11 @@ const answerWith = (grade) => tapList({ '[data-grade]': { grade } });
 const act = (name) => tapList({ '[data-act]': { act: name } });
 const setMode = (mode) => $('#mode').fire('click', { target: { closest: (s) => (s === '[data-mode]' ? { dataset: { mode } } : null) } });
 const tapChip = (dataset) => $('#types').fire('click', { target: { closest: () => ({ dataset }) } });
-// The Turkish on the front of the card on screen (the say side).
+// The Swedish on the front of the card on screen (the say side).
 const front = () => $('#list').innerHTML.match(/<div class="pc-native">([^<]*)<\/div>/)?.[1];
 const label = (x) => esc(x.label);
+// The Vietnamese as a card shows it.
+const target = (text) => `<span class="pc-target" lang="vi">${esc(text)}</span>`;
 // Words most common first (app.js ranks them) that may come up as new in a direction:
 // new there, and not answered in the other direction within the last week.
 const BY_RANK = [...WORDS].sort((a, b) => a.rank - b.rank);
@@ -521,7 +598,7 @@ test('the mode buttons take their labels from T.practice.modes', async () => {
 });
 
 test("Practice shows the most common word's native text and hides the search row", () => {
-  store.toggleSelected('drinks:vatten'); // so Browse has a Rensa (1) button to hide
+  store.toggleSelected('drinks:nước'); // so Browse has a Rensa (1) button to hide
   try {
     inPractice(() => {
       const html = $('#list').innerHTML;
@@ -542,7 +619,7 @@ test("Practice shows the most common word's native text and hides the search row
     assert.equal($('#dir').hidden, true);
     assert.ok($('#list').innerHTML.includes('class="block'), 'and the blocks');
   } finally {
-    store.toggleSelected('drinks:vatten');
+    store.toggleSelected('drinks:nước');
   }
 });
 
@@ -554,8 +631,8 @@ test('revealing shows three answers; answering Easy saves the card and shows the
     reveal();
     let html = $('#list').innerHTML;
     assert.equal((html.match(/data-grade="/g) || []).length, 3);
-    assert.ok(html.includes(`<span class="pc-target">${esc(a.sv)}</span>`), 'the Swedish is on the back');
-    assert.ok(html.includes('class="pc-hint"'), 'with its pronunciation');
+    assert.ok(html.includes(target(a.vi)), 'the Vietnamese is on the back');
+    assert.ok(!html.includes('pc-hint'), 'without a pronunciation hint');
     assert.ok(html.includes(METIN.practice.days(1)) && html.includes(METIN.practice.days(3)), "a new card's intervals");
     assert.ok(clean(html));
 
@@ -667,9 +744,9 @@ test('the direction switch flips the front to the target language', () =>
     assert.equal(ui.dir, 'understand');
     assert.equal($('#dir').textContent, 'VI → SV');
     const html = $('#list').innerHTML;
-    assert.ok(html.includes(`<span class="pc-target">${esc(w.sv)}</span>`), 'the Swedish is on the front');
-    assert.ok(html.includes('class="pc-hint"'), 'with its pronunciation');
-    assert.ok(!html.includes('pc-native'), 'the Turkish waits for the answer');
+    assert.ok(html.includes(target(w.vi)), 'the Vietnamese is on the front');
+    assert.ok(!html.includes('pc-hint'), 'without a pronunciation hint');
+    assert.ok(!html.includes('pc-native'), 'the Swedish waits for the answer');
 
     // The speaker sits inside the tap-to-reveal area: tapping it speaks and reveals nothing.
     const spoken = [];
@@ -680,12 +757,12 @@ test('the direction switch flips the front to the target language', () =>
       }
     };
     try {
-      tapList({ '[data-say]': { say: w.sv }, '[data-act]': { act: 'reveal' } });
+      tapList({ '[data-say]': { say: w.vi }, '[data-act]': { act: 'reveal' } });
     } finally {
       delete globalThis.speechSynthesis;
       delete globalThis.SpeechSynthesisUtterance;
     }
-    assert.deepEqual(spoken, [w.sv]);
+    assert.deepEqual(spoken, [w.vi]);
     assert.ok(!$('#list').innerHTML.includes('data-grade'), 'still unrevealed');
 
     reveal();
@@ -704,8 +781,8 @@ test("words done as new in one direction don't come up as new in the other the s
     }
     $('#dir').fire('click');
     const html = $('#list').innerHTML;
-    assert.ok(html.includes(`<span class="pc-target">${esc(d.sv)}</span>`), 'the 4th most common word comes first');
-    for (const w of [a, b, c]) assert.ok(!html.includes(`<span class="pc-target">${esc(w.sv)}</span>`), w.sv);
+    assert.ok(html.includes(target(d.vi)), 'the 4th most common word comes first');
+    for (const w of [a, b, c]) assert.ok(!html.includes(target(w.vi)), w.vi);
   }));
 
 test('"M new" and More count only the new cards that may be offered', () => {
@@ -743,17 +820,17 @@ test('on Patterns, practice starts with the most useful pattern; the back shows 
     tabTo('patterns');
     try {
       const p = PATTERNS.find((x) => isNew(store.card(x.key, 'say')));
-      assert.equal(front(), esc(p.tr));
-      assert.ok($('#types').innerHTML.includes('data-group="everyday"'), 'group chips');
-      // The front also shows one of its own example sentences, in Turkish.
+      assert.equal(front(), esc(p.sv));
+      assert.ok($('#types').innerHTML.includes('data-group="family"'), 'group chips');
+      // The front also shows one of its own example sentences, in Swedish.
       const pairs = p.variants.flatMap((v) => v.ex);
-      const shown = pairs.find(([, tr]) => $('#list').innerHTML.includes(`<div class="pc-front-ex"><div class="pc-native">${esc(tr)}</div>`));
+      const shown = pairs.find(([, sv]) => $('#list').innerHTML.includes(`<div class="pc-front-ex"><div class="pc-native">${esc(sv)}</div>`));
       assert.ok(shown, 'an example sentence on the front');
       reveal();
       const html = $('#list').innerHTML;
       assert.ok(html.includes('class="pc-variant"') && html.includes('class="pc-ex"'));
-      assert.ok(p.variants.some((v) => html.includes(`<span class="pc-target">${esc(v.sv)}</span>`)), "one of the pattern's own variants");
-      assert.ok(html.includes(`<span class="pc-target">${esc(shown[0])}</span>`), 'the same example in Swedish on the back');
+      assert.ok(p.variants.some((v) => html.includes(target(v.vi))), "one of the pattern's own variants");
+      assert.ok(html.includes(target(shown[0])), 'the same example in Vietnamese on the back');
       assert.ok(clean(html));
     } finally {
       tabTo('words');
@@ -766,15 +843,17 @@ test("on Patterns, a beginner's new cards come at random from the 20 most useful
     Math.random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     tabTo('patterns');
     try {
-      const top = PATTERNS.slice(0, 20).map((p) => esc(p.tr));
+      const top = PATTERNS.slice(0, 20).map((p) => esc(p.sv));
+      const n = Math.min(15, PATTERNS.length); // the day's dose, or every pattern while there are fewer
       const shown = [];
-      for (let i = 0; i < 15; i++) {
+      for (let i = 0; i < n; i++) {
         shown.push(front());
         reveal();
         answerWith('easy');
       }
       assert.ok(shown.every((s) => top.includes(s)), shown.join(' | '));
-      assert.notDeepEqual(shown, top.slice(0, 15), 'at random');
+      assert.equal(new Set(shown).size, n, 'each once');
+      assert.notDeepEqual(shown, top.slice(0, n), 'at random');
     } finally {
       tabTo('words');
     }

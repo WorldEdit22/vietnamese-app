@@ -1,6 +1,6 @@
 // HTML for the grammar book and the help: a list of sections, and one section
 // page made of blocks. Pure functions; everything is escaped. In any text,
-// *x* shows as bold, and the speaker and the hint use the text without the stars.
+// *x* shows as bold, and the speaker uses the text without the stars.
 
 import { esc, SPEAKER } from './html.js';
 import { T } from './metin.js';
@@ -30,19 +30,18 @@ export function guideListHtml({ title, intro, sections }) {
   return top(title, false) + (intro ? `<p class="gd-intro">${inline(intro)}</p>` : '') + rows;
 }
 
-function exampleHtml(target, native, hint) {
+function exampleHtml(target, native) {
   const text = plain(target);
   return (
     `<div class="ex"><button class="say" data-say="${esc(text)}" aria-label="${esc(T.aria.listen)}">${SPEAKER}</button>` +
     `<div><div class="ex-sv" lang="sv">${inline(target)}</div>` +
-    (hint ? `<div class="hint">${esc(hint(text))}</div>` : '') +
     `<div class="ex-tr">${inline(native)}</div></div></div>`
   );
 }
 
 const cells = (tag, row) => row.map((c) => `<${tag}>${inline(c)}</${tag}>`).join('');
 
-function blockHtml(block, { hint, alphabet }) {
+function blockHtml(block, { alphabet }) {
   if (block.p !== undefined) return `<p class="gd-p">${inline(block.p)}</p>`;
   if (block.list) return `<ul class="gd-list">${block.list.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`;
   if (block.table) {
@@ -53,18 +52,18 @@ function blockHtml(block, { hint, alphabet }) {
       `<tbody>${rows.map((r) => `<tr>${cells('td', r)}</tr>`).join('')}</tbody></table>`
     );
   }
-  if (block.ex) return block.ex.map(([t, n]) => exampleHtml(t, n, hint)).join('');
+  if (block.ex) return block.ex.map(([t, n]) => exampleHtml(t, n)).join('');
   if (block.tip !== undefined) return `<p class="gd-tip">${inline(block.tip)}</p>`;
   if (block.alphabet) return alphabet || '';
   return '';
 }
 
-// hint: (text) => string, or null for no pronunciation line. alphabet: the HTML for an { alphabet: true } block.
+// alphabet: the HTML for an { alphabet: true } block.
 // next: { id, title } of the section to go on to, or null for no Next button.
-export function guideSectionHtml(section, { hint = null, alphabet = '', next = null } = {}) {
+export function guideSectionHtml(section, { alphabet = '', next = null } = {}) {
   return (
     top(section.title, true) +
-    section.blocks.map((b) => blockHtml(b, { hint, alphabet })).join('') +
+    section.blocks.map((b) => blockHtml(b, { alphabet })).join('') +
     (next ? `<button class="gd-next" data-act="next" data-id="${esc(next.id)}">${esc(T.book.next)}: ${esc(next.title)} ›</button>` : '')
   );
 }

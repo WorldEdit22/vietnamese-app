@@ -66,7 +66,7 @@ const full = (head) => ({
 });
 
 test('a section page has back, title and close, then its blocks', () => {
-  const html = guideSectionHtml(full(['H1', 'H2']), { hint: null, alphabet: '<div id="abc"></div>' });
+  const html = guideSectionHtml(full(['H1', 'H2']), { alphabet: '<div id="abc"></div>' });
   assert.ok(html.includes('data-act="back"'));
   assert.ok(html.includes('<h2>Sec</h2>'));
   assert.ok(html.includes('data-act="close"'));
@@ -79,29 +79,20 @@ test('a section page has back, title and close, then its blocks', () => {
 });
 
 test('a table without head has no thead', () => {
-  const html = guideSectionHtml(full(null), { hint: null, alphabet: '' });
+  const html = guideSectionHtml(full(null), { alphabet: '' });
   assert.equal(count(html, '<thead>'), 0);
   assert.equal(count(html, 'class="gd-table"'), 1);
 });
 
-test('an example speaks and hints the plain text, and shows the bold', () => {
-  const sec = { id: 'x', title: 'S', blocks: [{ ex: [['Jag går till *hus*et.', 'Eve gidiyorum, *ev*.']] }] };
-  const seen = [];
-  const html = guideSectionHtml(sec, { hint: (t) => (seen.push(t), `[${t}]`), alphabet: '' });
-  assert.deepEqual(seen, ['Jag går till huset.']);
-  assert.ok(html.includes('data-say="Jag går till huset."'));
-  assert.ok(html.includes('Jag går till <b>hus</b>et.'));
-  assert.ok(html.includes('Eve gidiyorum, <b>ev</b>.'));
-  assert.ok(html.includes('<div class="hint">[Jag går till huset.]</div>'));
-  assert.ok(html.includes('class="ex-sv" lang="sv"'));
-  assert.ok(html.includes('class="ex-tr"'));
-  assert.ok(html.indexOf('ex-sv') < html.indexOf('class="hint"'));
-  assert.ok(html.indexOf('class="hint"') < html.indexOf('ex-tr'));
-});
-
-test('without a hint no hint element is rendered', () => {
-  const sec = { id: 'x', title: 'S', blocks: [{ ex: [['Hus', 'Ev']] }] };
-  assert.ok(!guideSectionHtml(sec, { hint: null, alphabet: '' }).includes('class="hint"'));
+test('an example speaks the plain text and shows the bold, with no pronunciation line', () => {
+  const sec = { id: 'x', title: 'S', blocks: [{ ex: [['Con muốn ăn *cơm*.', 'Jag vill äta *ris*.']] }] };
+  const html = guideSectionHtml(sec, { alphabet: '' });
+  assert.ok(html.includes('data-say="Con muốn ăn cơm."'));
+  assert.ok(html.includes('Con muốn ăn <b>cơm</b>.'));
+  assert.ok(html.includes('Jag vill äta <b>ris</b>.'));
+  assert.ok(html.includes('class="ex-sv"') && html.includes('class="ex-tr"'));
+  assert.ok(html.indexOf('ex-sv') < html.indexOf('ex-tr'));
+  assert.ok(!html.includes('class="hint"'));
 });
 
 test('text is escaped', () => {
@@ -111,7 +102,7 @@ test('text is escaped', () => {
     title: x,
     blocks: [{ p: x }, { list: [x] }, { table: { head: [x], rows: [[x]] } }, { ex: [[x, x]] }, { tip: x }],
   };
-  const html = guideSectionHtml(sec, { hint: (t) => t, alphabet: '' });
+  const html = guideSectionHtml(sec, { alphabet: '' });
   assert.ok(!html.includes('<x>'));
   const list = guideListHtml({ title: x, intro: x, sections: [{ id: 'q"', icon: x, title: x, sub: x, blocks: [] }] });
   assert.ok(!list.includes('<x>'));

@@ -332,7 +332,6 @@ main {
 .b-info svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .b-label .dot { transform: translateY(-1px); }
 .b-sv { color: var(--muted); font-size: 14px; margin-top: 4px; }
-.b-sv .hint { display: inline; margin: 0; font-size: 12px; }
 .b-icon { position: absolute; right: 10px; bottom: 9px; font-size: 13px; }
 
 .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
@@ -369,7 +368,6 @@ main {
 .pc-line { display: flex; justify-content: center; align-items: center; gap: 4px; }
 .pc-target { font-size: 24px; font-weight: 800; line-height: 1.3; color: var(--hl); }
 .pc .say { width: 44px; height: 44px; }
-.pc-hint { color: var(--faint); font-size: 14px; }
 /* A pattern's example sentence under the pattern on the front. */
 .pc-front-ex { margin-top: 12px; font-size: 17px; }
 .pc-front-ex .pc-native, .pc-front-ex .pc-target { font-size: inherit; font-weight: 500; color: var(--text); }
@@ -638,7 +636,6 @@ dialog#translator { height: 92vh; height: 92dvh; }
 
 /* Pronunciation in Turkish letters, under Swedish text; the forms line on a word's window. */
 .hint { color: var(--faint); font-size: 13px; margin: 1px 0 2px; font-style: normal; letter-spacing: 0.01em; }
-.s-tr + .hint { margin: 2px 0 0; font-size: 14px; }
 .forms { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .ex-from { color: var(--faint); font-size: 12px; margin-top: 2px; }
 
@@ -829,7 +826,6 @@ textarea { min-height: 80px; resize: vertical; font-family: ui-monospace, Menlo,
 .abc-ex { grid-area: ex; min-width: 0; font-size: 15px; }
 .abc-row > .say { grid-area: say; }
 .abc-ex-sv { font-weight: 700; }
-.abc-ex .hint { display: inline; margin: 0; }
 .abc-ex-tr { color: var(--muted); font-size: 13px; }
 .abc-head { margin: 20px 0 6px; font-size: 17px; }
 .abc-combo { padding: 10px 0; border-bottom: 1px solid var(--line); }

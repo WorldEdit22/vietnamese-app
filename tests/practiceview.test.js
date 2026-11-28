@@ -4,11 +4,10 @@ import { cardHtml, doneHtml, recallHtml, intervalText, statusText, countsText } 
 import { T } from '../js/metin.js';
 
 const face = (o = {}) => ({
-  native: 'su',
-  target: 'vatten',
-  say: 'vatten',
-  icon: '💧',
-  hint: null,
+  native: 'vatten',
+  target: 'nước',
+  say: 'nước',
+  icon: '🥤',
   forms: null,
   note: null,
   variant: null,
@@ -20,9 +19,9 @@ const opts = (o = {}) => ({ dir: 'say', revealed: false, previews, canUndo: fals
 
 test('the say side shows the native text and hides the answer until revealed', () => {
   const html = cardHtml(face(), opts());
-  assert.ok(html.includes('su'));
+  assert.ok(html.includes('vatten'));
   assert.ok(!html.includes('data-grade'));
-  assert.ok(!html.includes('vatten'));
+  assert.ok(!html.includes('nước'));
 });
 
 // A tap beside the speaker must not reveal: only the Show answer button does.
@@ -36,65 +35,60 @@ test('only the Show answer button reveals, not the rest of the card', () => {
 
 test('the topic icon sits in the corner and there is no word-type dot', () => {
   const html = cardHtml(face(), opts());
-  assert.ok(html.startsWith('<div class="pc"><span class="pc-icon" aria-hidden="true">💧</span>'));
+  assert.ok(html.startsWith('<div class="pc"><span class="pc-icon" aria-hidden="true">🥤</span>'));
   assert.ok(!html.includes('class="dot') && !html.includes('pc-meta'));
   assert.ok(!cardHtml(face({ icon: null }), opts()).includes('pc-icon'), 'a pattern card has no icon');
 });
 
 test('revealed: the other side, a speaker, the example and three answers with their intervals', () => {
-  const html = cardHtml(
-    face({ example: { native: 'Su içerim', target: 'Jag dricker vatten', hint: 'yag driker vatın' } }),
-    opts({ revealed: true }),
-  );
+  const html = cardHtml(face({ example: { native: 'Jag vill dricka vatten.', target: 'Con muốn uống nước.' } }), opts({ revealed: true }));
   assert.ok(!html.includes('data-act="reveal"'));
-  assert.match(html, /class="pc-target"[^>]*>vatten</);
-  assert.match(html, /<button class="say" data-say="vatten" aria-label="Lyssna">/);
-  assert.match(html, /<button class="say" data-say="Jag dricker vatten" aria-label="Lyssna">/);
-  assert.ok(html.includes('Su içerim') && html.includes('yag driker vatın'));
+  assert.match(html, /<span class="pc-target" lang="vi">nước<\/span>/);
+  assert.match(html, /<button class="say" data-say="nước" aria-label="Lyssna">/);
+  assert.match(html, /<button class="say" data-say="Con muốn uống nước\." aria-label="Lyssna">/);
+  assert.ok(html.includes('Jag vill dricka vatten.'));
   for (const g of ['forgot', 'hard', 'easy']) assert.match(html, new RegExp(`<button class="grade ${g}" data-grade="${g}">`));
   assert.ok(html.includes('Glömde') && html.includes('Svårt') && html.includes('Lätt'));
   assert.ok(html.includes('idag') && html.includes('1 dag') && html.includes('~3 dagar'));
 });
 
-test('the understand side starts from the target text with a speaker and its hint', () => {
-  const html = cardHtml(face({ say: 'vatten!', hint: 'vatın' }), opts({ dir: 'understand' }));
-  assert.match(html, /data-say="vatten!"/);
-  assert.match(html, /class="pc-hint"[^>]*>vatın</);
-  assert.ok(!html.includes('>su<'));
+test('the understand side starts from the target text with a speaker', () => {
+  const html = cardHtml(face({ say: 'nước!' }), opts({ dir: 'understand' }));
+  assert.match(html, /data-say="nước!"/);
+  assert.match(html, /<span class="pc-target" lang="vi">nước<\/span>/);
+  assert.ok(!html.includes('>vatten<'));
   const back = cardHtml(face(), opts({ dir: 'understand', revealed: true }));
-  assert.ok(back.includes('>su<'));
+  assert.ok(back.includes('>vatten<'));
 });
 
-test('hint and forms render only when present', () => {
-  assert.ok(!cardHtml(face(), opts({ revealed: true })).includes('pc-hint'));
+test('forms render only when present, marked as Vietnamese; there is no pronunciation line', () => {
   assert.ok(!cardHtml(face(), opts({ revealed: true })).includes('pc-forms'));
-  const html = cardHtml(face({ hint: 'vatın', forms: 'vattnet' }), opts({ revealed: true }));
-  assert.match(html, /class="pc-hint"/);
-  assert.match(html, /class="pc-forms"/);
+  const html = cardHtml(face({ forms: 'ly nước' }), opts({ revealed: true }));
+  assert.match(html, /<div class="pc-forms" lang="vi">ly nước<\/div>/);
+  for (const dir of ['say', 'understand']) assert.ok(!cardHtml(face(), opts({ dir, revealed: true })).includes('pc-hint'), dir);
 });
 
 test("a pattern card's back shows the chosen variant's form", () => {
-  const html = cardHtml(face({ variant: { native: 'suya', target: 'till vattnet' }, note: 'yönelme' }), opts({ revealed: true }));
+  const html = cardHtml(face({ variant: { native: 'Kan jag få ___?', target: 'Cho con xin ___' }, note: 'artigt' }), opts({ revealed: true }));
   assert.match(html, /class="pc-variant"/);
-  assert.ok(html.includes('suya') && html.includes('till vattnet'));
-  assert.match(html, /class="pc-note"[^>]*>yönelme</);
+  assert.ok(html.includes('Kan jag få ___?') && html.includes('<span class="pc-target" lang="vi">Cho con xin ___</span>'));
+  assert.match(html, /class="pc-note"[^>]*>artigt</);
   assert.ok(!cardHtml(face(), opts({ revealed: true })).includes('pc-variant'));
 });
 
 test("a pattern card's front adds an example sentence in the front's language; a word card's front does not", () => {
-  const example = { native: 'Su istiyorum.', target: 'Jag vill ha vatten.', hint: 'yag vill ha vatın' };
-  const pattern = face({ native: '___ istiyorum', target: 'Jag vill ha ___', say: 'Jag vill ha  ', dot: null, icon: null, variant: { native: '___ istiyorum', target: 'Jag vill ha ___' }, example });
+  const example = { native: 'Jag vill dricka vatten.', target: 'Con muốn uống nước.' };
+  const pattern = face({ native: 'Jag vill dricka ___', target: 'Con muốn uống ___', say: 'Con muốn uống  ', icon: null, variant: { native: 'Jag vill dricka ___', target: 'Con muốn uống ___' }, example });
   const say = cardHtml(pattern, opts());
-  assert.match(say, /class="pc-front-ex"><div class="pc-native">Su istiyorum\.<\/div>/);
-  assert.ok(!say.includes('Jag vill') && !say.includes('data-grade'), 'the Swedish waits for the answer');
+  assert.match(say, /class="pc-front-ex"><div class="pc-native">Jag vill dricka vatten\.<\/div>/);
+  assert.ok(!say.includes('Con muốn') && !say.includes('data-grade'), 'the Vietnamese waits for the answer');
 
   const understand = cardHtml(pattern, opts({ dir: 'understand' }));
-  assert.match(understand, /class="pc-front-ex"><div class="pc-line"><span class="pc-target">Jag vill ha vatten\.<\/span><button class="say" data-say="Jag vill ha vatten\."/);
-  assert.match(understand, /class="pc-hint">yag vill ha vatın</, 'with its pronunciation');
-  assert.ok(!understand.includes('istiyorum'), 'the Turkish waits for the answer');
+  assert.match(understand, /class="pc-front-ex"><div class="pc-line"><span class="pc-target" lang="vi">Con muốn uống nước\.<\/span><button class="say" data-say="Con muốn uống nước\."/);
+  assert.ok(!understand.includes('Jag vill'), 'the Swedish waits for the answer');
 
   const back = cardHtml(pattern, opts({ revealed: true }));
-  assert.match(back, /class="pc-ex"><div class="pc-line"><span class="pc-target">Jag vill ha vatten\.<\/span><button class="say" data-say="Jag vill ha vatten\."/, 'the back keeps the example in Swedish');
+  assert.match(back, /class="pc-ex"><div class="pc-line"><span class="pc-target" lang="vi">Con muốn uống nước\.<\/span><button class="say" data-say="Con muốn uống nước\."/, 'the back keeps the example in Vietnamese');
   assert.ok(!cardHtml(face({ example }), opts()).includes('pc-front-ex'), "a word card's front has no example");
 });
 
@@ -107,7 +101,7 @@ test('the unrevealed card keeps the answer row\'s place: hidden, inert, no data-
   assert.ok(!cardHtml(face(), opts({ revealed: true })).includes('grades-hold'));
 });
 
-test('Undoshows only when there is something to undo', () => {
+test('Undo shows only when there is something to undo', () => {
   assert.ok(!cardHtml(face(), opts()).includes('data-act="undo"'));
   const html = cardHtml(face(), opts({ canUndo: true }));
   assert.match(html, /data-act="undo"/);
@@ -173,8 +167,8 @@ test('the practice strings exist in T', () => {
 test('text is escaped', () => {
   const E = '<img src=x onerror=alert(1)>';
   const f = face({
-    native: E, target: E, say: E, icon: E, hint: E, forms: E, note: E,
-    variant: { native: E, target: E }, example: { native: E, target: E, hint: E },
+    native: E, target: E, say: E, icon: E, forms: E, note: E,
+    variant: { native: E, target: E }, example: { native: E, target: E },
   });
   const html =
     cardHtml(f, opts({ revealed: true })) +

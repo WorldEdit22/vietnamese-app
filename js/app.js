@@ -1,11 +1,9 @@
 import { WORDS, CATEGORIES, TYPES } from '../data/words.js';
 import { PATTERNS, GROUPS } from '../data/patterns.js';
-import { RANKS } from '../data/ranks.js';
 import { LETTERS, COMBOS } from '../data/alfabe.js';
 import { fits } from './combine.js';
 import { patternExamples, wordExamples, wordPatternPairs, slotOf } from './examples.js';
-import { formsLine } from './svenska.js';
-import { uttal, hintOf } from './uttal.js';
+import { viForm, compareVi } from './viet.js';
 import { store } from './store.js';
 import { answer, buildQueue, correct, dayOf, DIRS, isKnown, isMastered, isNew, newCandidates, NEW_POOL, nextInterval, PATTERN_POOL, requeue, status, unqueue } from './srs.js';
 import { cardHtml, countsText, doneHtml, recallHtml } from './practiceview.js';
@@ -29,29 +27,26 @@ import { T } from './metin.js';
 const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 const CAT_ORDER = Object.fromEntries(CATEGORIES.map((c, i) => [c.id, i]));
 
+// A block and a card's front show the Swedish (label); the Vietnamese is x.vi.
 WORDS.forEach((w, i) => {
-  w.score = RANKS[w.id] ?? 0;
   w.order = i;
-  w.label = w.gloss || w.tr;
+  w.label = w.gloss || w.sv;
 });
-const BY_COMMON = [...WORDS].sort((a, b) => b.score - a.score || a.order - b.order);
+// "Most common": how soon he needs the word on a visit (p), then the order of the word list.
+const BY_COMMON = [...WORDS].sort((a, b) => a.p - b.p || a.order - b.order);
 BY_COMMON.forEach((w, i) => (w.rank = i + 1));
 PATTERNS.forEach((p, i) => {
   p.rank = i + 1;
   p.key = `p:${p.id}`;
-  p.label = p.tr;
+  p.label = p.sv;
 });
 
 const ITEM = new Map([...WORDS.map((w) => [w.id, w]), ...PATTERNS.map((p) => [p.key, p])]);
 const keyOf = (x) => x.key || x.id;
 const isPattern = (x) => Boolean(x.variants);
 
-// Pronunciation overrides for single words, used inside sentences too.
-const UT = Object.fromEntries(WORDS.filter((w) => w.ut && !w.sv.includes(' ')).map((w) => [w.sv.toLowerCase(), w.ut]));
-const sayIt = (s) => uttal(s, UT);
-// The hint function the views take, or null while hints are switched off.
-const hints = () => (ui.showHints ? sayIt : null);
-const hintFor = (x) => (isPattern(x) ? sayIt(x.sv) : hintOf(x, UT));
+// What a word's window and the back of its card show under the word: its classifier phrase (con chó).
+const formsOf = (w) => (w.cl ? viForm(w, 'cl') : '');
 
 // ---------- helpers ----------
 
@@ -109,8 +104,8 @@ function visibleItems(tab) {
   const q = fold($('#search').value.trim());
   if (q) {
     items = items.filter((x) => {
-      const extra = isP ? x.variants.map((v) => `${v.sv} ${v.tr}`).join(' ') : '';
-      return fold(`${x.label} ${x.sv} ${x.tr} ${extra}`).includes(q);
+      const extra = isP ? x.variants.map((v) => `${v.vi} ${v.sv}`).join(' ') : '';
+      return fold(`${x.label} ${x.vi} ${x.sv} ${extra}`).includes(q);
     });
   }
   if (!isP && ui.type !== 'all') items = items.filter((w) => w.type === ui.type);
@@ -119,25 +114,23 @@ function visibleItems(tab) {
   const byRank = (a, b) => a.rank - b.rank;
   const sort = ui.sort[tab];
   const sorted = [...items];
-  if (sort === 'sv') sorted.sort((a, b) => a.sv.localeCompare(b.sv, 'sv'));
-  else if (sort === 'tr') sorted.sort((a, b) => a.label.localeCompare(b.label, 'tr'));
+  if (sort === 'vi') sorted.sort((a, b) => compareVi(a.vi, b.vi));
+  else if (sort === 'sv') sorted.sort((a, b) => a.label.localeCompare(b.label, 'sv'));
   else if (sort === 'topic') sorted.sort((a, b) => CAT_ORDER[a.cat] - CAT_ORDER[b.cat] || byRank(a, b));
   else sorted.sort(byRank);
   return sorted;
 }
 
-// Tapping a block selects it; the ⓘ button opens its card. Blocks show the Turkish;
-// the Swedish (and its pronunciation) only when switched on in Settings.
+// Tapping a block selects it; the ⓘ button opens its card. Blocks show the Swedish;
+// the Vietnamese only when switched on in Settings.
 function blockHtml(x, showIcon) {
   const sel = store.isSelected(keyOf(x));
   const dot = isPattern(x) ? '' : `<span class="dot t-${x.type}"></span>`;
   return (
     `<div class="block${sel ? ' sel' : ''}" data-key="${esc(keyOf(x))}" role="button" tabindex="0"` +
-    ` aria-pressed="${sel}" aria-label="${esc(`${x.label}, ${x.sv}`)}">` +
+    ` aria-pressed="${sel}" aria-label="${esc(`${x.label}, ${x.vi}`)}">` +
     `<div class="b-label">${dot}<span>${esc(x.label)}</span></div>` +
-    (ui.showSwedish
-      ? `<div class="b-sv" lang="sv">${esc(x.sv)}${ui.showHints ? ` <span class="hint">[${esc(hintFor(x))}]</span>` : ''}</div>`
-      : '') +
+    (ui.showVi ? `<div class="b-sv" lang="vi">${esc(x.vi)}</div>` : '') +
     `<button class="b-info" aria-label="${esc(T.aria.details)}">${INFO}</button>` +
     (showIcon ? `<span class="b-icon">${CAT[x.cat].icon}</span>` : '') +
     `</div>`
@@ -275,18 +268,17 @@ const selectionCards = () => selectionKeys().map((key) => store.card(key, ui.dir
 const otherOf = (key) => store.card(key, ui.dir === 'say' ? 'understand' : 'say');
 const offerable = (today) => newCandidates(selectionKeys(), (key) => store.card(key, ui.dir), today, otherOf);
 
-// See practiceview.js for the face's fields. Pronunciation hints only while they are switched on.
+// See practiceview.js for the face's fields: native is the Swedish, target the Vietnamese.
 function faceOf(x) {
-  const h = hints();
-  const example = (sv, tr) => ({ native: tr, target: sv, hint: h && h(sv) });
-  const face = { native: x.label, target: x.sv, say: x.sv.replace(/_+|…|\.\.\./g, ' '), hint: ui.showHints ? hintFor(x) : null };
+  const example = (vi, sv) => ({ native: sv, target: vi });
+  const face = { native: x.label, target: x.vi, say: x.vi.replace(/_+|…|\.\.\./g, ' ') };
   if (isPattern(x)) {
     const v = pick(x.variants.filter((o) => o.ex.length));
-    const [sv, tr] = pick(v.ex);
-    return { ...face, icon: null, forms: null, note: v.note || null, variant: { native: v.tr, target: v.sv }, example: example(sv, tr) };
+    const [vi, sv] = pick(v.ex);
+    return { ...face, icon: null, forms: null, note: v.note || null, variant: { native: v.sv, target: v.vi }, example: example(vi, sv) };
   }
-  const row = x.ex ? { sv: x.ex[0], tr: x.ex[1] } : wordExamples(x, exampleOpts()).examples[0];
-  return { ...face, icon: CAT[x.cat].icon, forms: formsLine(x), note: x.note || null, variant: null, example: row ? example(row.sv, row.tr) : null };
+  const row = x.ex ? { vi: x.ex[0], sv: x.ex[1] } : wordExamples(x, exampleOpts()).examples[0];
+  return { ...face, icon: CAT[x.cat].icon, forms: formsOf(x) || null, note: x.note || null, variant: null, example: row ? example(row.vi, row.sv) : null };
 }
 
 function ensureSession() {
@@ -412,25 +404,24 @@ function partsHtml(parts) {
   return parts.map((p) => (p.hl ? `<b>${esc(p.text)}</b>` : esc(p.text))).join('');
 }
 
-// One example: the Swedish with a speaker, its pronunciation, then the Turkish.
-function exHtml(sv, tr, opts = {}) {
+// One example: the Vietnamese with a speaker, then the Swedish. `from` names the pattern
+// a generated row was made with (Vietnamese · Swedish).
+function exHtml(vi, sv, opts = {}) {
+  const viH = opts.viParts ? partsHtml(opts.viParts) : esc(vi);
   const svH = opts.svParts ? partsHtml(opts.svParts) : esc(sv);
-  const trH = opts.trParts ? partsHtml(opts.trParts) : esc(tr);
-  const h = hints();
   return (
-    `<div class="ex">${sayButton(sv)}` +
-    `<div><div class="ex-sv" lang="sv">${svH}</div>` +
-    (h ? `<div class="hint">${esc(h(sv))}</div>` : '') +
-    `<div class="ex-tr">${trH}</div>` +
-    (opts.from ? `<div class="ex-from" lang="sv">${esc(opts.from)}</div>` : '') +
+    `<div class="ex">${sayButton(vi)}` +
+    `<div><div class="ex-sv" lang="vi">${viH}</div>` +
+    `<div class="ex-tr">${svH}</div>` +
+    (opts.from ? `<div class="ex-from">${esc(opts.from)}</div>` : '') +
     `</div></div>`
   );
 }
 
-// Sections from examples.js: "Seçiminden" (with a "Burada kullanılmadı" line), then "Örnekler".
+// Sections from examples.js: "Från ditt val" (with an "Användes inte här" line), then "Exempel".
 // `label` names a not-used item, as its block shows it.
 function examplesHtml({ selected, notUsed, examples }, label) {
-  const rows = (list) => list.map((r) => exHtml(r.sv, r.tr, { svParts: r.svParts, trParts: r.trParts, from: r.from })).join('');
+  const rows = (list) => list.map((r) => exHtml(r.vi, r.sv, { viParts: r.viParts, svParts: r.svParts, from: r.from })).join('');
   let h = '';
   if (selected.length || notUsed.length) {
     h += `<div class="sub"><span>${esc(T.sections.selected)}</span></div>${rows(selected)}`;
@@ -440,15 +431,16 @@ function examplesHtml({ selected, notUsed, examples }, label) {
   return h;
 }
 
-function aiHtml(cacheKey, vi = '') {
+// `variant`: the index of a pattern's variant the button asks about ('' on a word).
+function aiHtml(cacheKey, variant = '') {
   const cached = store.ai[cacheKey] || [];
   const ready = store.settings.provider && store.settings.keys?.[store.settings.provider];
   return (
     `<div class="ai" data-ck="${esc(cacheKey)}">` +
     (cached.length ? `<div class="sub"><span>${esc(T.sections.ai)}</span></div>` : '') +
-    `<div class="ai-list">${cached.map((e) => exHtml(e.sv, e.tr)).join('')}</div>` +
+    `<div class="ai-list">${cached.map((e) => exHtml(e.vi, e.sv)).join('')}</div>` +
     (ready
-      ? `<button class="ai-btn" data-act="ai" data-v="${vi}">${esc(T.ai.more)}</button>`
+      ? `<button class="ai-btn" data-act="ai" data-v="${variant}">${esc(T.ai.more)}</button>`
       : `<button class="ai-btn" data-act="setup">${esc(T.ai.setup)}</button>`) +
     `<div class="ai-msg" role="status"></div></div>`
   );
@@ -461,7 +453,7 @@ const headButtons = () =>
   `<button class="close" data-act="close" aria-label="${esc(T.aria.close)}">✕</button>`;
 
 // The title row with ✕ sits in .s-top, which stays at the top while the card scrolls.
-// Then the Swedish with a speaker, its pronunciation, its forms, and the meta line.
+// Then the Vietnamese with a speaker, its classifier phrase, and the meta line.
 function headHtml(key, title, x, { meta = '', forms = '' } = {}) {
   const today = dayOf(Date.now());
   const rows = DIRS.map((dir) => ({
@@ -473,9 +465,8 @@ function headHtml(key, title, x, { meta = '', forms = '' } = {}) {
   return (
     `<div class="s-top"><div class="grabber"></div>` +
     `<div class="s-head"><h2>${esc(title)}</h2>${headButtons()}</div></div>` +
-    `<div class="s-tr"><span lang="sv">${esc(x.sv)}</span>${sayButton(x.sv.replace(/_+|…|\.\.\./g, ' '))}</div>` +
-    (ui.showHints ? `<p class="hint">[${esc(hintFor(x))}]</p>` : '') +
-    (forms ? `<div class="forms" lang="sv">${esc(forms)}</div>` : '') +
+    `<div class="s-tr"><span lang="vi">${esc(x.vi)}</span>${sayButton(x.vi.replace(/_+|…|\.\.\./g, ' '))}</div>` +
+    (forms ? `<div class="forms" lang="vi">${esc(forms)}</div>` : '') +
     (meta ? `<div class="s-meta">${meta}</div>` : '') +
     recallHtml(rows)
   );
@@ -484,17 +475,15 @@ function headHtml(key, title, x, { meta = '', forms = '' } = {}) {
 const exampleOpts = () => ({ words: BY_COMMON, patterns: PATTERNS, isSelected: selected, isKnown: known });
 
 function patternSheet(p) {
-  let h = headHtml(p.key, p.tr, p);
-  const hint = hints();
-  p.variants.forEach((v, vi) => {
+  let h = headHtml(p.key, p.label, p);
+  p.variants.forEach((v, i) => {
     h +=
       `<section class="variant">` +
-      `<div class="v-sv" lang="sv">${esc(v.sv)}</div>` +
-      (hint ? `<div class="hint">${esc(hint(v.sv))}</div>` : '') +
-      `<div class="v-tr">${esc(v.tr)}</div>` +
+      `<div class="v-sv" lang="vi">${esc(v.vi)}</div>` +
+      `<div class="v-tr">${esc(v.sv)}</div>` +
       (v.note ? `<p class="note">${esc(v.note)}</p>` : '') +
-      examplesHtml(patternExamples(p, vi, exampleOpts()), (w) => w.label) +
-      aiHtml(`${p.key}#${vi}`, vi) +
+      examplesHtml(patternExamples(p, i, exampleOpts()), (w) => w.label) +
+      aiHtml(`${p.key}#${i}`, i) +
       `</section>`;
   });
   return h;
@@ -503,8 +492,9 @@ function patternSheet(p) {
 function wordSheet(w) {
   const c = CAT[w.cat];
   const meta = `${esc(TYPES[w.type].one)} · ${c.icon} ${esc(c.label)}`;
-  let h = headHtml(w.id, w.label, w, { meta, forms: formsLine(w) });
+  let h = headHtml(w.id, w.label, w, { meta, forms: formsOf(w) });
   if (w.note) h += `<p class="note">${esc(w.note)}</p>`;
+  if (w.north) h += `<p class="note">${esc(T.north(w.north))}</p>`;
   h += examplesHtml(wordExamples(w, exampleOpts()), (p) => p.label);
   if (w.type !== 'phrase') h += aiHtml(w.id);
   return h;
@@ -542,7 +532,7 @@ function scanSheet(v) {
   const scan = findScan(v.id);
   if (v.kind === 'scan') return scanTop(scanDate(scan.date), true) + scanHtml(scan, (s) => Boolean(store.explanation(s)));
   const sentence = sentenceOf(v);
-  return scanTop(T.scans.sentence, true) + sentenceHtml(sentence, store.explanation(sentence), explainStatus.get(sentence) || null, hints());
+  return scanTop(T.scans.sentence, true) + sentenceHtml(sentence, store.explanation(sentence), explainStatus.get(sentence) || null);
 }
 
 // Redraw only if the window still shows a view that `matches`.
@@ -679,8 +669,8 @@ const trState = { text: '', from: 'tr', result: '', resultFor: '', error: null }
 let trSeq = 0; // bumped on every change, so a late answer to older text is dropped
 let trTimer = null;
 
-const renderTranslator = () => ($('#translator-body').innerHTML = translatorHtml(trState, hints()));
-const renderTrResult = () => ($('#tr-result').innerHTML = resultHtml(trState, hints()));
+const renderTranslator = () => ($('#translator-body').innerHTML = translatorHtml(trState));
+const renderTrResult = () => ($('#tr-result').innerHTML = resultHtml(trState));
 
 function focusTrInput() {
   const box = $('#tr-input');
@@ -768,8 +758,7 @@ const book = $('#book');
 const help = $('#help');
 const anyWindowOpen = () => sheet.open || translator.open || book.open || help.open;
 
-// content() → { title, intro, sections, linkNext, hint, alphabet() }, called each time the window opens.
-// hint: the pronunciation function for examples, or null while hints are off.
+// content() → { title, intro, sections, linkNext, alphabet() }, called each time the window opens.
 function guideWindow(dialog, body, content) {
   const state = { id: null, listScroll: 0, sectionScroll: 0 };
 
@@ -779,7 +768,6 @@ function guideWindow(dialog, body, content) {
     state.id = section ? section.id : null;
     body.innerHTML = section
       ? guideSectionHtml(section, {
-          hint: c.hint,
           alphabet: section.blocks.some((b) => b.alphabet) ? c.alphabet() : '',
           next: c.linkNext ? c.sections[c.sections.indexOf(section) + 1] ?? null : null,
         })
@@ -830,14 +818,12 @@ function guideWindow(dialog, body, content) {
   };
 }
 
-// The alphabet section always shows its hints, because it is about sounds.
 const bookWindow = guideWindow(book, $('#book-body'), () => ({
   title: T.book.title,
   intro: '',
   sections: KITAP,
   linkNext: true,
-  hint: hints(),
-  alphabet: () => alfabeBodyHtml(LETTERS, COMBOS, sayIt),
+  alphabet: () => alfabeBodyHtml(LETTERS, COMBOS),
 }));
 const openBook = () => bookWindow.open();
 
@@ -845,7 +831,6 @@ const helpWindow = guideWindow(help, $('#help-body'), () => ({
   title: T.help.title,
   intro: YARDIM.intro,
   sections: YARDIM.sections,
-  hint: null,
   alphabet: () => '',
 }));
 
@@ -861,11 +846,11 @@ async function askAi(button) {
     const fitting = BY_COMMON.filter((w) => fits(slotOf(x, v), w));
     const mine = fitting.filter(known);
     const words = shuffle(mine.length ? mine : fitting.slice(0, 20)).slice(0, 6);
-    prompt = patternPrompt({ variant: v, patternTr: x.tr, words, existing });
+    prompt = patternPrompt({ variant: v, patternSv: x.sv, words, existing });
   } else {
     const pairs = wordPatternPairs(x, PATTERNS).filter(({ p }) => known(p));
     const patterns = shuffle(pairs.map(({ v }) => v)).slice(0, 4);
-    prompt = wordPrompt({ word: x.sv, meaning: x.label, type: x.type, patterns, existing });
+    prompt = wordPrompt({ word: x.vi, meaning: x.label, type: x.type, patterns, existing });
   }
   button.disabled = true;
   button.textContent = T.ai.thinking;
@@ -875,7 +860,7 @@ async function askAi(button) {
     const examples = await generate(store.settings, prompt);
     store.addAi(ck, examples);
     if (!box.querySelector('.sub')) box.insertAdjacentHTML('afterbegin', `<div class="sub"><span>${esc(T.sections.ai)}</span></div>`);
-    box.querySelector('.ai-list').insertAdjacentHTML('beforeend', examples.map((e) => exHtml(e.sv, e.tr)).join(''));
+    box.querySelector('.ai-list').insertAdjacentHTML('beforeend', examples.map((e) => exHtml(e.vi, e.sv)).join(''));
     msg.textContent = T.ai.saved;
   } catch (e) {
     msg.textContent = e instanceof AIError ? e.message : T.ai.failed;
@@ -932,8 +917,8 @@ function renderSettings() {
     `<label class="toggle-row"><span>${esc(label)}</span><input type="checkbox" class="switch" id="${id}"${on ? ' checked' : ''}></label>`;
   $('#settings').innerHTML =
     `<section class="card"><h2>${esc(S.blocks)}</h2>` +
-    switchRow('set-showsv', S.showSv, ui.showSwedish) +
-    `<p>${esc(S.showSvHelp)}</p></section>` +
+    switchRow('set-showvi', S.showVi, ui.showVi) +
+    `<p>${esc(S.showViHelp)}</p></section>` +
     `<section class="card"><h2>${esc(S.aiTitle)}</h2>` +
     `<p>${esc(S.aiHelp)}</p>` +
     `<p>${esc(S.aiScans)}</p>` +
@@ -950,9 +935,7 @@ function renderSettings() {
         `<div class="btns"><button class="btn primary" id="set-test">${esc(S.test)}</button></div><p class="status-msg" id="set-status"></p>`
       : '') +
     `</section>` +
-    `<section class="card"><h2>${esc(S.pron)}</h2>` +
-    switchRow('set-hints', S.showHints, ui.showHints) +
-    `<p>${esc(S.hintsHelp)}</p>` +
+    `<section class="card"><h2>${esc(S.voiceTitle)}</h2>` +
     `<p>${esc(voice ? S.voice(voice.name) : S.noVoice)}</p>` +
     `<p>${esc(S.silent)}</p>` +
     `<div class="btns"><button class="btn" data-say="${esc(S.trySay)}">${esc(S.tryIt)}</button></div></section>` +
@@ -973,8 +956,8 @@ $('#settings').addEventListener('click', async (e) => {
     const out = $('#set-status');
     out.textContent = S.testing;
     try {
-      const ex = await generate(store.settings, wordPrompt({ word: 'hej', meaning: 'merhaba', type: 'phrase', patterns: [], n: 1 }));
-      out.textContent = S.works(ex[0].sv, ex[0].tr);
+      const ex = await generate(store.settings, wordPrompt({ word: 'xin chào', meaning: 'hej', type: 'phrase', patterns: [], n: 1 }));
+      out.textContent = S.works(ex[0].vi, ex[0].sv);
     } catch (err) {
       out.textContent = errorText(err);
     }
@@ -1020,11 +1003,8 @@ $('#settings').addEventListener('click', async (e) => {
 
 $('#settings').addEventListener('change', (e) => {
   const s = store.settings;
-  if (e.target.id === 'set-showsv') {
-    ui.showSwedish = e.target.checked;
-    store.saveUi();
-  } else if (e.target.id === 'set-hints') {
-    ui.showHints = e.target.checked;
+  if (e.target.id === 'set-showvi') {
+    ui.showVi = e.target.checked;
     store.saveUi();
   } else if (e.target.id === 'set-provider') {
     s.provider = e.target.value;

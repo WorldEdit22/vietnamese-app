@@ -6,8 +6,6 @@ import { T } from '../js/metin.js';
 import { esc } from '../js/html.js';
 import { englishWords, allStrings } from './english.js';
 
-const hint = (s) => `H:${s}`;
-
 test('all 29 letters, A to Ö, in order', () => {
   assert.equal(LETTERS.map((l) => l.ch).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ');
 });
@@ -30,26 +28,22 @@ test('at least ten tricky sounds, each explained with an example', () => {
   }
 });
 
-test('the body lists every letter with its example and hint, then the tricky sounds, without a title bar', () => {
-  const html = alfabeBodyHtml(LETTERS, COMBOS, hint);
+test('the body lists every letter with its example, then the tricky sounds, without a title bar or hints', () => {
+  const html = alfabeBodyHtml(LETTERS, COMBOS);
   assert.equal((html.match(/class="abc-row"/g) || []).length, 29);
   assert.equal((html.match(/class="abc-combo"/g) || []).length, COMBOS.length);
-  assert.ok(html.includes(T.alphabet.combos) && html.includes(esc(T.alphabet.long)));
+  assert.ok(html.includes(T.alphabet.combos));
   assert.ok(!html.includes('s-top') && !html.includes('data-act="close"'), 'the book supplies the title bar');
   assert.ok(html.includes('data-say="a"') && !html.includes('data-say="A"'), 'tapping a letter says the small letter, not "versal A"');
   assert.ok(html.includes('data-say="å"'));
   const a = LETTERS[0];
-  assert.ok(html.includes(`[H:${a.ex[0]}]`), 'the example shows its hint');
+  assert.ok(html.includes(`>${esc(a.ex[0])}</span>`), 'the example');
   assert.ok(html.includes(`data-say="${a.ex[0]}"`), 'the example has a speaker');
-});
-
-test("a letter's own hint override wins", () => {
-  const html = alfabeBodyHtml([{ ch: 'C', name: 'se:', sound: 'x', ex: ['cykel', 'bisiklet'], ut: 'sükel' }], [], hint);
-  assert.ok(html.includes('[sükel]'));
+  assert.ok(!html.includes('class="hint"'), 'no pronunciation hints');
 });
 
 test('text is escaped', () => {
-  const html = alfabeBodyHtml([{ ch: '<', name: '<n>', sound: '<s>', ex: ['<e>', '<t>'] }], [{ title: '<c>', sound: '<d>', ex: [['<x>', '<y>']] }], hint);
+  const html = alfabeBodyHtml([{ ch: '<', name: '<n>', sound: '<s>', ex: ['<e>', '<t>'] }], [{ title: '<c>', sound: '<d>', ex: [['<x>', '<y>']] }]);
   for (const tag of ['<n>', '<s>', '<e>', '<t>', '<c>', '<d>', '<x>', '<y>']) assert.ok(!html.includes(tag), tag);
 });
 

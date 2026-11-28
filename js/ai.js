@@ -2,8 +2,9 @@
 // Swedish text (Gemini only). Keys are stored only on this device.
 //
 // Gemini uses Google's own API; the others share the OpenAI-style chat API.
-// Prompts are in English (models follow them best); every answer a person reads
-// is Swedish with Turkish, and every message is Turkish (js/metin.js).
+// Prompts are in English (models follow them best). Examples come back as { vi, sv }
+// (the sentence and its meaning), explanations with the meanings in sv; every message
+// a person reads comes from js/metin.js.
 
 import { T } from './metin.js';
 
@@ -52,7 +53,7 @@ function jsonObject(text) {
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 
-// Pulls [{sv, tr}] out of a model reply, ignoring code fences and chatter.
+// Pulls [{vi, sv}] out of a model reply, ignoring code fences and chatter.
 export function parseExamples(text) {
   const s = String(text || '');
   const arrStart = s.indexOf('[');
@@ -69,9 +70,9 @@ export function parseExamples(text) {
     data = null;
   }
   const out = (Array.isArray(data) ? data : [])
-    .filter((e) => e && typeof e.sv === 'string' && typeof e.tr === 'string')
-    .map((e) => ({ sv: e.sv.trim(), tr: e.tr.trim() }))
-    .filter((e) => e.sv && e.tr);
+    .filter((e) => e && typeof e.vi === 'string' && typeof e.sv === 'string')
+    .map((e) => ({ vi: e.vi.trim(), sv: e.sv.trim() }))
+    .filter((e) => e.vi && e.sv);
   if (!out.length) throw new AIError(T.ai.parseExamples);
   return out;
 }
@@ -85,33 +86,33 @@ export function parsePage(text) {
     .filter((p) => p.length);
 }
 
-// { tr, structure, words: [{ w, base, tr, parts }] } for one sentence.
+// { sv, structure, words: [{ w, base, sv, parts }] } for one sentence.
 export function parseExplanation(text) {
   const obj = jsonObject(text);
-  if (!obj || !str(obj.tr)) throw new AIError(T.ai.parseExplanation);
+  if (!obj || !str(obj.sv)) throw new AIError(T.ai.parseExplanation);
   const words = (Array.isArray(obj.words) ? obj.words : [])
     .filter((x) => x && str(x.w))
-    .map((x) => ({ w: str(x.w), base: str(x.base), tr: str(x.tr), parts: str(x.parts) }));
-  return { tr: str(obj.tr), structure: str(obj.structure), words };
+    .map((x) => ({ w: str(x.w), base: str(x.base), sv: str(x.sv), parts: str(x.parts) }));
+  return { sv: str(obj.sv), structure: str(obj.structure), words };
 }
 
 const INTRO = 'You help a Turkish speaker learn everyday spoken Swedish.\n';
 const RULES =
   'Rules: short sentences (at most 8 words), natural casual everyday spoken Swedish, common vocabulary, ' +
   'correct en/ett, word order and verb forms, and a natural Turkish translation. ' +
-  'Reply with JSON only, in this shape: {"examples":[{"sv":"Swedish sentence","tr":"Turkish translation"}]}';
+  'Reply with JSON only, in this shape: {"examples":[{"vi":"Swedish sentence","sv":"Turkish translation"}]}';
 
 const KIND = { noun: 'noun', verb: 'verb', adj: 'adjective', adv: 'adverb', phrase: 'phrase', other: 'word' };
 
 const avoid = (existing) =>
-  existing.length ? `Do not repeat these: ${existing.slice(-12).map((e) => e.sv).join(' | ')}\n` : '';
+  existing.length ? `Do not repeat these: ${existing.slice(-12).map((e) => e.vi).join(' | ')}\n` : '';
 
-export function patternPrompt({ variant, patternTr, words, existing = [], n = 4 }) {
+export function patternPrompt({ variant, patternSv, words, existing = [], n = 4 }) {
   return (
     INTRO +
-    `Write ${n} new example sentences that use this Swedish pattern: "${variant.sv}" (in Turkish "${variant.tr}", from "${patternTr}").\n` +
+    `Write ${n} new example sentences that use this Swedish pattern: "${variant.vi}" (in Turkish "${variant.sv}", from "${patternSv}").\n` +
     (words.length
-      ? `Build them with these words the learner knows, one per sentence where it fits naturally: ${words.map((w) => `${w.sv} (${w.tr})`).join(', ')}.\n`
+      ? `Build them with these words the learner knows, one per sentence where it fits naturally: ${words.map((w) => `${w.vi} (${w.sv})`).join(', ')}.\n`
       : '') +
     avoid(existing) +
     RULES
@@ -123,7 +124,7 @@ export function wordPrompt({ word, meaning, type, patterns, existing = [], n = 4
     INTRO +
     `Write ${n} new example sentences that use the Swedish ${KIND[type] || 'word'} "${word}" (${meaning}).\n` +
     (patterns.length
-      ? `Where natural, use these patterns the learner knows: ${patterns.map((v) => `"${v.sv}" (${v.tr})`).join(', ')}.\n`
+      ? `Where natural, use these patterns the learner knows: ${patterns.map((v) => `"${v.vi}" (${v.sv})`).join(', ')}.\n`
       : '') +
     avoid(existing) +
     RULES
@@ -141,13 +142,13 @@ const PAGE_PROMPT =
 const explainPrompt = (sentence) =>
   'You help a Turkish speaker understand Swedish grammar. Write every explanation in Turkish.\n' +
   `Explain this Swedish sentence: ${JSON.stringify(sentence)}\n` +
-  'Give "tr": a natural Turkish translation. ' +
+  'Give "sv": a natural Turkish translation. ' +
   'Give "structure": how the sentence is built, in 2 to 5 short plain sentences in Turkish (subject, verb and tense, ' +
   'word order and the verb in second place, where "inte" goes, and any clause or connector). ' +
   'Give "words": every word in order, each with "w" (as written), "base" (dictionary form: verbs as the infinitive, ' +
-  'nouns as the indefinite singular with en/ett, for example "en bil"), "tr" (its Turkish meaning here) and "parts" ' +
+  'nouns as the indefinite singular with en/ett, for example "en bil"), "sv" (its Turkish meaning here) and "parts" ' +
   '(in Turkish: the stem and each ending with its meaning, for example "bil + -en (belirli hâli)"; just the word when it has no ending). ' +
-  'Reply with JSON only, in this shape: {"tr":"...","structure":"...","words":[{"w":"...","base":"...","tr":"...","parts":"..."}]}';
+  'Reply with JSON only, in this shape: {"sv":"...","structure":"...","words":[{"w":"...","base":"...","sv":"...","parts":"..."}]}';
 
 // An error for a failed reply. The service's own explanation is English, so the Turkish
 // message names only the status. A 429 names the quota that ran out: a per-minute one only

@@ -16,9 +16,9 @@ saved.set('tl.learned', JSON.stringify({ 'food:ekmek': 1 }));
 saved.set('sv.learned', JSON.stringify({ 'food:kaffe': 1 }));
 const { store } = await import('../js/store.js');
 
-test('Swedish on blocks starts off and hints start on', () => {
-  assert.equal(store.ui.showSwedish, false);
-  assert.equal(store.ui.showHints, true);
+test('Vietnamese on blocks starts off; there is no hints setting', () => {
+  assert.equal(store.ui.showVi, false);
+  assert.ok(!('showHints' in store.ui) && !('showSwedish' in store.ui));
 });
 
 test('the selection is saved on the device under vi.selected', () => {

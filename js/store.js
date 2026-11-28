@@ -75,8 +75,7 @@ export const store = {
     mode: 'practice',
     dir: 'say',
     topic: 'all',
-    showSwedish: false, // blocks show the Turkish; Swedish is for checking yourself
-    showHints: true, // pronunciation in Turkish letters under Swedish text
+    showVi: false, // blocks show the Swedish; the Vietnamese is for checking yourself
   })),
   settings: load(KEYS.settings, { provider: '', keys: {}, models: {} }),
   ai: load(KEYS.ai, {}),

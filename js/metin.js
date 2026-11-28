@@ -9,7 +9,7 @@ export const T = {
   // Sort menus, in menu order: { id: label }.
   sorts: {
     patterns: { common: 'Mest användbara', sv: 'A–Ö svenska' },
-    words: { topic: 'Efter ämne', common: 'Vanligast', tr: 'A–Z vietnamesiska', sv: 'A–Ö svenska' },
+    words: { topic: 'Efter ämne', common: 'Vanligast', vi: 'A–Z vietnamesiska', sv: 'A–Ö svenska' },
   },
   all: 'Alla',
   aria: {
@@ -21,6 +21,8 @@ export const T = {
   settingsTitle: 'Inställningar',
   empty: 'Här finns inget. Prova ett annat filter eller en annan sökning.',
   sections: { selected: 'Från ditt val', notUsed: 'Användes inte här: ', examples: 'Exempel', ai: 'Från AI' },
+  // A word's window, where the North says something else.
+  north: (word) => `I norr: ${word}`,
   ai: {
     more: '✨ Fler exempel',
     setup: '✨ Fler exempel med en gratis AI (ställ in under Inställningar)',
@@ -99,11 +101,11 @@ export const T = {
   },
   book: { title: 'Grammatik', next: 'Nästa' },
   help: { title: 'Hjälp' },
-  alphabet: { combos: 'Svåra ljud', long: 'Ett kolon ":" visar ett långt ljud: a: = långt a.' },
+  alphabet: { combos: 'Svåra ljud' },
   settings: {
     blocks: 'Block',
-    showSv: 'Visa vietnamesiska på blocken',
-    showSvHelp: 'Låt den vara av om du vill testa dig själv: läs svenskan, säg vietnamesiskan och tryck sedan på ⓘ för att kontrollera.',
+    showVi: 'Visa vietnamesiska på blocken',
+    showViHelp: 'Låt den vara av om du vill testa dig själv: läs svenskan, säg vietnamesiskan och tryck sedan på ⓘ för att kontrollera.',
     aiTitle: 'Fler exempel med AI',
     aiHelp:
       'De färdiga exemplen finns alltid, även utan internet. Lägg till en gratis AI-nyckel för att få nya meningar med orden du lär dig. Nyckeln sparas bara på den här telefonen.',
@@ -116,10 +118,8 @@ export const T = {
     modelHelp: 'Lämna modellen tom för att använda standardmodellen. Om den inte fungerar, titta i leverantörens lista över gratismodeller.',
     test: 'Prova',
     testing: 'Provar…',
-    works: (sv, tr) => `Fungerar: ${sv} = ${tr}`,
-    pron: 'Uttal',
-    showHints: 'Visa uttal',
-    hintsHelp: 'Visar under varje ord och mening hur det uttalas. ":" visar ett långt ljud.',
+    works: (vi, sv) => `Fungerar: ${vi} = ${sv}`,
+    voiceTitle: 'Röst',
     voice: (name) => `Vietnamesisk röst hittades: ${name}. Tryck på högtalarsymbolerna för att lyssna.`,
     noVoice:
       'Ingen vietnamesisk röst hittades. På Android: Inställningar → Google Text-till-tal → installera vietnamesiska. På iPhone: Inställningar → Hjälpmedel → Uppläst innehåll → Röster → Vietnamesiska och lägg till en röst.',

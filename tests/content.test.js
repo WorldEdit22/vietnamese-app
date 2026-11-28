@@ -1,12 +1,132 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { WORDS, CATEGORIES, TYPES } from '../data/words.js';
 import { PATTERNS, GROUPS, ORDER } from '../data/patterns.js';
-import { svForm, formsLine } from '../js/svenska.js';
+import { ADDRESS as A } from '../data/address.js';
+import { svForm } from '../js/svenska.js';
+import { viForm, capVi } from '../js/viet.js';
 import { fill, fits } from '../js/combine.js';
-import { hintOf } from '../js/uttal.js';
-import { RANKS } from '../data/ranks.js';
 import { englishWords, allStrings } from './english.js';
+import { turkishWords } from './turkish.js';
+
+// ---------- Southern words and forms of address ----------
+
+// Northern words with a different Southern word (the South says ly, muỗng, chén, heo, bắp,
+// thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây). They may appear only in a word's
+// `north` and in notes. Later content tasks add the cases they meet.
+const NORTH_ONLY = ['cốc', 'thìa', 'bát', 'lợn', 'ngô', 'dứa', 'bố', 'vâng', 'gầy', 'mũ', 'chăn', 'ô tô', 'hoa quả'];
+// Never said to an older relative.
+const ELDER_FORBIDDEN = ['tôi', 'bạn', 'tao', 'mày'];
+// bạn as a noun (girlfriend, friends) is fine: these are taken out before the check.
+const BAN_NOUNS = ['bạn gái', 'bạn trai', 'bạn bè', 'bạn thân', 'người bạn'];
+
+// Whole syllables, lower case. Letters, digits and _ stay, so a gap (___ or a template's
+// {w}) keeps two syllables apart.
+const syllables = (s) => String(s).toLocaleLowerCase('vi').split(/[^\p{L}\p{N}_]+/u).filter(Boolean);
+const startsAt = (syl, seq, i) => seq.every((x, j) => syl[i + j] === x);
+const gaps = (s) => String(s).replace(/\{[^}]*\}/g, ' _ ');
+
+// The entries of `list` found in `text` as whole syllables (a multi-syllable entry as a
+// sequence), after every sequence in `skip` is taken out.
+function syllableHits(text, list, skip = []) {
+  const syl = syllables(gaps(text));
+  for (const seq of skip.map(syllables)) {
+    for (let i = 0; i + seq.length <= syl.length; i++) if (startsAt(syl, seq, i)) syl.splice(i, seq.length, '_');
+  }
+  return list.filter((entry) => {
+    const seq = syllables(entry);
+    return syl.some((_, i) => startsAt(syl, seq, i));
+  });
+}
+
+test('the syllable check finds whole syllables and sequences, and skips bạn as a noun', () => {
+  assert.deepEqual(syllableHits('Tôi thích bạn gái của tôi.', ELDER_FORBIDDEN, BAN_NOUNS), ['tôi']);
+  assert.deepEqual(syllableHits('Bạn ăn cơm chưa?', ELDER_FORBIDDEN, BAN_NOUNS), ['bạn']);
+  assert.deepEqual(syllableHits('Đây là bạn gái con, còn đây là người bạn.', ELDER_FORBIDDEN, BAN_NOUNS), []);
+  assert.deepEqual(syllableHits('Con đi ô tô.', NORTH_ONLY), ['ô tô']);
+  assert.deepEqual(syllableHits('Ô của con đâu? Con thích tô phở.', NORTH_ONLY), [], 'ô and tô alone are not ô tô');
+  assert.deepEqual(syllableHits('Cho con xin cái muỗng, không phải cái thìa.', NORTH_ONLY), ['thìa']);
+  assert.deepEqual(syllableHits('Trái bơ, bơ sữa', ['bố']), [], 'marks count: bơ is not bố');
+});
+
+// Every piece of Vietnamese in the words and patterns, as [where, text]. Notes are Swedish and
+// `north` is the Northern word, so both are left out.
+function vietnameseStrings() {
+  const out = [];
+  for (const w of WORDS) {
+    out.push([w.id, w.vi]);
+    if (w.cl) out.push([`${w.id} cl`, w.cl]);
+    if (w.ex) out.push([`${w.id} ex`, w.ex[0]]);
+  }
+  for (const p of PATTERNS) {
+    out.push([p.id, p.vi]);
+    for (const v of p.variants) {
+      out.push([`${p.id} variant`, v.vi]);
+      for (const [vi] of v.ex) out.push([`${p.id} ex`, vi]);
+      for (const [vi] of v.t) out.push([`${p.id} template`, gaps(vi)]);
+    }
+  }
+  return out;
+}
+
+// The Vietnamese alphabet (no f, j, w, z) with its vowel marks and the five tone marks, precomposed.
+const TONES = ['', '̀', '́', '̉', '̃', '̣'];
+const LETTERS = new Set([...'bcdđghklmnpqrstvx', ...[...'aăâeêioôơuưy'].flatMap((v) => TONES.map((t) => (v + t).normalize('NFC')))]);
+const NOT_A_LETTER = /[\s\d.,!?…:;'"()\-–_/%]/u;
+const foreign = (s) => [...s].filter((c) => !LETTERS.has(c.toLocaleLowerCase('vi')) && !NOT_A_LETTER.test(c));
+
+test('the letter check knows Vietnamese from Swedish and Turkish', () => {
+  assert.deepEqual(foreign('Đường phố Sài Gòn, ngày 2/9! Ừ, được.'), []);
+  assert.deepEqual(foreign('Tack så mycket, smörgås, şey, wifi'), ['å', 'ö', 'å', 'ş', 'w', 'f']);
+  assert.deepEqual(foreign('cà phê'.normalize('NFD')), ['̀', '̂'], 'marks must be precomposed');
+});
+
+test('Vietnamese strings use only Vietnamese letters and punctuation', () => {
+  const north = WORDS.filter((w) => w.north).map((w) => [`${w.id} north`, w.north]);
+  const bad = [...vietnameseStrings(), ...north].filter(([, s]) => foreign(s).length).map(([where, s]) => `${where}: ${s} (${foreign(s).join(' ')})`);
+  assert.deepEqual(bad, []);
+});
+
+test('no Northern-only word outside `north` and the notes', () => {
+  const bad = vietnameseStrings().flatMap(([where, s]) => syllableHits(s, NORTH_ONLY).map((n) => `${where}: ${n} ← ${s}`));
+  assert.deepEqual(bad, []);
+});
+
+const TO = ['elder', 'grand', 'peer', 'partner', 'child'];
+const toElders = (v) => !v.to || v.to === 'elder' || v.to === 'grand';
+
+test("every variant's `to` is known; elder is the default", () => {
+  const bad = PATTERNS.flatMap((p) => p.variants.filter((v) => v.to !== undefined && !TO.includes(v.to)).map((v) => `${p.id}: ${v.to}`));
+  assert.deepEqual(bad, []);
+});
+
+test('nothing said to an older relative uses tôi, bạn, tao or mày', () => {
+  const bad = [];
+  for (const p of PATTERNS) {
+    const texts = (v) => [v.vi, ...v.ex.map((e) => e[0]), ...v.t.map((t) => t[0])];
+    const elderTexts = [...(toElders(p.variants[0]) ? [p.vi] : []), ...p.variants.filter(toElders).flatMap(texts)];
+    for (const s of elderTexts) for (const hit of syllableHits(s, ELDER_FORBIDDEN, BAN_NOUNS)) bad.push(`${p.id}: ${hit} ← ${s}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('the data never spells out the forms of address; it takes them from ADDRESS', () => {
+  for (const file of ['words.js', 'patterns.js']) {
+    const src = readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8').toLocaleLowerCase('vi');
+    assert.ok(!src.includes(A.you), `${file} spells out "${A.you}"`);
+    assert.ok(src.includes('address.js'), `${file} imports ADDRESS`);
+  }
+});
+
+test('talking to older relatives is the default', () => {
+  assert.deepEqual(A, { me: 'con', you: 'cô chú', youF: 'cô', youM: 'chú', youSv: 'ni' });
+  assert.equal(PATTERNS[0].id, 'greet');
+  assert.equal(PATTERNS[0].vi, capVi(`${A.me} chào ${A.you} ạ`));
+  assert.equal(PATTERNS[0].vi, 'Con chào cô chú ạ');
+});
+
+// ---------- words ----------
 
 const catIds = new Set(CATEGORIES.map((c) => c.id));
 const word = (id) => {
@@ -15,25 +135,43 @@ const word = (id) => {
   return w;
 };
 
-test('word ids are unique', () => {
+test('the topics, in order', () => {
+  assert.deepEqual(
+    CATEGORIES.map((c) => `${c.id} ${c.label} ${c.icon}`),
+    [
+      'phrases Fraser 💬', 'family Familj och tilltal 👪', 'people Människor 🧑', 'basics Småord 🔤',
+      'actions Vardagliga verb 🏃', 'describe Beskrivande ord 🎨', 'food Mat 🍜', 'drinks Dryck 🥤',
+      'meal Vid bordet 🥢', 'home Hemma 🏠', 'occasions Högtider och fester 🧧', 'body Kropp och hälsa 🩺',
+      'feelings Känslor 💛', 'time Tid och dagar 🕒', 'numbers Siffror 🔢', 'weather Väder 🌦️',
+      'travel Att ta sig fram 🛵', 'market Marknad och pengar 🛒', 'countryside På landet 🌾',
+      'sweden Sverige och jag ❄️', 'work Arbete och skola 💼',
+    ],
+  );
+  assert.deepEqual(Object.keys(TYPES), ['noun', 'verb', 'adj', 'adv', 'phrase', 'other']);
+});
+
+test('word ids are unique and made from topic and Vietnamese', () => {
   const seen = new Set();
   for (const w of WORDS) {
+    assert.equal(w.id, `${w.cat}:${w.vi}`);
     assert.ok(!seen.has(w.id), `duplicate word id ${w.id}`);
     seen.add(w.id);
   }
 });
 
-test('every word has sv, tr, a known type and topic', () => {
+test('every word has vi, sv, a known type and topic, and p 1–3', () => {
   for (const w of WORDS) {
-    assert.ok(w.sv && w.tr, `${w.id} needs sv and tr`);
+    assert.ok(w.vi && w.sv, `${w.id} needs vi and sv`);
     assert.ok(TYPES[w.type], `${w.id} has unknown type ${w.type}`);
     assert.ok(catIds.has(w.cat), `${w.id} has unknown topic ${w.cat}`);
+    assert.ok([1, 2, 3].includes(w.p), `${w.id} needs p 1, 2 or 3`);
   }
 });
 
-test('nouns have g (en/ett) unless they are proper nouns', () => {
-  const bad = WORDS.filter((w) => w.type === 'noun' && !w.prop && !['en', 'ett'].includes(w.g)).map((w) => w.id);
+test('nouns that go into sentences have en/ett unless they are names or mass nouns', () => {
+  const bad = WORDS.filter((w) => w.type === 'noun' && !w.nc && !w.prop && !w.m && !['en', 'ett'].includes(w.g)).map((w) => w.id);
   assert.deepEqual(bad, []);
+  assert.deepEqual(WORDS.filter((w) => w.g !== undefined && !['en', 'ett'].includes(w.g)).map((w) => w.id), []);
 });
 
 test('verbs have vg 1/2/3 or a three-form vf', () => {
@@ -41,65 +179,27 @@ test('verbs have vg 1/2/3 or a three-form vf', () => {
   assert.deepEqual(bad, []);
 });
 
-// Nouns, verbs and adjectives are put into sentences, so their Turkish meaning takes suffixes.
-test('every Turkish meaning that goes into sentences can take suffixes', () => {
-  const content = WORDS.filter((w) => ['noun', 'verb', 'adj'].includes(w.type));
-  const bad = content.filter((w) => /[/,(]/.test(w.tr) || (w.type === 'verb' && !/m[ae]k$/.test(w.tr))).map((w) => `${w.id}: ${w.tr}`);
+test('a classifier is one Vietnamese syllable, on a noun', () => {
+  const bad = WORDS.filter((w) => w.cl !== undefined && (w.type !== 'noun' || syllables(w.cl).length !== 1 || syllables(w.cl)[0] !== w.cl)).map((w) => w.id);
   assert.deepEqual(bad, []);
 });
 
-const FORMS = { noun: ['en', 'def', 'pl', 'pld'], verb: ['pres', 'past', 'sup', 'imp'], adj: ['t', 'a'] };
+const SV_FORMS = { noun: ['en', 'def', 'pl', 'pld', 'gen'], verb: ['pres', 'past', 'sup', 'imp'], adj: ['t', 'a'] };
 
-test('every form of every word is a real string', () => {
+test('every Swedish form and every Vietnamese form of every word is a real string', () => {
   const bad = [];
   for (const w of WORDS) {
-    for (const f of FORMS[w.type] || []) {
+    for (const f of SV_FORMS[w.type] || []) {
       const s = svForm(w, f);
       if (!s || /undefined/.test(s)) bad.push(`${w.id} ${f}: ${s}`);
     }
-    if (FORMS[w.type] && !w.prop && !w.fixed && !formsLine(w)) bad.push(`${w.id}: empty forms line`);
+    if (w.type === 'noun') for (const f of ['', 'cl', 'mot']) if (/undefined/.test(viForm(w, f))) bad.push(`${w.id} ${f}`);
   }
   assert.deepEqual(bad, []);
 });
 
-// Same spelling, different words: each pair is shown as two blocks with their own meanings.
-const ALLOWED_DUPES = new Set(['vår', 'fråga', 'kort', 'salt']);
-
-test('Swedish spellings are unique, except known pairs', () => {
-  const by = new Map();
-  for (const w of WORDS) by.set(w.sv, [...(by.get(w.sv) || []), w.id]);
-  const dupes = [...by].filter(([sv, ids]) => ids.length > 1 && !ALLOWED_DUPES.has(sv));
-  assert.deepEqual(dupes, []);
-});
-
-test('Turkish text has no English', () => {
-  const text = [
-    ...WORDS.map((w) => [w.tr, w.gloss, w.note, w.ex?.[1]]),
-    CATEGORIES.map((c) => c.label),
-    Object.values(TYPES).map((t) => [t.label, t.one]),
-  ];
-  const found = allStrings(text).flatMap((s) => englishWords(s).map((e) => `${e} ← ${s}`));
-  assert.deepEqual(found, []);
-});
-
-// Spoken-Swedish ranks come from tools/rank-words.mjs. A rank of 0 means the subtitle list
-// doesn't have the word; that is accepted only for these (Swedish life words subtitles rarely use).
-const UNRANKED_OK = new Set([
-  'food:kanelbulle', 'food:halal', 'town:simhall', 'shopping:swish', 'shopping:nummerlapp', 'shopping:Systembolaget',
-  'shopping:öppettider', 'travel:Ankara', 'travel:Izmir', 'work:SFI', 'work:kurdiska', 'time:ramadan', 'time:eid',
-  'clothes:regnjacka',
-]);
-
-test('every word is ranked', () => {
-  const missing = WORDS.filter((w) => typeof RANKS[w.id] !== 'number').map((w) => w.id);
-  assert.deepEqual(missing, [], 'run tools/rank-words.mjs');
-  const zero = WORDS.filter((w) => RANKS[w.id] === 0 && !UNRANKED_OK.has(w.id)).map((w) => w.id);
-  assert.deepEqual(zero, []);
-});
-
-test('every hint is plain text', () => {
-  const bad = WORDS.filter((w) => !hintOf(w) || /undefined/.test(hintOf(w))).map((w) => w.id);
-  assert.deepEqual(bad, []);
+test('a Northern word differs from the Southern one', () => {
+  assert.deepEqual(WORDS.filter((w) => w.north !== undefined && (!w.north || w.north === w.vi)).map((w) => w.id), []);
 });
 
 // ---------- patterns ----------
@@ -112,9 +212,9 @@ const pattern = (id) => {
 const slotOf = (p, v) => v.slot || p.slot;
 const allTemplates = () => PATTERNS.flatMap((p) => p.variants.flatMap((v) => v.t.map((t) => ({ p, v, t }))));
 const render = (id, vi, ti, wordId) => {
-  const [sv, tr] = pattern(id).variants[vi].t[ti];
-  const r = fill({ sv, tr }, word(wordId));
-  return [r.sv, r.tr];
+  const [viT, svT] = pattern(id).variants[vi].t[ti];
+  const r = fill({ vi: viT, sv: svT }, word(wordId));
+  return [r.vi, r.sv];
 };
 
 test('pattern ids are unique', () => {
@@ -127,17 +227,19 @@ test('ORDER lists every pattern exactly once and PATTERNS follows it', () => {
   assert.deepEqual(PATTERNS.map((p) => p.id), ORDER);
 });
 
-test('every pattern has a known group', () => {
+test('the pattern groups', () => {
+  assert.deepEqual(GROUPS, { family: 'Familjen', everyday: 'Vardag', time: 'Verb och tid', questions: 'Frågor', connectors: 'Bindeord' });
   for (const p of PATTERNS) assert.ok(GROUPS[p.group], `${p.id} has unknown group ${p.group}`);
 });
 
 test('every variant has examples, and a slot when it has templates', () => {
   for (const p of PATTERNS) {
-    assert.ok(p.sv && p.tr && p.variants.length, p.id);
+    assert.ok(p.vi && p.sv && p.variants.length, p.id);
     for (const v of p.variants) {
-      assert.ok(v.sv && v.tr, `${p.id}: a variant needs sv and tr`);
-      assert.ok(v.ex.length > 0, `${p.id}: ${v.sv} needs examples`);
-      if (v.t.length) assert.ok(slotOf(p, v), `${p.id}: ${v.sv} has templates but no slot`);
+      assert.ok(v.vi && v.sv, `${p.id}: a variant needs vi and sv`);
+      assert.ok(v.ex.length > 0, `${p.id}: ${v.vi} needs examples`);
+      assert.ok(v.ex.every((e) => e.length === 2 && e[0] && e[1]) && v.t.every((t) => t.length === 2 && t[0] && t[1]), `${p.id}: pairs are [vi, sv]`);
+      if (v.t.length) assert.ok(slotOf(p, v), `${p.id}: ${v.vi} has templates but no slot`);
     }
   }
 });
@@ -149,171 +251,85 @@ test('every slot fits at least three words', () => {
   }
 });
 
-test('every template renders cleanly on both sides with every word that fits', () => {
+test('every template fills cleanly on both sides with every word that fits', () => {
   const problems = [];
   for (const { p, v, t } of allTemplates()) {
     for (const w of WORDS.filter((x) => fits(slotOf(p, v), x))) {
-      const r = fill({ sv: t[0], tr: t[1] }, w);
-      if (/[{}]|undefined/.test(r.sv + r.tr)) problems.push(`${p.id} ${w.id}: ${r.sv} | ${r.tr}`);
-      // Leftover Turkish archiphonemes are upper-case letters after the first character.
-      for (const part of r.trParts.filter((x) => x.hl)) if (/[ADCRI]/.test(part.text.slice(1)) && !w.prop) problems.push(`${p.id} ${w.id}: ${part.text}`);
+      const r = fill({ vi: t[0], sv: t[1] }, w);
+      if (/[{}]|undefined/.test(r.vi + r.sv)) problems.push(`${p.id} ${w.id}: ${r.vi} | ${r.sv}`);
     }
   }
   assert.deepEqual(problems, []);
 });
 
-test('mass nouns never fill countable templates', () => {
+test('mass nouns never fill countable Swedish templates', () => {
   const bad = [];
   for (const { p, v, t } of allTemplates()) {
-    if (!/\{w:(pl|pld)\}|\{art\}/.test(t[0])) continue;
+    if (!/\{w:(pl|pld)\}|\{art\}/.test(t[1])) continue;
     for (const w of WORDS.filter((x) => fits(slotOf(p, v), x) && x.m)) bad.push(`${p.id}: ${w.id}`);
   }
   assert.deepEqual(bad, []);
 });
 
-test('pattern Turkish has no English', () => {
-  const text = [
-    Object.values(GROUPS),
-    ...PATTERNS.map((p) => [p.tr, ...p.variants.map((v) => [v.tr, v.note, v.ex.map((e) => e[1]), v.t.map((t) => t[1].replace(/\{[^}]*\}/g, ' '))])]),
-  ];
-  const found = allStrings(text).flatMap((s) => englishWords(s).map((e) => `${e} ← ${s}`));
-  assert.deepEqual(found, []);
-});
-
 test('every noun, verb and adjective left out of patterns has its own example or a note', () => {
   const inSomePattern = (w) => allTemplates().some(({ p, v }) => fits(slotOf(p, v), w));
   const content = WORDS.filter((w) => ['noun', 'verb', 'adj'].includes(w.type));
-  const empty = content.filter((w) => !inSomePattern(w) && !w.ex && !w.note).map((w) => w.id);
-  assert.deepEqual(empty, []);
+  assert.deepEqual(content.filter((w) => !inSomePattern(w) && !w.ex && !w.note).map((w) => w.id), []);
 });
 
-test('everyday spot checks', () => {
-  assert.deepEqual(render('at', 0, 0, 'nature:strand'), ['Jag är på stranden.', 'Plajdayım.']);
-  assert.deepEqual(render('at', 0, 0, 'home:hem'), ['Jag är hemma.', 'Evdeyim.']);
-  assert.deepEqual(render('hurts', 0, 0, 'body:mage'), ['Jag har ont i magen.', 'Midem ağrıyor.']);
-  assert.deepEqual(render('want', 0, 0, 'drinks:kaffe'), ['Jag vill ha kaffe.', 'Kahve istiyorum.']);
-  assert.deepEqual(render('goingto', 0, 0, 'travel:Turkiet'), ['Jag ska till Turkiet.', "Türkiye'ye gidiyorum."]);
-  assert.deepEqual(render('like', 0, 0, 'animals:hund'), ['Jag gillar hundar.', 'Köpek severim.']);
-  assert.deepEqual(render('itis', 0, 0, 'describe:dyr'), ['Det är dyrt.', 'Pahalı.']);
-  assert.deepEqual(render('seeyou', 1, 0, 'time:måndag'), ['Vi ses på måndag!', 'Pazartesi görüşürüz!']);
-  assert.deepEqual(render('seeyou', 2, 0, 'time:januari'), ['Vi ses i januari!', 'Ocakta görüşürüz!']);
-  assert.deepEqual(render('clock', 1, 0, 'numbers:fyra'), ['Vi ses klockan fyra.', 'Saat dörtte görüşürüz.']);
-  assert.deepEqual(render('iam', 1, 0, 'people:läkare'), ['Jag är läkare.', 'Doktorum.']);
+// ---------- Swedish text ----------
+
+test('the Swedish text has no English and no Turkish', () => {
+  const text = [
+    CATEGORIES.map((c) => c.label),
+    Object.values(TYPES).map((t) => [t.label, t.one]),
+    Object.values(GROUPS),
+    ...WORDS.map((w) => [w.sv, w.gloss, w.note, w.ex?.[1]]),
+    ...PATTERNS.map((p) => [p.sv, ...p.variants.map((v) => [v.sv, v.note, v.ex.map((e) => e[1]), v.t.map((t) => gaps(t[1]))])]),
+  ];
+  const strings = allStrings(text);
+  assert.deepEqual(strings.flatMap((s) => englishWords(s).map((e) => `${e} ← ${s}`)), []);
+  assert.deepEqual(strings.flatMap((s) => turkishWords(s).map((e) => `${e} ← ${s}`)), []);
 });
 
-test('all four groups are in, 78 patterns in the final order', () => {
-  assert.equal(ORDER.length, 78);
-  for (const g of Object.keys(GROUPS)) assert.ok(PATTERNS.some((p) => p.group === g), `group ${g} has patterns`);
+// ---------- the seed ----------
+
+test('the seed covers the visit: at least 8 topics and the first six patterns', () => {
+  const topics = new Set(WORDS.map((w) => w.cat));
+  assert.ok(topics.size >= 8, `${topics.size} topics`);
+  for (const id of ['family', 'phrases', 'food', 'meal']) assert.ok(topics.has(id), id);
+  for (const id of ['greet', 'eaten', 'want', 'like', 'isthere', 'understand']) pattern(id);
 });
 
-test('sentence-order and connector spot checks', () => {
-  assert.deepEqual(render('adjagree', 0, 0, 'home:hus'), ['Det är ett stort hus.', 'Bu büyük bir ev.']);
-  assert.deepEqual(render('adjagree', 0, 0, 'travel:bil'), ['Det är en stor bil.', 'Bu büyük bir araba.']);
-  assert.deepEqual(render('doubledef', 0, 0, 'home:hus'), ['Jag vill ha det stora huset.', 'Büyük olan evi istiyorum.']);
-  assert.deepEqual(render('v2', 0, 0, 'actions:äta'), ['Idag äter jag.', 'Bugün yiyorum.']);
-  assert.deepEqual(render('v2', 0, 0, 'actions:tycka om'), ['Idag tycker jag om det.', 'Bugün hoşlanıyorum.']);
-  assert.deepEqual(render('v2', 0, 1, 'actions:träffa'), ['Imorgon ska jag träffa dem.', 'Yarın buluşacağım.']);
-  assert.deepEqual(render('inte', 2, 0, 'actions:gilla'), ['Hon säger att hon inte gillar det.', 'Beğenmediğini söylüyor.']);
-  assert.deepEqual(render('inte', 2, 0, 'actions:simma'), ['Hon säger att hon inte simmar.', 'Yüzmediğini söylüyor.']);
-  assert.deepEqual(render('if', 0, 0, 'actions:komma'), ['Om du kommer, blir jag glad.', 'Gelirsen sevinirim.']);
-  assert.deepEqual(render('assoon', 0, 0, 'actions:komma'), ['Jag ringer så fort jag kommer.', 'Gelir gelmez ararım.']);
+test('spot checks: sentences and their Swedish meanings', () => {
+  assert.deepEqual(render('greet', 2, 0, 'family:dì'), ['Con chào dì ạ.', 'Hej, moster!']);
+  assert.deepEqual(render('eaten', 2, 0, 'actions:tắm'), ['Con tắm chưa?', 'Har du duschat?']);
+  assert.deepEqual(render('eaten', 2, 1, 'actions:ăn'), ['Dạ, con ăn rồi ạ.', 'Ja, jag har ätit.']);
+  assert.deepEqual(render('want', 0, 2, 'actions:ngủ'), ['Cô chú muốn ngủ không ạ?', 'Vill ni sova?']);
+  assert.deepEqual(render('want', 1, 0, 'food:xoài'), ['Con muốn ăn một trái xoài.', 'Jag vill äta en mango.']);
+  assert.deepEqual(render('want', 1, 0, 'food:cơm'), ['Con muốn ăn cơm.', 'Jag vill äta ris.']);
+  assert.deepEqual(render('want', 3, 0, 'meal:muỗng'), ['Cho con xin cái muỗng ạ.', 'Kan jag få en sked?']);
+  assert.deepEqual(render('want', 3, 0, 'drinks:cà phê'), ['Cho con xin ly cà phê ạ.', 'Kan jag få kaffe?']);
+  assert.deepEqual(render('like', 0, 0, 'drinks:cà phê'), ['Con thích cà phê.', 'Jag tycker om kaffe.']);
+  assert.deepEqual(render('like', 0, 1, 'food:xoài'), ['Con không thích xoài.', 'Jag tycker inte om mango.']);
+  assert.deepEqual(render('isthere', 0, 0, 'meal:đũa'), ['Có đũa không?', 'Finns det ätpinnar?']);
+  assert.deepEqual(render('isthere', 1, 0, 'describe:ngọt'), ['Có ngọt không?', 'Är det sött?']);
+  assert.deepEqual(render('isthere', 1, 0, 'describe:ngon'), ['Có ngon không?', 'Är det gott?']);
 });
 
-test('verb spot checks', () => {
-  assert.deepEqual(render('now', 0, 0, 'actions:tala'), ['Jag talar.', 'Konuşuyorum.']);
-  assert.deepEqual(render('now', 2, 0, 'actions:tycka om'), ['Jag tycker inte om det.', 'Hoşlanmıyorum.']);
-  assert.deepEqual(render('now', 1, 0, 'actions:tycka om'), ['Tycker du om det?', 'Hoşlanıyor musun?']);
-  assert.deepEqual(render('please', 0, 0, 'actions:ta'), ['Ta det!', 'Al!']);
-  assert.deepEqual(render('now', 0, 0, 'actions:tjäna'), ['Jag tjänar pengar.', 'Para kazanıyorum.']);
-  assert.deepEqual(render('perfect', 0, 0, 'actions:äta'), ['Jag har ätit.', 'Yedim.']);
-  assert.deepEqual(render('please', 0, 0, 'actions:komma'), ['Kom!', 'Gel!']);
-  assert.deepEqual(render('dont', 0, 0, 'actions:springa'), ['Spring inte!', 'Koşma!']);
-  assert.deepEqual(render('wantto', 0, 0, 'actions:dricka'), ['Jag vill dricka.', 'İçmek istiyorum.']);
-  assert.deepEqual(render('can', 1, 0, 'actions:sitta'), ['Kan jag sitta här?', 'Burada oturabilir miyim?']);
-  assert.deepEqual(render('now', 0, 0, 'actions:lämna'), ['Jag lämnar det.', 'Bırakıyorum.']);
+test('Swedish forms the meanings need', () => {
+  assert.equal(svForm(word('family:dì'), 'def'), 'mostern');
+  assert.equal(svForm(word('family:bà'), 'pl'), 'farmödrar');
+  assert.equal(svForm(word('meal:đũa'), 'def'), 'ätpinnarna');
+  assert.equal(svForm(word('food:bánh mì'), 'pl'), 'baguetter');
+  assert.equal(svForm(word('drinks:nước'), 'def'), 'vattnet');
+  assert.equal(svForm(word('actions:thích'), 'pres'), 'tycker om');
 });
 
-// ---------- fixes from the final review ----------
-
-// Swedish never uses these verbs without an object ("Jag gillar det", not "Jag gillar").
-const NEEDS_OBJECT = [
-  'tycka om', 'gilla', 'älska', 'hitta', 'använda', 'visa', 'ge', 'ta', 'hämta', 'träffa', 'besöka', 'byta', 'bära',
-  'laga', 'bygga', 'hyra', 'låna', 'krama', 'kyssa', 'dela', 'ladda', 'sakna', 'känna', 'lämna', 'skicka', 'tjäna',
-];
-
-test('verbs that need an object carry one into every sentence, but not into their forms line', () => {
-  assert.deepEqual(NEEDS_OBJECT.filter((sv) => !word(`actions:${sv}`).obj), []);
-  assert.equal(formsLine(word('actions:gilla')), 'gillar · gillade · har gillat');
-});
-
-test('word forms the review found wrong', () => {
-  assert.equal(formsLine(word('animals:katt')), 'en katt · katten · katter · katterna');
-  assert.equal(formsLine(word('body:huvud')), 'ett huvud · huvudet · huvuden · huvudena');
-  assert.equal(formsLine(word('numbers:kilo')), 'ett kilo · kilot · kilo · kilona');
-});
-
-const wordsFor = (id) => {
-  const p = pattern(id);
-  return WORDS.filter((w) => p.variants.some((v) => v.t.length && fits(slotOf(p, v), w)));
-};
-
-test('en/ett, adjective and definite patterns use things, never people or places', () => {
-  const ids = ['enett', 'adjagree', 'definite', 'doubledef'];
-  const people = ids.flatMap((id) => wordsFor(id).filter((w) => /\b(family|person|role)\b/.test(w.kind)).map((w) => `${id}: ${w.id}`));
-  assert.deepEqual(people, []);
-  assert.deepEqual(ids.filter((id) => /\bplace\b/.test(pattern(id).slot)), []);
-});
-
-test('Turkish spot checks for words the suffix rules got wrong', () => {
-  assert.deepEqual(render('now', 0, 0, 'actions:förlora'), ['Jag förlorar.', 'Kaybediyorum.']);
-  assert.deepEqual(render('iam', 1, 0, 'town:tandläkare'), ['Jag är tandläkare.', 'Diş hekimiyim.']);
-  assert.deepEqual(render('iam', 1, 0, 'work:student'), ['Jag är student.', 'Üniversite öğrencisiyim.']);
-  assert.deepEqual(render('my', 0, 0, 'people:dotter'), ['Var är min dotter?', 'Kız evladım nerede?']);
-  assert.deepEqual(render('withwithout', 0, 0, 'food:smör'), ['Utan smör, tack.', 'Tereyağsız, lütfen.']);
-  assert.deepEqual(render('withwithout', 1, 0, 'food:smör'), ['Med smör, tack.', 'Tereyağlı olsun, lütfen.']);
-});
-
-test('"gammal" (eski) describes things, so "Jag är ___" never says "Eskiyim"', () => {
-  assert.ok(!wordsFor('iam').includes(word('describe:gammal')));
-});
-
-// Food and pastimes said in general take the bare word: Jag gillar pizza, not "pizzor".
-const BARE_GEN = [
-  'food:potatis', 'food:soppa', 'food:sallad', 'food:pizza', 'food:kebab', 'food:korv', 'food:lök', 'food:paprika',
-  'food:svamp', 'food:gurka', 'food:frukt', 'hobbies:teater', 'hobbies:gitarr', 'hobbies:piano', 'hobbies:sång',
-];
-
-test('"Jag gillar ___" takes the bare word for food and pastimes said in general', () => {
-  assert.deepEqual(render('like', 0, 0, 'food:pizza'), ['Jag gillar pizza.', 'Pizza severim.']);
-  assert.deepEqual(BARE_GEN.filter((id) => svForm(word(id), 'gen') !== word(id).sv), []);
-  assert.deepEqual(render('like', 0, 0, 'animals:hund'), ['Jag gillar hundar.', 'Köpek severim.']);
-});
-
-test('"förra / nästa" leaves out "dag" (förra dagen means something else), "varje dag" keeps it', () => {
-  assert.ok(!wordsFor('nextlast').includes(word('time:dag')));
-  const varje = PATTERNS.flatMap((p) => p.variants).find((v) => v.sv === 'varje ___');
-  assert.ok(fits(varje.slot, word('time:dag')));
-});
-
-test('"Jag behöver inte ___" uses ingen / inget, as its example does', () => {
-  assert.deepEqual(render('need', 1, 0, 'drinks:vatten'), ['Jag behöver inget vatten.', 'Suya ihtiyacım yok.']);
-  assert.deepEqual(render('need', 1, 0, 'home:tandborste'), ['Jag behöver ingen tandborste.', 'Diş fırçasına ihtiyacım yok.']);
-});
-
-test('"mina" for plural things', () => {
-  assert.deepEqual(render('my', 1, 0, 'home:nyckel'), ['Var är mina nycklar?', 'Anahtarlarım nerede?']);
-  assert.deepEqual(render('my', 1, 0, 'home:tandborste'), ['Var är mina tandborstar?', 'Diş fırçalarım nerede?']);
-});
-
-// The Swedish field is read aloud by the Swedish voice and gets a pronunciation hint, so a
-// Turkish label inside it ("inte nereye gelir?", "(emir)") is wrong. Every word a headline uses
-// must appear in some Swedish word, example or template of the app.
-test('pattern headlines in the Swedish field are Swedish', () => {
-  const tokens = (s) => s.toLocaleLowerCase('sv').replace(/-[a-zåäö]+/g, ' ').split(/[^a-zåäöéçğışü]+/).filter((t) => t.length > 1);
-  const known = new Set();
-  const add = (s) => tokens(s).forEach((t) => known.add(t));
-  for (const w of WORDS) [w.sv, w.ex?.[0] || '', formsLine(w)].forEach(add);
-  for (const p of PATTERNS) for (const v of p.variants) [...v.ex.map((e) => e[0]), ...v.t.map((t) => t[0])].forEach(add);
-  const heads = PATTERNS.flatMap((p) => [p.sv, ...p.variants.map((v) => v.sv)]);
-  assert.deepEqual(heads.filter((s) => /[()]/.test(s) || tokens(s).some((t) => !known.has(t))), []);
+test('the classifier phrase the word window shows', () => {
+  assert.equal(viForm(word('food:xoài'), 'cl'), 'trái xoài');
+  assert.equal(viForm(word('food:bánh mì'), 'cl'), 'ổ bánh mì');
+  assert.equal(viForm(word('meal:đũa'), 'cl'), 'đôi đũa');
+  assert.equal(viForm(word('drinks:nước'), 'cl'), 'ly nước');
+  assert.equal(viForm(word('drinks:nước'), 'mot'), 'nước');
 });

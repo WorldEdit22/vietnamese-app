@@ -1,99 +1,89 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fill, fits } from '../js/combine.js';
+import { ADDRESS as A } from '../data/address.js';
 
-const n = (sv, tr, o = {}) => ({ sv, tr, type: 'noun', g: 'en', ...o });
-const v = (sv, tr, o = {}) => ({ sv, tr, type: 'verb', ...o });
-const both = (r) => [r.sv, r.tr];
-const tpl = (sv, tr) => ({ sv, tr });
+const n = (vi, sv, o = {}) => ({ vi, sv, type: 'noun', g: 'en', ...o });
+const v = (vi, sv, o = {}) => ({ vi, sv, type: 'verb', ...o });
+const both = (r) => [r.vi, r.sv];
+const tpl = (vi, sv) => ({ vi, sv });
+const lit = (text) => ({ text, hl: false });
+const hl = (text) => ({ text, hl: true });
 
-const bil = n('bil', 'araba');
-const hus = n('hus', 'ev', { g: 'ett' });
-const vatten = n('vatten', 'su', { g: 'ett', m: 1 });
+const xoai = n('xoài', 'mango', { cl: 'trái' });
+const muong = n('muỗng', 'sked', { cl: 'cái' });
+const nuoc = n('nước', 'vatten', { g: 'ett', m: 1, def: 'vattnet', cl: 'ly' });
 
-test('a countable noun gets its article in Swedish and "bir" in Turkish', () => {
-  assert.deepEqual(both(fill(tpl('Jag vill ha {w:en}.', '{bir}{w} istiyorum.'), bil)), ['Jag vill ha en bil.', 'Bir araba istiyorum.']);
+test('a counted noun: một and its classifier in Vietnamese, the article in Swedish, both highlighted', () => {
+  const r = fill(tpl(`${A.me} muốn ăn {w:mot}.`, 'Jag vill äta {w:en}.'), xoai);
+  assert.deepEqual(both(r), ['Con muốn ăn một trái xoài.', 'Jag vill äta en mango.']);
+  assert.deepEqual(r.viParts, [lit('Con muốn ăn '), hl('một trái xoài'), lit('.')]);
+  assert.deepEqual(r.svParts, [lit('Jag vill äta '), hl('en mango'), lit('.')]);
 });
 
-test('a mass noun gets neither, and the Turkish sentence still starts with a capital', () => {
-  assert.deepEqual(both(fill(tpl('Jag vill ha {w:en}.', '{bir}{w} istiyorum.'), vatten)), ['Jag vill ha vatten.', 'Su istiyorum.']);
+test('a mass noun takes neither một nor an article', () => {
+  assert.deepEqual(both(fill(tpl(`${A.me} muốn uống {w:mot}.`, 'Jag vill dricka {w:en}.'), nuoc)), ['Con muốn uống nước.', 'Jag vill dricka vatten.']);
 });
 
-test('places take their preposition in Swedish and suffixes in Turkish', () => {
-  const strand = n('strand', 'plaj', { prep: 'på', pl: 'stränder' });
-  const at = tpl('Jag är {w:at}.', '{w:DA(y)Im}.');
-  assert.deepEqual(both(fill(at, strand)), ['Jag är på stranden.', 'Plajdayım.']);
-  assert.deepEqual(both(fill(at, n('hem', 'ev', { g: 'ett', at: 'hemma' }))), ['Jag är hemma.', 'Evdeyim.']);
+test('{w:cl} gives the classifier phrase; {w} the bare word', () => {
+  const t = tpl(`cho ${A.me} xin {w:cl}.`, 'Kan jag få {w:en}?');
+  assert.deepEqual(both(fill(t, muong)), ['Cho con xin cái muỗng.', 'Kan jag få en sked?']);
+  assert.deepEqual(both(fill(t, nuoc)), ['Cho con xin ly nước.', 'Kan jag få vatten?']);
+  assert.deepEqual(both(fill(tpl('có {w} không?', 'Finns det {w:gen}?'), muong)), ['Có muỗng không?', 'Finns det skedar?']);
 });
 
-test('proper nouns keep their spelling and take Turkish suffixes after an apostrophe', () => {
-  const turkiet = { sv: 'Turkiet', tr: 'Türkiye', type: 'noun', prop: 1 };
-  assert.deepEqual(both(fill(tpl('Jag åker {w:to}.', '{w:(y)A} gidiyorum.'), turkiet)), ['Jag åker till Turkiet.', "Türkiye'ye gidiyorum."]);
-  const istanbul = { sv: 'Istanbul', tr: 'İstanbul', type: 'noun', prop: 1 };
-  assert.deepEqual(both(fill(tpl('Jag är {w:at}.', '{w:DA(y)Im}.'), istanbul)), ['Jag är i Istanbul.', "İstanbul'dayım."]);
+test('a sentence that starts with the word gets a capital, marks kept', () => {
+  const an = v('ăn', 'äta', { vf: ['äter', 'åt', 'ätit'] });
+  const r = fill(tpl('{w} rồi.', 'Jag har {w:sup}.'), an);
+  assert.deepEqual(both(r), ['Ăn rồi.', 'Jag har ätit.']);
+  assert.deepEqual(r.viParts[0], hl('Ăn'));
 });
 
-test('fixed words (months) take Turkish suffixes without an apostrophe', () => {
-  const januari = { sv: 'januari', tr: 'ocak', type: 'noun', g: 'en', m: 1, fixed: 1, at: 'i januari' };
-  assert.deepEqual(both(fill(tpl('Vi ses {w:at}.', '{w:DA} görüşürüz.'), januari)), ['Vi ses i januari.', 'Ocakta görüşürüz.']);
+test('an unknown Vietnamese form is an error', () => {
+  assert.throws(() => fill(tpl('{w:pl}', '{w}'), xoai));
 });
 
-test('verbs: the Swedish imperative and the bare Turkish stem, the infinitive and -mak', () => {
-  const dricka = v('dricka', 'içmek', { vf: ['dricker', 'drack', 'druckit'] });
-  assert.deepEqual(both(fill(tpl('{w:imp}!', '{w:}!'), dricka)), ['Drick!', 'İç!']);
-  assert.deepEqual(both(fill(tpl('Jag vill {w}.', '{w:mAk} istiyorum.'), dricka)), ['Jag vill dricka.', 'İçmek istiyorum.']);
+// The Swedish side keeps the Svenska syntax: forms from svenska.js, agreement words, objects.
+test('agreement words follow the gender of the Swedish meaning and are not highlighted', () => {
+  const nha = n('nhà', 'hus', { g: 'ett', cl: 'căn' });
+  const r = fill(tpl(`đây là {w} của ${A.me}.`, 'Det här är {min} {w}.'), nha);
+  assert.equal(r.sv, 'Det här är mitt hus.');
+  assert.deepEqual(r.svParts, [lit('Det här är mitt '), hl('hus'), lit('.')]);
+  assert.equal(fill(tpl('{w}', 'Det är {art} {adj:stor} {w}.'), nha).sv, 'Det är ett stort hus.');
 });
 
-// Swedish can't drop an object the way Turkish can: "Jag gillar det", but "Beğeniyorum".
-test("a verb's object follows the verb and its particle, after any inserted word, unhighlighted", () => {
-  const tyckaOm = v('tycka om', 'hoşlanmak', { vg: 2, obj: 'det' });
-  const r = fill(tpl('Idag {w:pres+jag}.', 'Bugün {w:Iyorum}.'), tyckaOm);
-  assert.deepEqual(both(r), ['Idag tycker jag om det.', 'Bugün hoşlanıyorum.']);
-  assert.deepEqual(r.svParts, [{ text: 'Idag ', hl: false }, { text: 'tycker jag om', hl: true }, { text: ' det.', hl: false }]);
-  assert.equal(fill(tpl('Jag {w:pres+inte}.', '{w:mIyorum}.'), tyckaOm).sv, 'Jag tycker inte om det.');
-  assert.equal(fill(tpl('Ska vi {w}?', '{w:(y)AlIm_mI}?'), tyckaOm).sv, 'Ska vi tycka om det?');
-  assert.equal(fill(tpl('{w:imp}!', '{w:}!'), v('ta', 'almak', { vf: ['tar', 'tog', 'tagit'], obj: 'det' })).sv, 'Ta det!');
-});
-
-test('agreement words follow the gender and are not highlighted', () => {
-  const r = fill(tpl('Det här är {min} {w}.', 'Bu benim {w:(I)m}.'), hus);
-  assert.deepEqual(both(r), ['Det här är mitt hus.', 'Bu benim evim.']);
-  assert.deepEqual(r.svParts, [{ text: 'Det här är mitt ', hl: false }, { text: 'hus', hl: true }, { text: '.', hl: false }]);
-  assert.deepEqual(r.trParts.filter((p) => p.hl).map((p) => p.text), ['evim']);
-});
-
-test('a fixed adjective agrees with the noun', () => {
-  const t = tpl('Det är {art} {adj:stor} {w}.', 'Bu büyük {bir}{w}.');
-  assert.deepEqual(both(fill(t, hus)), ['Det är ett stort hus.', 'Bu büyük bir ev.']);
-  assert.deepEqual(both(fill(t, bil)), ['Det är en stor bil.', 'Bu büyük bir araba.']);
+test("a verb's Swedish object follows the verb and its particle, unhighlighted", () => {
+  const thich = v('thích', 'tycka om', { vg: 2, obj: 'det' });
+  const r = fill(tpl(`${A.me} {w}.`, 'Idag {w:pres+jag}.'), thich);
+  assert.deepEqual(both(r), ['Con thích.', 'Idag tycker jag om det.']);
+  assert.deepEqual(r.svParts, [lit('Idag '), hl('tycker jag om'), lit(' det.')]);
 });
 
 test('a word used twice is filled twice', () => {
-  const r = fill(tpl('{w:def} och {w:pl}', '{w} ve {w:lAr}'), bil);
-  assert.deepEqual(both(r), ['Bilen och bilar', 'Araba ve arabalar']);
+  const r = fill(tpl('{w:cl} và {w:mot}', '{w:def} och {w:pl}'), xoai);
+  assert.deepEqual(both(r), ['Trái xoài và một trái xoài', 'Mangon och mangor']);
+  assert.equal(r.viParts.filter((p) => p.hl).length, 2);
   assert.equal(r.svParts.filter((p) => p.hl).length, 2);
 });
 
 test('fits accepts a word with several kinds', () => {
-  const jobb = n('jobb', 'iş', { g: 'ett', kind: 'room|event' });
-  assert.equal(fits('noun:event', jobb), true);
-  assert.equal(fits('noun:room', jobb), true);
-  assert.equal(fits('noun:place', jobb), false);
+  const nong = { vi: 'nóng', sv: 'varm', type: 'adj', kind: 'taste|weather' };
+  assert.equal(fits('adj:taste', nong), true);
+  assert.equal(fits('adj:weather', nong), true);
+  assert.equal(fits('adj:feel', nong), false);
 });
 
 test('a slot ending in !count leaves out mass nouns', () => {
-  const vatten = n('vatten', 'su', { g: 'ett', m: 1, kind: 'drink' });
-  const glas = n('glas', 'bardak', { g: 'ett', kind: 'drink' });
-  assert.equal(fits('noun:drink!count', vatten), false);
-  assert.equal(fits('noun:drink!count', glas), true);
-  assert.equal(fits('noun:drink', vatten), true);
+  assert.equal(fits('noun:drink!count', { ...nuoc, kind: 'drink' }), false);
+  assert.equal(fits('noun:drink', { ...nuoc, kind: 'drink' }), true);
+  assert.equal(fits('noun:table!count', { ...muong, kind: 'table' }), true);
 });
 
 test('fits matches word type and optional kinds', () => {
-  assert.equal(fits('verb', v('komma', 'gelmek')), true);
-  assert.equal(fits('verb', n('hem', 'ev')), false);
-  assert.equal(fits('noun:place|food', n('hem', 'ev', { kind: 'place' })), true);
-  assert.equal(fits('noun:place|food', n('bord', 'masa', { kind: 'thing' })), false);
-  assert.equal(fits('*:time', { sv: 'imorgon', tr: 'yarın', type: 'adv', kind: 'time' }), true);
-  assert.equal(fits('noun', n('hem', 'ev', { nc: 1 })), false);
+  assert.equal(fits('verb', v('đi', 'gå')), true);
+  assert.equal(fits('verb', n('nhà', 'hus')), false);
+  assert.equal(fits('noun:food|drink', n('xoài', 'mango', { kind: 'food' })), true);
+  assert.equal(fits('noun:food|drink', n('muỗng', 'sked', { kind: 'table' })), false);
+  assert.equal(fits('*:time', { vi: 'mai', sv: 'imorgon', type: 'adv', kind: 'time' }), true);
+  assert.equal(fits('noun', n('nhà', 'hus', { nc: 1 })), false);
 });

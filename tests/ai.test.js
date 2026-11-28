@@ -19,7 +19,7 @@ const IMAGE = { data: 'QUJD', mimeType: 'image/jpeg' };
 const PAGE = '{"paragraphs":[["Idag är det fint väder."]]}';
 const promptOf = (call) => call.body.contents[0].parts.map((p) => p.text || '').join(' ');
 
-test('provider names and instructions are the Turkish copy', () => {
+test("provider names and instructions are the app's own text", () => {
   for (const id of ['gemini', 'groq', 'mistral', 'openrouter']) {
     assert.equal(PROVIDERS[id].label, T.providers[id].label);
     assert.equal(PROVIDERS[id].howTo, T.providers[id].howTo);
@@ -27,42 +27,43 @@ test('provider names and instructions are the Turkish copy', () => {
   assert.equal(PROVIDERS.gemini.model, 'gemini-flash-lite-latest');
 });
 
-test('parseExamples reads the examples array', () => {
-  const text = '{"examples":[{"sv":"Jag vill ha vatten.","tr":"Su istiyorum."}]}';
-  assert.deepEqual(parseExamples(text), [{ sv: 'Jag vill ha vatten.', tr: 'Su istiyorum.' }]);
+test('parseExamples reads the examples array as { vi, sv }', () => {
+  const text = '{"examples":[{"vi":"Con muốn uống nước.","sv":"Jag vill dricka vatten."}]}';
+  assert.deepEqual(parseExamples(text), [{ vi: 'Con muốn uống nước.', sv: 'Jag vill dricka vatten.' }]);
 });
 
 test('parseExamples tolerates code fences and chatter around the JSON', () => {
-  const text = 'Sure!\n```json\n{"examples":[{"sv":"Jag går hem.","tr":"Eve gidiyorum."}]}\n```\nEnjoy.';
-  assert.deepEqual(parseExamples(text), [{ sv: 'Jag går hem.', tr: 'Eve gidiyorum.' }]);
+  const text = 'Sure!\n```json\n{"examples":[{"vi":"Con về nhà.","sv":"Jag går hem."}]}\n```\nEnjoy.';
+  assert.deepEqual(parseExamples(text), [{ vi: 'Con về nhà.', sv: 'Jag går hem.' }]);
 });
 
 test('parseExamples accepts a bare array', () => {
-  assert.deepEqual(parseExamples('[{"sv":"Kom!","tr":"Gel!"}]'), [{ sv: 'Kom!', tr: 'Gel!' }]);
+  assert.deepEqual(parseExamples('[{"vi":"Đi!","sv":"Gå!"}]'), [{ vi: 'Đi!', sv: 'Gå!' }]);
 });
 
 test('parseExamples drops malformed entries and trims text', () => {
-  const text = '{"examples":[{"sv":"  Kom! ","tr":" Gel! "},{"sv":""},{"tr":"x"},"nope",{"sv":5,"tr":"y"}]}';
-  assert.deepEqual(parseExamples(text), [{ sv: 'Kom!', tr: 'Gel!' }]);
+  const text = '{"examples":[{"vi":"  Đi! ","sv":" Gå! "},{"vi":""},{"sv":"x"},"nope",{"vi":5,"sv":"y"},{"sv":"Gå","tr":"Gel"}]}';
+  assert.deepEqual(parseExamples(text), [{ vi: 'Đi!', sv: 'Gå!' }]);
 });
 
-test('parseExamples throws the Turkish message when there is nothing usable', () => {
+test("parseExamples throws the app's own message when there is nothing usable", () => {
   assert.throws(() => parseExamples('I cannot help with that.'), { message: T.ai.parseExamples });
   assert.throws(() => parseExamples('{"examples":[]}'), { message: T.ai.parseExamples });
 });
 
-test('the example prompts ask for Swedish with Turkish translations', () => {
-  const words = [{ sv: 'kaffe', tr: 'kahve' }];
-  const p = patternPrompt({ variant: { sv: 'Jag vill ha ___', tr: '___ istiyorum' }, patternTr: '___ istiyorum', words, existing: [{ sv: 'Jag vill ha te.' }] });
-  for (const part of ['Turkish speaker', 'Swedish', '"Jag vill ha ___"', 'kaffe (kahve)', 'Jag vill ha te.', '"sv"', '"tr"']) assert.ok(p.includes(part), part);
-  const w = wordPrompt({ word: 'springa', meaning: 'koşmak', type: 'verb', patterns: [{ sv: 'Jag vill ___', tr: '___ istiyorum' }] });
-  for (const part of ['Swedish verb "springa" (koşmak)', '"Jag vill ___"']) assert.ok(w.includes(part), part);
-  assert.ok(wordPrompt({ word: 'hej', meaning: 'merhaba', type: 'phrase', patterns: [] }).includes('Swedish phrase "hej"'));
+test('the example prompts name the pattern, the words and the reply fields vi and sv', () => {
+  const words = [{ vi: 'cà phê', sv: 'kaffe' }];
+  const p = patternPrompt({ variant: { vi: 'Con muốn uống ___', sv: 'Jag vill dricka ___' }, patternSv: 'Jag vill ___', words, existing: [{ vi: 'Con muốn uống trà.' }] });
+  for (const part of ['"Con muốn uống ___"', '"Jag vill dricka ___"', '"Jag vill ___"', 'cà phê (kaffe)', 'Con muốn uống trà.', '"vi"', '"sv"']) assert.ok(p.includes(part), part);
+  assert.ok(!p.includes('"tr"'));
+  const w = wordPrompt({ word: 'uống', meaning: 'dricka', type: 'verb', patterns: [{ vi: 'Con muốn ___', sv: 'Jag vill ___' }] });
+  for (const part of ['verb "uống" (dricka)', '"Con muốn ___" (Jag vill ___)']) assert.ok(w.includes(part), part);
+  assert.ok(wordPrompt({ word: 'xin chào', meaning: 'hej', type: 'phrase', patterns: [] }).includes('phrase "xin chào" (hej)'));
 });
 
 test('generate with Gemini parses the examples', async () => {
-  stubFetch(gemini('{"examples":[{"sv":"Hej!","tr":"Merhaba!"}]}'));
-  assert.deepEqual(await generate({ provider: 'gemini', keys: { gemini: 'k' }, models: {} }, 'x'), [{ sv: 'Hej!', tr: 'Merhaba!' }]);
+  stubFetch(gemini('{"examples":[{"vi":"Xin chào!","sv":"Hej!"}]}'));
+  assert.deepEqual(await generate({ provider: 'gemini', keys: { gemini: 'k' }, models: {} }, 'x'), [{ vi: 'Xin chào!', sv: 'Hej!' }]);
   await assert.rejects(generate({ provider: '', keys: {} }, 'x'), { message: T.ai.needKey });
 });
 
@@ -108,15 +109,15 @@ test('a 503 is retried once', async () => {
   assert.equal(calls.length, 2);
 });
 
-// The service's own explanation is English, so the Turkish message names only the status.
-test('a 400 is not retried, and its message is Turkish without the service\'s English text', async () => {
+// The service's own explanation is English, so the app's message names only the status.
+test("a 400 is not retried, and its message is the app's own, without the service's English text", async () => {
   const calls = stubFetch({ status: 400, body: { error: { message: 'API key not valid.' } } });
   await assert.rejects(explainSentence(KEYS, 'Kom.', { retryMs: 0 }), { message: T.ai.badKey(T.ai.code(400)) });
   assert.equal(calls.length, 1);
   assert.ok(!T.ai.badKey(T.ai.code(400)).includes('API key'));
 });
 
-test('a Gemini reply that is not JSON gives a Turkish message, not the parser\'s English one', async () => {
+test("a Gemini reply that is not JSON gives the app's own message, not the parser's English one", async () => {
   globalThis.fetch = async () => ({
     ok: true,
     status: 200,
@@ -158,30 +159,32 @@ test('a per-minute limit says wait a minute, not tomorrow', async () => {
 
 // ---------- explaining a sentence ----------
 
-test('parseExplanation reads translation, structure and words', () => {
+test('parseExplanation reads translation, structure and words, with the meanings in sv', () => {
   const text =
-    'Here:\n{"tr":" Parka gitmek istiyoruz. ","structure":"Özne vi (biz).",' +
-    '"words":[{"w":"parken","base":"en park","tr":"park","parts":"park + -en (belirli hâli)"},{"w":"gå"},{"base":"x"}]}';
+    'Here:\n{"sv":" Jag vill äta ris. ","structure":"Con är subjektet.",' +
+    '"words":[{"w":"cơm","base":"cơm","sv":"ris","parts":"cơm"},{"w":"ăn"},{"base":"x"}]}';
   assert.deepEqual(parseExplanation(text), {
-    tr: 'Parka gitmek istiyoruz.',
-    structure: 'Özne vi (biz).',
+    sv: 'Jag vill äta ris.',
+    structure: 'Con är subjektet.',
     words: [
-      { w: 'parken', base: 'en park', tr: 'park', parts: 'park + -en (belirli hâli)' },
-      { w: 'gå', base: '', tr: '', parts: '' },
+      { w: 'cơm', base: 'cơm', sv: 'ris', parts: 'cơm' },
+      { w: 'ăn', base: '', sv: '', parts: '' },
     ],
   });
 });
 
 test('parseExplanation throws without a translation', () => {
   assert.throws(() => parseExplanation('{"structure":"x","words":[]}'), { message: T.ai.parseExplanation });
+  assert.throws(() => parseExplanation('{"tr":"Gel.","structure":"x","words":[]}'), { message: T.ai.parseExplanation });
 });
 
-test('explainSentence asks Gemini to explain the sentence in Turkish', async () => {
-  const calls = stubFetch(gemini('{"tr":"Gel.","structure":"Emir.","words":[{"w":"Kom","base":"komma","tr":"gel","parts":"kom (emir)"}]}'));
-  const res = await explainSentence(KEYS, 'Kom.', { retryMs: 0 });
-  assert.equal(res.tr, 'Gel.');
-  assert.equal(res.words[0].base, 'komma');
+test('explainSentence asks Gemini to explain the sentence, with the reply fields sv', async () => {
+  const calls = stubFetch(gemini('{"sv":"Gå.","structure":"En uppmaning.","words":[{"w":"Đi","base":"đi","sv":"gå","parts":"đi"}]}'));
+  const res = await explainSentence(KEYS, 'Đi.', { retryMs: 0 });
+  assert.equal(res.sv, 'Gå.');
+  assert.equal(res.words[0].base, 'đi');
   const prompt = promptOf(calls[0]);
-  assert.match(prompt, /Kom\./);
-  assert.match(prompt, /in Turkish/);
+  assert.match(prompt, /Đi\./);
+  assert.match(prompt, /"sv"/);
+  assert.doesNotMatch(prompt, /"tr"/);
 });

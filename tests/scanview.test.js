@@ -9,8 +9,8 @@ const S = T.scans;
 
 test('AI text is escaped everywhere', () => {
   const s = scan([[EVIL]]);
-  const data = { tr: '<i>tr</i>', structure: '<script>x</script>', words: [{ w: '<w>', base: '<base>', tr: '<b>', parts: '<u>' }] };
-  const html = scanHtml(s, () => false) + sentenceHtml(EVIL, data, null, (x) => x) + scansListHtml([s], { hasKey: true, status: { error: '<e>' } });
+  const data = { sv: '<i>sv</i>', structure: '<script>x</script>', words: [{ w: '<w>', base: '<base>', sv: '<b>', parts: '<u>' }] };
+  const html = scanHtml(s, () => false) + sentenceHtml(EVIL, data, null) + scansListHtml([s], { hasKey: true, status: { error: '<e>' } });
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;q&quot;'));
   for (const tag of ['<img', '<i>', '<script>', '<w>', '<base>', '<b>', '<u>', '<e>']) assert.ok(!html.includes(tag), `${tag} must be escaped`);
   assert.ok(html.includes('&lt;b&gt;'));
@@ -52,20 +52,20 @@ test('the list shows reading, empty and error states, and every saved scan', () 
 });
 
 test('a sentence shows translation, structure and every word, or its loading and error states', () => {
-  const data = { tr: 'Gitmek istiyoruz.', structure: 'Özne vi.', words: [{ w: 'gå', base: 'gå', tr: 'gitmek', parts: 'gå (mastar)' }] };
-  const html = sentenceHtml('Vi vill gå.', data, null);
-  for (const text of ['Gitmek istiyoruz.', S.structure, 'Özne vi.', S.words, 'gitmek', 'gå (mastar)']) assert.ok(html.includes(text), text);
-  assert.ok(html.includes('data-say="Vi vill gå."'));
-  assert.ok(html.includes('lang="sv"'));
+  const data = { sv: 'Jag vill gå.', structure: 'Con är subjektet.', words: [{ w: 'đi', base: 'đi', sv: 'gå', parts: 'đi (verb)' }] };
+  const html = sentenceHtml('Con muốn đi.', data, null);
+  for (const text of ['Jag vill gå.', S.structure, 'Con är subjektet.', S.words, '>gå<', 'đi (verb)']) assert.ok(html.includes(text), text);
+  assert.ok(html.includes('data-say="Con muốn đi."'));
+  assert.ok(html.includes('<span lang="vi">Con muốn đi.</span>'), 'the sentence is marked as Vietnamese');
+  assert.ok(html.includes('<div class="w-tr" lang="vi">đi</div>'));
   assert.ok(sentenceHtml('Kom.', undefined, 'loading').includes(S.explaining));
-  const err = sentenceHtml('Kom.', undefined, { error: 'Olmadı.' });
-  assert.ok(err.includes('Olmadı.') && err.includes('data-act="retry-explain"'));
+  const err = sentenceHtml('Kom.', undefined, { error: 'Fel.' });
+  assert.ok(err.includes('Fel.') && err.includes('data-act="retry-explain"'));
 });
 
-test('a sentence shows its hint when hint is given', () => {
-  const html = sentenceHtml('Kom.', undefined, null, (s) => `H:${s}`);
-  assert.ok(html.includes('<p class="hint" lang="tr">H:Kom.</p>'));
+test('a sentence has no pronunciation line', () => {
   assert.ok(!sentenceHtml('Kom.', undefined, null).includes('class="hint"'));
+  assert.ok(!sentenceHtml('Kom.', { sv: 'Kom.', structure: '', words: [] }, null).includes('class="hint"'));
 });
 
 test('scanTitle shortens a long first sentence; dates are Swedish', () => {

@@ -8,7 +8,7 @@ Appen är en omarbetad kopia av Svenska-appen (`../swedish-app`), som i sin tur 
 
 ## Vad appen innehåller
 
-- **Ord** och **Mönster**: vanliga ord och meningsmönster, med uttalshjälp och exempel.
+- **Ord** och **Mönster**: vanliga ord och meningsmönster, med klassord och exempel.
 - **Öva**: repetition med glömskekurva, som Anki. Båda riktningarna har egen takt: SV → VI (säga) och VI → SV (förstå).
 - **Grammatik**: korta avsnitt med exempel du kan trycka på, från ljud och bokstäver till längre meningar.
 - **Hjälp**: knappen **?** förklarar vad appen är till för och föreslår en daglig rutin.

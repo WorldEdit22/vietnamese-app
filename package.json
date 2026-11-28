@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/",
-    "rank": "node tools/rank-words.mjs",
     "serve": "node tools/serve.mjs",
     "sample": "node tools/sample.mjs"
   }
