@@ -46,22 +46,37 @@ const $ = (sel) => {
   return elements.get(sel);
 };
 const saved = new Map();
-// The browser history: the app's own first entry, then whatever pushState adds. back() steps
-// down one entry and fires popstate (at the first entry the user would leave the app).
+// The browser history: the app's own first entry, then whatever pushState adds. Like a real
+// browser, go()/back() only queue a traversal; flush() performs the queued ones in order, each
+// firing popstate (a traversal past the first entry means the user leaves the app).
+// It starts with two entries left over from before a reload, which the app must walk back.
 const popstateListeners = [];
 const historyStub = {
-  entries: [null],
+  entries: [null, { win: 'sheet', n: 1 }, { win: 'book', n: 2 }],
   left: false,
+  queue: [],
+  get state() {
+    return this.entries.at(-1);
+  },
   pushState(state) {
     this.entries.push(state);
   },
+  go(n) {
+    this.queue.push(n);
+  },
   back() {
-    if (this.entries.length === 1) {
-      this.left = true;
-      return;
+    this.go(-1);
+  },
+  flush() {
+    while (this.queue.length) {
+      const n = -this.queue.shift();
+      if (this.entries.length - 1 < n) {
+        this.left = true;
+        continue;
+      }
+      this.entries.length -= n;
+      for (const fn of popstateListeners) fn({ state: this.entries.at(-1) });
     }
-    this.entries.pop();
-    for (const fn of popstateListeners) fn({ state: this.entries.at(-1) });
   },
 };
 Object.assign(globalThis, {
@@ -96,6 +111,9 @@ saved.set(
 );
 
 await import('../js/app.js');
+const leftoverBefore = historyStub.entries.length - 1;
+historyStub.flush();
+const leftoverAfter = historyStub.entries.length - 1;
 
 // The app opens in Practice; the older tests below start from Browse.
 const openedWith = $('#list').innerHTML;
@@ -1012,8 +1030,15 @@ test('a new day starts a new dose', () => {
 // ---------- the phone's back button ----------
 
 const hist = historyStub;
-const depth = () => hist.entries.length - 1; // entries the app has pushed
-const phoneBack = () => hist.back();
+const rawDepth = () => hist.entries.length - 1; // entries the app has pushed, traversals still pending
+const depth = () => {
+  hist.flush(); // let the browser finish what the app asked for
+  return rawDepth();
+};
+const phoneBack = () => {
+  hist.back();
+  hist.flush();
+};
 const openWord = () => clickBlock('drinks:nước', true);
 const sheetClick = (dataset) => $('#sheet-body').fire('click', { target: { closest: (s) => (s === '[data-act]' ? { dataset } : null) } });
 const trClick = (dataset) => $('#translator').fire('click', { target: { closest: (s) => (s === '[data-act]' ? { dataset } : null) } });
@@ -1029,7 +1054,7 @@ test('opening a word window pushes one entry with its id; back closes it and reo
   try {
     openWord();
     assert.equal(depth(), 1);
-    assert.deepEqual(hist.entries.at(-1), { win: 'sheet' });
+    assert.deepEqual(hist.entries.at(-1), { win: 'sheet', n: 1 });
     phoneBack();
     assert.ok(!$('#sheet').open, 'back closes the window');
     assert.equal(depth(), 0);
@@ -1075,7 +1100,10 @@ test('closing with the cross, the backdrop or Esc consumes the entry, so the nex
     try {
       openWord();
       openBookFromWord();
+      assert.equal(depth(), 2);
       phoneBack(); // closes the book
+      assert.ok(!$('#book').open && $('#sheet').open && !hist.left);
+      assert.equal(depth(), 1);
       close(); // closes the word window
       assert.ok(!$('#sheet').open, `${name} closes the word window`);
       assert.equal(depth(), 0, `${name} consumed its own entry`);
@@ -1201,6 +1229,123 @@ test('scans: back goes sentence, scan, scans list, then closes', () => {
     phoneBack();
     assert.ok(!$('#sheet').open);
     assert.equal(depth(), 0);
+  } finally {
+    settle();
+    store.deleteScan(scan.id);
+  }
+});
+
+// ---------- back button: fixes from review ----------
+
+test('after a reload the entries left over from before are walked back; the next back leaves the app', () => {
+  assert.equal(leftoverBefore, 2, 'the page started on two leftover entries');
+  assert.equal(leftoverAfter, 0, 'the app walked back to the first entry');
+  assert.ok(!hist.left);
+  assert.equal(depth(), 0);
+  phoneBack();
+  assert.ok(hist.left, 'no leftover entry swallows the back press');
+  hist.left = false;
+});
+
+test('the on-screen back and then the cross before the browser answers keep screen and history in step', () => {
+  try {
+    openWord();
+    openBookFromWord();
+    clickBook({ act: 'open-section', id: 'sira' });
+    assert.equal(depth(), 3);
+    clickBook({ act: 'back' });
+    clickBook({ act: 'close' }); // before the first traversal has finished
+    assert.ok(!$('#book').open && $('#sheet').open);
+    hist.flush();
+    assert.equal(rawDepth(), 1);
+    assert.ok($('#sheet').open, 'the word window was not closed by a stray traversal');
+    assert.ok(!hist.left);
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+    assert.equal(depth(), 0);
+    assert.ok(!hist.left);
+  } finally {
+    settle();
+    resetBook();
+  }
+});
+
+test('two crosses in a row before the browser answers never go below the first entry', () => {
+  try {
+    openWord();
+    openBookFromWord();
+    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'close' });
+    sheetClick({ act: 'close' });
+    assert.ok(!$('#book').open && !$('#sheet').open);
+    hist.flush();
+    assert.equal(rawDepth(), 0);
+    assert.ok(!hist.left, 'the app was not left');
+  } finally {
+    settle();
+    resetBook();
+  }
+});
+
+test('closing and reopening before the browser answers leaves one entry for the open window', () => {
+  try {
+    openWord();
+    sheetClick({ act: 'close' });
+    openWord();
+    hist.flush();
+    assert.ok($('#sheet').open);
+    assert.equal(rawDepth(), 1);
+    assert.deepEqual(hist.entries.at(-1), { win: 'sheet', n: 1 });
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+    assert.equal(depth(), 0);
+  } finally {
+    settle();
+  }
+});
+
+// Android Chrome sends the back press to an open dialog as a `cancel` request first.
+const cancel = (id) => {
+  const result = { prevented: false };
+  $(id).fire('cancel', { preventDefault: () => (result.prevented = true) });
+  return result;
+};
+
+test('a back request (cancel) on a book section shows the list; on the list it lets the book close', () => {
+  try {
+    $('#book-btn').fire('click');
+    clickBook({ act: 'open-section', id: 'sira' });
+    assert.equal(depth(), 2);
+    assert.ok(cancel('#book').prevented, 'the dialog is kept open');
+    assert.ok($('#book').open);
+    assert.equal(bookRows(), KITAP.length, 'the list is showing');
+    assert.equal(depth(), 1, 'one entry less');
+    const e2 = cancel('#book');
+    assert.ok(!e2.prevented, 'on the list the cancel is allowed');
+    $('#book').close(); // what the browser does next
+    assert.equal(depth(), 0);
+    assert.ok(!hist.left);
+  } finally {
+    settle();
+    resetBook();
+  }
+});
+
+test('a back request (cancel) on a scan sentence shows the scan, then the list, then closes', () => {
+  const scan = store.addScan([['Xin chào.']]);
+  store.saveExplanation('Xin chào.', { sv: 'Hej.', structure: '', words: [] });
+  try {
+    $('#scan-btn').fire('click');
+    sheetClick({ act: 'open-scan', id: scan.id });
+    $('#sheet-body').fire('click', { target: { closest: (s) => (s === '.sent' ? { dataset: { si: '0' } } : null) } });
+    assert.equal(depth(), 3);
+    assert.ok(cancel('#sheet').prevented);
+    assert.ok($('#sheet').open && $('#sheet-body').innerHTML.includes('class="sent'), 'back on the scan');
+    assert.equal(depth(), 2);
+    assert.ok(cancel('#sheet').prevented);
+    assert.ok($('#sheet-body').innerHTML.includes('data-act="open-scan"'), 'on the scans list');
+    assert.equal(depth(), 1);
+    assert.ok(!cancel('#sheet').prevented, 'on the list the sheet may close');
   } finally {
     settle();
     store.deleteScan(scan.id);

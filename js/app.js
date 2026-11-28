@@ -645,15 +645,30 @@ $('#sheet-body').addEventListener('keydown', (e) => {
 // The browser history mirrors what is open: one entry per open window ({ win: id }) and one per
 // inner step a window shows with its own ‹ back (a book section, a scan, a sentence). The phone's
 // back (popstate) undoes the topmost entry. Closing or stepping back on screen consumes the
-// entries itself with history.back(), and `pendingBacks` makes popstate ignore those.
+// entries itself, with one history.go(-n) per step.
+//
+// Browsers answer history.go() asynchronously, so every history change the app makes goes through
+// one queue, `ops`, run one at a time: a traversal is in flight until its popstate arrives (that
+// popstate is the app's own and is ignored), and pushes and further traversals wait behind it.
 
-const layers = []; // oldest first: { dialog, inner, restore, dead }
-let pendingBacks = 0;
+const layers = []; // oldest first: { dialog, inner, act, dead }
+const ops = []; // waiting history changes: { push: state } or { go: n }
+let traversing = false; // a history.go() of our own is on its way
+
+function runOps() {
+  while (!traversing && ops.length) {
+    const op = ops.shift();
+    if (op.go) {
+      traversing = true;
+      history.go(-op.go);
+    } else history.pushState(op.push, '');
+  }
+}
 
 function goBack(n) {
   if (n > 0) {
-    pendingBacks += n;
-    history.back();
+    ops.push({ go: n });
+    runOps();
   }
 }
 
@@ -664,7 +679,9 @@ const liveLayers = (dialog) => layers.filter((l) => l.dialog === dialog && !l.de
 function pushLayer(dialog, inner, act) {
   const step = liveLayers(dialog).length; // 0 for the window itself
   layers.push({ dialog, inner, act, dead: false });
-  history.pushState(inner ? { win: dialog.id, step } : { win: dialog.id }, '');
+  // `n`: how many entries the app has above the first one, so a reload can walk them back.
+  ops.push({ push: inner ? { win: dialog.id, step, n: layers.length } : { win: dialog.id, n: layers.length } });
+  runOps();
 }
 
 // Forget the dialog's layers after the first `keep`, and take their entries off the history.
@@ -695,19 +712,27 @@ function syncInner(dialog, depth, restore) {
 }
 
 window.addEventListener('popstate', () => {
-  if (pendingBacks > 0) {
-    if (--pendingBacks > 0) history.back();
+  if (traversing) {
+    traversing = false;
+    runOps();
     return;
   }
   const top = layers.pop();
   if (!top) return;
-  if (top.dead) history.back();
+  if (top.dead) goBack(1);
   else if (top.inner) top.act(liveLayers(top.dialog).length - 1);
   else {
     top.act?.();
     top.dialog.close();
   }
 });
+
+// A reload (the app does one when a new version takes over) leaves the entries of the windows that
+// were open, while no window is: walk them back, or each would swallow one press of back.
+if (history.state?.n) {
+  ops.push({ go: history.state.n });
+  runOps();
+}
 
 // ---------- the window ----------
 
@@ -738,6 +763,18 @@ function openSheet(key) {
 // The scan views are steps: scans list, a scan, a sentence of it.
 const SCAN_DEPTH = { scans: 0, scan: 1, sentence: 2 };
 const restoreScan = (d) => openScanView(d === 0 ? { kind: 'scans' } : { kind: 'scan', id: scanView.id });
+
+// ‹ back in the scan views: sentence to scan, scan to the list.
+const scanBack = () => openScanView(scanView.kind === 'sentence' ? { kind: 'scan', id: scanView.id } : { kind: 'scans' });
+
+// Esc, and on Android Chrome the back press (see the guide windows): with a ‹ back showing, the
+// request means ‹ back. (Chrome lets a cancel be prevented only once per user activation.)
+sheet.addEventListener('cancel', (e) => {
+  if (scanView && scanView.kind !== 'scans') {
+    e.preventDefault();
+    scanBack();
+  }
+});
 
 sheet.addEventListener('close', () => {
   dropLayers(sheet, 0);
@@ -868,7 +905,7 @@ function guideWindow(dialog, body, content) {
     if (dialog.open) syncInner(dialog, section ? 1 : 0, restore); // a section is a step of its own
   }
   const restore = () => {
-    state.id = null; // the phone's back, from a section to the list
+    state.id = null; // ‹ back, also the phone's: from a section to the list
     render();
   };
 
@@ -892,12 +929,18 @@ function guideWindow(dialog, body, content) {
       state.id = id;
       state.sectionScroll = 0;
       render();
-    } else if (act === 'back') {
-      state.id = null;
-      render();
-    }
+    } else if (act === 'back') restore();
   });
-  dialog.addEventListener('cancel', saveScroll); // Esc
+  // Esc, and on Android Chrome (120+) the back press: a close request to the topmost dialog.
+  // On a section page it means ‹ back, so the request is refused and the list is shown. (Chrome
+  // lets a cancel be prevented only once per user activation: two backs in a row without a tap
+  // in between may close the window on the second one.)
+  dialog.addEventListener('cancel', (e) => {
+    if (state.id) {
+      e.preventDefault();
+      restore();
+    } else saveScroll();
+  });
   dialog.addEventListener('close', () => {
     dropLayers(dialog, 0);
     window.speechSynthesis?.cancel();
@@ -983,7 +1026,7 @@ $('#sheet-body').addEventListener('click', (e) => {
     const top = sheet.scrollTop;
     renderSheet();
     sheet.scrollTop = top;
-  } else if (act === 'back') openScanView(scanView.kind === 'sentence' ? { kind: 'scan', id: scanView.id } : { kind: 'scans' });
+  } else if (act === 'back') scanBack();
   else if (act === 'open-scan') openScanView({ kind: 'scan', id: btn.dataset.id });
   else if (act === 'delete-scan') {
     if (confirm(T.scans.confirmDelete)) {
