@@ -640,6 +640,75 @@ $('#sheet-body').addEventListener('keydown', (e) => {
   }
 });
 
+// ---------- the phone's back button ----------
+//
+// The browser history mirrors what is open: one entry per open window ({ win: id }) and one per
+// inner step a window shows with its own ‹ back (a book section, a scan, a sentence). The phone's
+// back (popstate) undoes the topmost entry. Closing or stepping back on screen consumes the
+// entries itself with history.back(), and `pendingBacks` makes popstate ignore those.
+
+const layers = []; // oldest first: { dialog, inner, restore, dead }
+let pendingBacks = 0;
+
+function goBack(n) {
+  if (n > 0) {
+    pendingBacks += n;
+    history.back();
+  }
+}
+
+const liveLayers = (dialog) => layers.filter((l) => l.dialog === dialog && !l.dead);
+
+// `act` runs when the phone's back undoes this entry: for an inner step it shows the view
+// before it, for the window itself it runs just before the window closes (the dialog still reads its scroll).
+function pushLayer(dialog, inner, act) {
+  const step = liveLayers(dialog).length; // 0 for the window itself
+  layers.push({ dialog, inner, act, dead: false });
+  history.pushState(inner ? { win: dialog.id, step } : { win: dialog.id }, '');
+}
+
+// Forget the dialog's layers after the first `keep`, and take their entries off the history.
+function dropLayers(dialog, keep) {
+  let n = 0;
+  for (const l of liveLayers(dialog).slice(keep).reverse()) {
+    if (layers.at(-1) === l) {
+      layers.pop();
+      n++;
+    } else l.dead = true; // buried under another window: skipped when back reaches it
+  }
+  goBack(n);
+}
+
+// Show the dialog modally and give it a history entry. Does nothing if it is already open.
+function openWindow(dialog, beforeClose) {
+  if (dialog.open) return;
+  document.body.classList.add('noscroll');
+  dialog.showModal();
+  pushLayer(dialog, false, beforeClose);
+}
+
+// The window now shows `depth` inner steps. `restore(d)` shows the view at depth d (for the phone's back).
+function syncInner(dialog, depth, restore) {
+  const have = liveLayers(dialog).length - 1;
+  if (have > depth) dropLayers(dialog, depth + 1);
+  for (let i = have; i < depth; i++) pushLayer(dialog, true, restore);
+}
+
+window.addEventListener('popstate', () => {
+  if (pendingBacks > 0) {
+    if (--pendingBacks > 0) history.back();
+    return;
+  }
+  const top = layers.pop();
+  if (!top) return;
+  if (top.dead) history.back();
+  else if (top.inner) top.act(liveLayers(top.dialog).length - 1);
+  else {
+    top.act?.();
+    top.dialog.close();
+  }
+});
+
 // ---------- the window ----------
 
 function renderSheet() {
@@ -654,10 +723,8 @@ function renderSheet() {
 
 function showSheet(scrollTop = 0) {
   renderSheet();
-  if (!sheet.open) {
-    document.body.classList.add('noscroll');
-    sheet.showModal();
-  }
+  openWindow(sheet);
+  syncInner(sheet, scanView ? SCAN_DEPTH[scanView.kind] : 0, restoreScan);
   sheet.focus({ preventScroll: true }); // keep focus off the close button so no focus ring shows
   sheet.scrollTop = scrollTop;
 }
@@ -668,7 +735,12 @@ function openSheet(key) {
   showSheet();
 }
 
+// The scan views are steps: scans list, a scan, a sentence of it.
+const SCAN_DEPTH = { scans: 0, scan: 1, sentence: 2 };
+const restoreScan = (d) => openScanView(d === 0 ? { kind: 'scans' } : { kind: 'scan', id: scanView.id });
+
 sheet.addEventListener('close', () => {
+  dropLayers(sheet, 0);
   document.body.classList.remove('noscroll');
   window.speechSynthesis?.cancel();
   openKey = null;
@@ -702,10 +774,7 @@ function focusTrInput() {
 
 function openTranslator() {
   renderTranslator();
-  if (!translator.open) {
-    document.body.classList.add('noscroll');
-    translator.showModal();
-  }
+  openWindow(translator);
   translator.scrollTop = 0;
   focusTrInput();
   // The last try failed (say, while offline): opening again is trying again.
@@ -766,6 +835,7 @@ translator.addEventListener('click', (e) => {
 });
 
 translator.addEventListener('close', () => {
+  dropLayers(translator, 0);
   window.speechSynthesis?.cancel();
   if (!anyWindowOpen()) document.body.classList.remove('noscroll');
 });
@@ -795,7 +865,12 @@ function guideWindow(dialog, body, content) {
         })
       : guideListHtml(c);
     dialog.scrollTop = section ? state.sectionScroll : state.listScroll;
+    if (dialog.open) syncInner(dialog, section ? 1 : 0, restore); // a section is a step of its own
   }
+  const restore = () => {
+    state.id = null; // the phone's back, from a section to the list
+    render();
+  };
 
   // A closed dialog reads scrollTop 0, so the scroll is saved before it closes.
   const saveScroll = () => (state[state.id ? 'sectionScroll' : 'listScroll'] = dialog.scrollTop);
@@ -824,16 +899,14 @@ function guideWindow(dialog, body, content) {
   });
   dialog.addEventListener('cancel', saveScroll); // Esc
   dialog.addEventListener('close', () => {
+    dropLayers(dialog, 0);
     window.speechSynthesis?.cancel();
     if (!anyWindowOpen()) document.body.classList.remove('noscroll');
   });
 
   return {
     open() {
-      if (!dialog.open) {
-        document.body.classList.add('noscroll');
-        dialog.showModal();
-      }
+      openWindow(dialog, saveScroll);
       render();
       dialog.focus({ preventScroll: true });
     },

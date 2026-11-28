@@ -7,6 +7,7 @@ const elements = new Map();
 function element(name) {
   return {
     name,
+    id: name.startsWith('#') ? name.slice(1) : undefined,
     innerHTML: '',
     textContent: '',
     value: '',
@@ -45,8 +46,28 @@ const $ = (sel) => {
   return elements.get(sel);
 };
 const saved = new Map();
+// The browser history: the app's own first entry, then whatever pushState adds. back() steps
+// down one entry and fires popstate (at the first entry the user would leave the app).
+const popstateListeners = [];
+const historyStub = {
+  entries: [null],
+  left: false,
+  pushState(state) {
+    this.entries.push(state);
+  },
+  back() {
+    if (this.entries.length === 1) {
+      this.left = true;
+      return;
+    }
+    this.entries.pop();
+    for (const fn of popstateListeners) fn({ state: this.entries.at(-1) });
+  },
+};
 Object.assign(globalThis, {
   window: globalThis,
+  history: historyStub,
+  addEventListener: (type, fn) => type === 'popstate' && popstateListeners.push(fn),
   document: Object.assign(element('document'), { querySelector: $, querySelectorAll: () => [], body: element('body') }),
   location: { protocol: 'http:' },
   scrollTo() {},
@@ -986,4 +1007,202 @@ test('a new day starts a new dose', () => {
       store.setCard(w.id, 'say', { ivl: 1, due: t + 1, last: 'hard', prev: null });
     },
   );
+});
+
+// ---------- the phone's back button ----------
+
+const hist = historyStub;
+const depth = () => hist.entries.length - 1; // entries the app has pushed
+const phoneBack = () => hist.back();
+const openWord = () => clickBlock('drinks:nước', true);
+const sheetClick = (dataset) => $('#sheet-body').fire('click', { target: { closest: (s) => (s === '[data-act]' ? { dataset } : null) } });
+const trClick = (dataset) => $('#translator').fire('click', { target: { closest: (s) => (s === '[data-act]' ? { dataset } : null) } });
+const openBookFromWord = () => sheetClick({ act: 'book' });
+const settle = () => {
+  // Leave nothing open and no entries behind, whatever a failing test left.
+  for (const d of ['#translator', '#book', '#help', '#sheet']) if ($(d).open) $(d).close();
+  hist.left = false;
+  assert.equal(depth(), 0, 'no entries left behind');
+};
+
+test('opening a word window pushes one entry with its id; back closes it and reopening works', () => {
+  try {
+    openWord();
+    assert.equal(depth(), 1);
+    assert.deepEqual(hist.entries.at(-1), { win: 'sheet' });
+    phoneBack();
+    assert.ok(!$('#sheet').open, 'back closes the window');
+    assert.equal(depth(), 0);
+    assert.ok(!hist.left, 'and the app is still there');
+    openWord();
+    assert.ok($('#sheet').open && depth() === 1, 'reopens with one entry');
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+  } finally {
+    settle();
+  }
+});
+
+test('the book opened from a word window: back closes the book first, then the word window, then leaves', () => {
+  try {
+    openWord();
+    openBookFromWord();
+    assert.equal(depth(), 2);
+    phoneBack();
+    assert.ok(!$('#book').open && $('#sheet').open, 'the book is closed, the word window stays');
+    assert.equal(depth(), 1);
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+    assert.equal(depth(), 0);
+    assert.ok(!hist.left);
+    phoneBack();
+    assert.ok(hist.left, 'with nothing open, back leaves the app');
+  } finally {
+    settle();
+  }
+});
+
+test('closing with the cross, the backdrop or Esc consumes the entry, so the next back acts on the next window', () => {
+  const closers = {
+    cross: () => sheetClick({ act: 'close' }),
+    backdrop: () => $('#sheet').fire('click', { target: $('#sheet') }),
+    esc: () => {
+      $('#sheet').fire('cancel');
+      $('#sheet').close();
+    },
+  };
+  for (const [name, close] of Object.entries(closers)) {
+    try {
+      openWord();
+      openBookFromWord();
+      phoneBack(); // closes the book
+      close(); // closes the word window
+      assert.ok(!$('#sheet').open, `${name} closes the word window`);
+      assert.equal(depth(), 0, `${name} consumed its own entry`);
+      phoneBack();
+      assert.ok(hist.left, `${name}: the next back leaves the app instead of doing nothing`);
+    } finally {
+      settle();
+    }
+  }
+});
+
+test('closing the book with its cross leaves the word window as the topmost entry', () => {
+  try {
+    openWord();
+    openBookFromWord();
+    clickBook({ act: 'close' });
+    assert.ok(!$('#book').open && $('#sheet').open);
+    assert.equal(depth(), 1);
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+  } finally {
+    settle();
+  }
+});
+
+test('the translator and help close with back, also on top of each other', () => {
+  try {
+    openWord();
+    $('#tr-btn').fire('click');
+    assert.equal(depth(), 2);
+    phoneBack();
+    assert.ok(!$('#translator').open && $('#sheet').open);
+    $('#tr-btn').fire('click');
+    trClick({ act: 'close' });
+    assert.equal(depth(), 1, 'the translator cross consumed its entry');
+    $('#help-btn').fire('click');
+    assert.equal(depth(), 2);
+    phoneBack();
+    assert.ok(!$('#help').open && $('#sheet').open);
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+  } finally {
+    settle();
+  }
+});
+
+test('back from a book section returns to the list, a second back closes the book', () => {
+  try {
+    $('#book-btn').fire('click');
+    assert.equal(depth(), 1);
+    clickBook({ act: 'open-section', id: 'sira' });
+    assert.equal(depth(), 2, 'the section is a step of its own');
+    phoneBack();
+    assert.ok($('#book').open, 'the book is still open');
+    assert.equal(bookRows(), KITAP.length, 'on its list');
+    assert.equal(depth(), 1);
+    phoneBack();
+    assert.ok(!$('#book').open);
+    assert.equal(depth(), 0);
+    assert.ok(!hist.left);
+  } finally {
+    settle();
+    resetBook();
+  }
+});
+
+test('the on-screen back in the book consumes the section entry; the phone back then closes the book', () => {
+  try {
+    $('#book-btn').fire('click');
+    clickBook({ act: 'open-section', id: 'sira' });
+    assert.equal(depth(), 2);
+    clickBook({ act: 'back' });
+    assert.equal(bookRows(), KITAP.length);
+    assert.equal(depth(), 1, 'no stale entry');
+    phoneBack();
+    assert.ok(!$('#book').open, 'the first phone back closes the book');
+    assert.equal(depth(), 0);
+  } finally {
+    settle();
+    resetBook();
+  }
+});
+
+test('Next moves between sections without more entries; closing from a section takes all its entries', () => {
+  try {
+    $('#book-btn').fire('click');
+    clickBook({ act: 'open-section', id: KITAP[0].id });
+    clickBook({ act: 'next', id: KITAP[1].id });
+    assert.equal(depth(), 2);
+    clickBook({ act: 'close' });
+    assert.equal(depth(), 0);
+    $('#book-btn').fire('click'); // reopens on the section it was left on
+    assert.equal(depth(), 2, 'window and section');
+    phoneBack();
+    assert.equal(bookRows(), KITAP.length);
+    phoneBack();
+    assert.ok(!$('#book').open);
+    assert.equal(depth(), 0);
+  } finally {
+    settle();
+    resetBook();
+  }
+});
+
+test('scans: back goes sentence, scan, scans list, then closes', () => {
+  const scan = store.addScan([['Xin chào.', 'Cảm ơn.']]);
+  store.saveExplanation('Xin chào.', { sv: 'Hej.', structure: '', words: [] });
+  const hit = (cls, dataset) => (s) => (s === cls ? { dataset } : null);
+  try {
+    $('#scan-btn').fire('click');
+    assert.equal(depth(), 1);
+    sheetClick({ act: 'open-scan', id: scan.id });
+    assert.equal(depth(), 2);
+    $('#sheet-body').fire('click', { target: { closest: hit('.sent', { si: '0' }) } });
+    assert.equal(depth(), 3);
+    assert.ok($('#sheet-body').innerHTML.includes('Hej.'), 'the sentence is showing');
+    phoneBack();
+    assert.ok($('#sheet-body').innerHTML.includes('Cảm ơn.'), 'back on the scan');
+    assert.equal(depth(), 2);
+    sheetClick({ act: 'back' }); // the on-screen back: scan to list
+    assert.ok($('#sheet-body').innerHTML.includes('data-act="open-scan"'), 'on the scans list');
+    assert.equal(depth(), 1, 'no stale entry');
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+    assert.equal(depth(), 0);
+  } finally {
+    settle();
+    store.deleteScan(scan.id);
+  }
 });
