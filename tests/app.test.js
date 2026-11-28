@@ -768,6 +768,63 @@ test('without a Vietnamese voice a speaker does not speak and says so', () =>
     assert.ok(METIN.noVoice.includes('vietnames'));
   }));
 
+// A speech engine whose voice list is empty until `load(voices)` fires voiceschanged, like Chrome's first call.
+function lazyVoices(spoken) {
+  let voices = [];
+  const listeners = new Set();
+  globalThis.speechSynthesis = {
+    cancel() {},
+    getVoices: () => voices,
+    speak: (u) => spoken.push(u),
+    addEventListener: (type, fn) => type === 'voiceschanged' && listeners.add(fn),
+    removeEventListener: (type, fn) => listeners.delete(fn),
+  };
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+  return (v) => {
+    voices = v;
+    for (const fn of [...listeners]) fn();
+  };
+}
+const dropSpeech = () => {
+  delete globalThis.speechSynthesis;
+  delete globalThis.SpeechSynthesisUtterance;
+};
+
+test('a first tap while the voice list is still empty waits for voiceschanged and then speaks', async () => {
+  const spoken = [];
+  const load = lazyVoices(spoken);
+  try {
+    $('#toast').textContent = '';
+    inPractice(() => tapList({ '[data-say]': { say: 'Xin chào' } }));
+    assert.deepEqual(spoken, [], 'nothing yet');
+    load([{ lang: 'vi_VN', name: 'Linh' }]);
+    assert.equal(spoken.length, 1);
+    assert.equal(spoken[0].lang, 'vi-VN');
+    assert.equal(spoken[0].voice.name, 'Linh');
+    assert.notEqual($('#toast').textContent, METIN.noVoice);
+  } finally {
+    dropSpeech();
+  }
+});
+
+test('if no Vietnamese voice ever arrives, the tap ends in the no-voice message without speaking', async () => {
+  const spoken = [];
+  lazyVoices(spoken);
+  try {
+    $('#toast').textContent = '';
+    inPractice(() => tapList({ '[data-say]': { say: 'Xin chào' } }));
+    await new Promise((r) => setTimeout(r, 1200));
+    assert.deepEqual(spoken, []);
+    assert.equal($('#toast').textContent, METIN.noVoice);
+  } finally {
+    dropSpeech();
+  }
+});
+
 test('the direction switch flips the front to the target language', () =>
   inPractice(() => {
     const w = newWords('understand')[0];

@@ -79,12 +79,32 @@ const isAppleTouch = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.pl
 // Say so on the first tap of each launch.
 let soundHintShown = false;
 
+const VOICE_WAIT_MS = 1000;
+
+// The voice list can still be empty on the first tap (Chrome loads it lazily), so an empty list
+// waits briefly for `voiceschanged` before deciding there is no voice.
 function speak(text) {
   if (!('speechSynthesis' in window)) return toast(T.noVoice, 4000);
   speechSynthesis.cancel();
-  // Another language's voice would read Vietnamese wrongly, so without a Vietnamese one nothing is spoken.
   const v = vietnameseVoice();
-  if (!v) return toast(T.noVoice, 4000);
+  if (v) return speakWith(text, v);
+  if (speechSynthesis.getVoices().length) return toast(T.noVoice, 4000);
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    speechSynthesis.removeEventListener?.('voiceschanged', finish);
+    // Another language's voice would read Vietnamese wrongly, so without a Vietnamese one nothing is spoken.
+    const late = vietnameseVoice();
+    if (late) speakWith(text, late);
+    else toast(T.noVoice, 4000);
+  };
+  const timer = setTimeout(finish, VOICE_WAIT_MS);
+  speechSynthesis.addEventListener?.('voiceschanged', finish);
+}
+
+function speakWith(text, v) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'vi-VN';
   u.voice = v;
@@ -1116,6 +1136,7 @@ $('#search').addEventListener('input', () => renderList());
 
 // Voices load asynchronously in some browsers.
 if ('speechSynthesis' in window) {
+  speechSynthesis.getVoices(); // the first call starts loading the list
   speechSynthesis.addEventListener?.('voiceschanged', () => {
     if (ui.tab === 'settings') renderSettings();
   });
