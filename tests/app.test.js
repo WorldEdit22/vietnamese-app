@@ -62,7 +62,7 @@ const { dayOf } = await import('../js/srs.js');
 const { WORDS } = await import('../data/words.js');
 const mastered = () => ({ ivl: 30, due: dayOf(Date.now()) + 30, last: 'easy', prev: null });
 saved.set(
-  'sv.practice',
+  'vi.practice',
   JSON.stringify({
     migrated: true,
     cards: {

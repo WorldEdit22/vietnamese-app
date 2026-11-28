@@ -1,7 +1,7 @@
 // Offline support: serve from the cache instantly, refresh the cache in the
 // background so the next launch picks up any new version.
 
-const CACHE = 'swedish-v7';
+const CACHE = 'vietnamese-v1';
 const ASSETS = [
   './',
   'index.html',
@@ -36,6 +36,7 @@ const ASSETS = [
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
 ];
 
 // cache: 'reload' skips the browser's HTTP cache, so a new version is never
@@ -45,12 +46,12 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()));
 });
 
-// Only this app's old caches go: the Turkish app on the same github.io origin keeps its own.
+// Only this app's old caches go: the Svenska and Turkish apps on the same github.io origin keep their own.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('swedish-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('vietnamese-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

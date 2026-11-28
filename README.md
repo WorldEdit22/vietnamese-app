@@ -1,104 +1,56 @@
-# Svenska – Swedish for Turkish speakers
+# Tiếng Việt – sydvietnamesiska på svenska
 
-A small, fast web app that teaches the most common spoken Swedish words and sentence patterns, with everything explained in Turkish. It is made to be installed on an iPhone home screen. It is a converted copy of the Turkish app (`../turkish-app`).
+En liten, snabb webbapp som lär ut sydvietnamesiska, så som den talas i Vietnam i dag, med alla förklaringar på svenska. Den är gjord för dig som ska träffa och prata med släktingar från södra Vietnam, och den installeras på hemskärmen på en iPhone.
 
-Everything a person sees in the app is Turkish; there is no English. The code, comments and this README are in English.
+Allt som syns i appen är svenska och vietnamesiska. Koden, kommentarerna i koden och utvecklarnas anteckningar kan vara på engelska.
 
-- **Words** tab: about 1,000 words grouped by topic, sorted by how often they appear in spoken Swedish. Blocks show the Turkish meaning; the Swedish can be switched on in Settings (off by default, to test yourself). Each word's window shows the Swedish, its pronunciation in Turkish letters, its forms (*en bil · bilen · bilar · bilarna*, *talar · talade · har talat*), and examples.
-- **Patterns** tab: 78 patterns in four groups — Günlük, Fiiller ve zamanlar, Bağlaçlar and Cümle düzeni (verb-second order, questions, where *inte* goes, en/ett and adjective agreement).
-- Tap blocks to select them; an open pattern then shows examples with your selected words, and an open word shows examples with your selected patterns, preferring words and patterns you know (practised).
-- **Browse and Practice:** the switch in the top bar changes between the two modes.
-  - **Browse** is the list of words and patterns. A word's or pattern's window has a recall section, where you can also correct the answer for that card.
-  - **Practice** is spaced repetition, like Anki. Each direction (TR → SV and SV → TR) has its own schedule. Tap the card to show the answer, then choose **Bilemedim** (forgot; it comes back a few cards later), **Zor** (hard; soon) or **Kolay** (easy; after a longer wait).
-  - Each day brings 15 new cards per direction. **Daha fazla yeni kart** adds 15 more, and **Geri al** takes back the last answer.
-  - Items marked as learned in the old version are carried over once, as cards you already know.
-- **Pronunciation hints** in Turkish letters under every Swedish word and sentence (*jag [ya:g]*, ":" = long vowel). Switch them off in Settings.
-- **Grammar book:** the book button in the top row (and in the word, pattern and scan windows) opens short grammar sections with tappable examples. Its first section is the letters and sounds: all 29 letters with an example word, and the tricky sounds (sj, tj, soft g and k, long and short vowels…), each with a speaker.
-- **Help:** the **?** button in the top row explains what the app is for, gives a short guide to each feature, and suggests a daily routine.
-- **Translate**: Turkish ⇄ Swedish through Google Translate (no key, needs the internet).
-- **More examples** and **photo scans** with a free AI (Gemini recommended), as in the Turkish app; answers and explanations come in Turkish.
-- A speaker button reads Swedish aloud using the phone's built-in Swedish voice. iPhone silent mode mutes it.
+Appen är en omarbetad kopia av Svenska-appen (`../swedish-app`), som i sin tur kommer från den turkiska appen. Vi pratar som till en äldre släkting: du säger *con*, tilltalar med *cô* eller *chú*, svarar *dạ* och avslutar artiga meningar med *ạ*.
 
-No frameworks, no build step and no server code: plain HTML, CSS and JavaScript modules.
+## Vad appen innehåller
 
-## Put it on the phone
+- **Ord** och **Mönster**: vanliga ord och meningsmönster, med uttalshjälp och exempel.
+- **Öva**: repetition med glömskekurva, som Anki. Båda riktningarna har egen takt: SV → VI (säga) och VI → SV (förstå).
+- **Grammatik**: korta avsnitt med exempel du kan trycka på, från ljud och bokstäver till längre meningar.
+- **Hjälp**: knappen **?** förklarar vad appen är till för och föreslår en daglig rutin.
+- **Översättning** och **fler exempel** med gratis AI (valfritt, kräver nätet).
 
-The app has to be served over HTTPS to work offline from the home screen. GitHub Pages is free, and one account can host both apps:
+Inget ramverk, inget byggsteg och ingen serverkod: bara HTML, CSS och JavaScript-moduler.
 
-1. First push the Turkish app's `share-origin` fix (see below), or push both at the same time.
-2. Create a **public** GitHub repository named `swedish-app` and push this folder to it (`main` branch).
-3. In the repository, open **Settings → Pages**. Set **Source** to "Deploy from a branch", choose `main` and `/ (root)`, and save.
-4. After a minute the app is live at `https://worldedit22.github.io/swedish-app/`.
-5. Open that address in **Safari** on the iPhone and tap **Share → Add to Home Screen**.
+## Köra testerna
 
-Progress is stored on each phone. Use **Ayarlar → Yedeği kopyala** now and then.
+Du behöver Node.js (valfri ny version). Själva appen behöver ingenting.
 
-### Living next to the Turkish app
+```sh
+node --test tests/
+```
 
-Both apps are on the same site (`worldedit22.github.io`), so they share the browser's storage. To keep them apart:
-
-- This app's storage keys start with `sv.` (the Turkish app uses `tl.`).
-- This app's offline cache is called `swedish-v…`, and it only deletes its own old caches.
-- The Turkish app needs the matching fix (branch `share-origin` in `../turkish-app`): its service worker must only delete caches starting with `turkish-`. Without it, the next Turkish update would wipe this app's offline copy.
-- A backup from one app is refused by the other.
-
-Bump `CACHE` in `sw.js` on every release.
-
-### Quick test without hosting
+Lokal server för att prova appen utan hosting:
 
 ```sh
 node tools/serve.mjs 8091
 ```
 
-Then open the "On your phone" address it prints in Safari (same Wi-Fi). Everything works except offline mode.
+Öppna adressen som skrivs ut i Safari på telefonen (samma wifi). Allt fungerar utom offlineläget.
 
-## Free AI for more examples and scans
+Ikonerna ritas om med `node tools/make-icons.mjs`.
 
-In the app: **Ayarlar → Yapay zekâ ile daha fazla örnek**. Choose a provider, follow the link, paste the key. Google Gemini (Flash-Lite, about 500 free requests a day) is recommended, and photo scans need it. Each phone needs a key; you can paste the same key on several phones, but they then share its daily limit.
+## Hosting på GitHub Pages
 
-## Proofreading
+Appen måste serveras över HTTPS för att fungera offline från hemskärmen. GitHub Pages är gratis:
 
-The content was written with the help of AI. Print every generated sentence and read it:
+1. Skapa ett **publikt** GitHub-repo och lägg upp mappen på grenen `main`.
+2. Öppna **Settings → Pages**, välj "Deploy from a branch", `main` och `/ (root)`, och spara.
+3. Efter en minut är appen uppe på sin github.io-adress.
+4. Öppna adressen i **Safari** på iPhone och tryck **Dela → Lägg till på hemskärmen**.
 
-```sh
-node tools/sample.mjs 4 > proofread.txt
-```
+Framsteg sparas på varje telefon. Ta en säkerhetskopia i inställningarna då och då.
 
-Each line shows Swedish, Turkish and the pronunciation hint. A Swedish speaker should check the first column and a Turkish speaker the second. Fix words in `data/words.js` and patterns in `data/patterns.js`, then run the tests.
+### Tillsammans med de andra apparna
 
-## Development
+Appen delar webbplats (`github.io`) med Svenska-appen och den turkiska appen, och därmed webbläsarens lagring. För att hålla isär dem:
 
-Needs Node.js (any recent version) for tests and tools. The app itself needs nothing.
+- Lagringsnycklarna här börjar med `vi.` (Svenska använder `sv.`, den turkiska `tl.`).
+- Offline-cachen heter `vietnamese-v…` och tjänstearbetaren tar bara bort cachar som börjar med `vietnamese-`.
+- En säkerhetskopia från en app avvisas av de andra.
 
-```sh
-node --test tests/                        # engines, content, views, a smoke test of the whole app
-node tools/serve.mjs [port]               # local server (default 8080)
-node tools/sample.mjs 4 [patternId,...]   # print generated sentences to proofread
-node tools/rank-words.mjs sv_50k.txt      # recompute word frequency ranks (data/ranks.js)
-node tools/make-icons.mjs                 # redraw the flag icons
-```
-
-| Path | What it is |
-| --- | --- |
-| `js/svenska.js` | Swedish forms: en/ett, definite and plural nouns, verb groups and irregular verbs, adjective agreement, comparison. |
-| `js/grammar.js` | Turkish suffix engine (from the Turkish app), used for the Turkish meaning of every example. |
-| `js/combine.js` | Fills a pattern's `[sv, tr]` template pair with a word. |
-| `js/uttal.js` | Swedish text → pronunciation in Turkish letters. |
-| `js/metin.js` | Every visible string, in Turkish. |
-| `js/app.js` | The user interface. |
-| `js/ai.js` | Optional free-AI examples, scans and explanations. |
-| `data/words.js` | The words with topic, type, Swedish and Turkish grammar hints. |
-| `data/patterns.js` | The patterns, their variants, examples and templates. |
-| `data/alfabe.js` | The letters and tricky sounds. |
-| `data/ranks.js` | Generated frequency scores. |
-
-### Adding content
-
-- **A word:** add a row `[swedish, turkish, options]` to the right group in `data/words.js`. Nouns need `g: 'en' | 'ett'` (and `gen: 1` if "Jag gillar ___" takes the bare word, like *pizza*); verbs need `vg: 1 | 2 | 3` or `vf: [present, past, supine]`, and `obj: 'det'` (or `'dem'`…) if Swedish never uses them without an object (*Jag gillar det*). Its `kind` decides which patterns it joins (see the list at the top of the file). Add `ut` if the pronunciation hint is wrong. The Turkish meaning (`tr`) must be one form the suffix engine can inflect; put alternatives in `gloss`.
-- **A pattern:** add it to `data/patterns.js` and to `ORDER`. Templates are `[swedish, turkish]`: Swedish uses `{w}`, `{w:def}`, `{w:pres}`, `{w:pres+inte}`, `{art}`, `{min}`… (see `js/combine.js`), Turkish uses suffix codes such as `{w:(y)A}` and `{w:Iyorum}` (see `js/grammar.js`).
-- **Text on screen:** add it to `js/metin.js`, in Turkish. A test fails if English slips in.
-- Then run `node --test tests/`. The content tests render every template with every word that fits.
-
-## Credits
-
-Word frequencies come from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018, CC BY-SA 4.0). The content was written with the help of AI, so have native speakers check anything important.
+Höj `CACHE` i `sw.js` vid varje ny version.

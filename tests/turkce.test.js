@@ -21,11 +21,14 @@ function visibleText(html) {
 
 test('index.html and the manifest have no English', () => {
   const html = read('index.html');
-  assert.match(html, /<html lang="tr">/);
+  assert.match(html, /<html lang="sv">/);
+  assert.match(html, /<title>Tiếng Việt<\/title>/);
   assert.deepEqual(englishWords(visibleText(html)), []);
   const manifest = JSON.parse(read('manifest.webmanifest'));
   assert.deepEqual(englishWords([manifest.name, manifest.short_name, manifest.description].join(' ')), []);
-  assert.equal(manifest.short_name, 'Svenska');
+  assert.equal(manifest.short_name, 'Tiếng Việt');
+  assert.equal(manifest.lang, 'sv');
+  assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'));
 });
 
 test('the check finds English words and leaves Turkish and Swedish alone', () => {

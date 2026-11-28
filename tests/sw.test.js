@@ -50,11 +50,14 @@ test('every app module is in the offline cache', async () => {
 });
 
 test("activate deletes only this app's old caches", async () => {
-  // The Turkish app on the same github.io origin keeps its offline copy.
+  // The Svenska and Turkish apps on the same github.io origin keep their offline copies.
   const deleted = [];
-  const handlers = load({ keys: async () => ['swedish-v6', 'turkish-v17', 'swedish-v7'], delete: async (k) => deleted.push(k) });
+  const handlers = load({
+    keys: async () => ['vietnamese-v0', 'swedish-v7', 'turkish-v17', 'vietnamese-v1'],
+    delete: async (k) => deleted.push(k),
+  });
   let done;
   handlers.activate({ waitUntil: (p) => (done = p) });
   await done;
-  assert.deepEqual(deleted, ['swedish-v6']);
+  assert.deepEqual(deleted, ['vietnamese-v0']);
 });

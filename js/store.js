@@ -1,21 +1,21 @@
 // Everything is saved on this device only (localStorage). Every access is
 // wrapped in try/catch so the app still works if storage is unavailable.
-// Keys start with "sv." so the Turkish app on the same github.io origin keeps its own.
+// Keys start with "vi." so the Svenska ("sv.") and Turkish ("tl.") apps on the same github.io origin keep their own.
 
 import { dayOf, migrateLearned, doseLeft, useDose, addDose, giveBackDose } from './srs.js';
 
 const KEYS = {
-  learned: 'sv.learned', // read once for the migration, never written
-  practice: 'sv.practice',
-  selected: 'sv.selected',
-  ui: 'sv.ui',
-  settings: 'sv.settings',
-  ai: 'sv.ai',
-  scans: 'sv.scans',
-  explain: 'sv.explain',
+  learned: 'vi.learned', // read once for the migration, never written
+  practice: 'vi.practice',
+  selected: 'vi.selected',
+  ui: 'vi.ui',
+  settings: 'vi.settings',
+  ai: 'vi.ai',
+  scans: 'vi.scans',
+  explain: 'vi.explain',
 };
 
-const APP = 'swedish'; // marks backups from this app
+const APP = 'vietnamese'; // marks backups from this app
 const MAX_SCANS = 50;
 const all = () => true;
 
