@@ -2,6 +2,8 @@
 // text from here, so tests/ui-language.test.js can check that no English or Turkish slipped in.
 // Word and pattern content lives in data/.
 
+const dagar = (n) => (n === 1 ? '1 dag' : `${n} dagar`);
+
 export const T = {
   tabs: { words: 'Ord', patterns: 'Mönster' },
   // Sort menus, in menu order: { id: label }.
@@ -85,13 +87,13 @@ export const T = {
     status: {
       new: 'Ny',
       due: 'Repetera idag',
-      later: (n) => `Om ${n} dagar`,
-      mastered: (n) => `Inlärd · om ${n} dagar`,
+      later: (n) => `Om ${dagar(n)}`,
+      mastered: (n) => `Inlärd · om ${dagar(n)}`,
     },
     done: 'Det räcker för idag 🎉',
     newToday: (n) => `${n} nya kort idag`,
     more: 'Fler nya kort',
-    caughtUp: (n) => `Allt är klart här. Nästa repetition om ${n} dagar.`,
+    caughtUp: (n) => `Allt är klart här. Nästa repetition om ${dagar(n)}.`,
     counts: (d, f) => `${d} repetitioner · ${f} nya`,
     title: 'Övning',
   },
@@ -140,8 +142,7 @@ export const T = {
     confirmRestore: 'Återställa den här säkerhetskopian? Den ersätter dina nuvarande framsteg.',
     about: 'Om appen',
     aboutRanks:
-      'Orden är ordnade efter hur användbara de är när du besöker din familj, inte efter en frekvenslista från undertexter. Mönstren är ordnade efter nytta i vardagen.',
-    aboutAi:
-      'Innehållet är skrivet med hjälp av AI och kontrollerat av en person med vietnamesiska som modersmål. Det kan ändå finnas fel; fråga en modersmålstalare om något är viktigt.',
+      'Orden är ordnade efter hur användbara de är när du besöker din familj. Mönstren är ordnade efter nytta i vardagen.',
+    aboutAi: 'Innehållet är skrivet med hjälp av AI. Det kan finnas fel; fråga en modersmålstalare om något är viktigt.',
   },
 };

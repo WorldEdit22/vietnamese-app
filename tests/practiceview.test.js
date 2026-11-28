@@ -159,6 +159,9 @@ test('status and counts text', () => {
   assert.equal(statusText({ kind: 'due', days: 0 }), 'Repetera idag');
   assert.equal(statusText({ kind: 'later', days: 5 }), 'Om 5 dagar');
   assert.equal(statusText({ kind: 'mastered', days: 30 }), 'Inlärd · om 30 dagar');
+  assert.equal(statusText({ kind: 'later', days: 1 }), 'Om 1 dag');
+  assert.equal(statusText({ kind: 'mastered', days: 1 }), 'Inlärd · om 1 dag');
+  assert.equal(T.practice.caughtUp(1), 'Allt är klart här. Nästa repetition om 1 dag.');
   assert.equal(countsText(3, 12), '3 repetitioner · 12 nya');
 });
 
