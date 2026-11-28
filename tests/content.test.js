@@ -13,9 +13,12 @@ import { turkishWords } from './turkish.js';
 // ---------- Southern words and forms of address ----------
 
 // Northern words with a different Southern word (the South says ly, muỗng, chén, heo, bắp,
-// thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây). They may appear only in a word's
-// `north` and in notes. Later content tasks add the cases they meet.
-const NORTH_ONLY = ['cốc', 'thìa', 'bát', 'lợn', 'ngô', 'dứa', 'bố', 'vâng', 'gầy', 'mũ', 'chăn', 'ô tô', 'hoa quả'];
+// thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây; đó, nha, chụp hình, vậy hả). They may
+// appear only in a word's `north` and in notes. Later content tasks add the cases they meet.
+const NORTH_ONLY = [
+  'cốc', 'thìa', 'bát', 'lợn', 'ngô', 'dứa', 'bố', 'vâng', 'gầy', 'mũ', 'chăn', 'ô tô', 'hoa quả',
+  'đấy', 'nhé', 'chụp ảnh', 'thế à',
+];
 // Never said to an older relative.
 const ELDER_FORBIDDEN = ['tôi', 'bạn', 'tao', 'mày'];
 // bạn as a noun (girlfriend, friends) is fine: these are taken out before the check.
@@ -318,6 +321,53 @@ test('the Swedish text has no English and no Turkish', () => {
 
 // ---------- the seed ----------
 
+// ---------- how many words ----------
+
+// The word list grows in four batches (Tasks 7–10). Each batch sets a floor for its topics
+// and for the batch as a whole; MIN_TOTAL is the running total of the whole list.
+const MIN_WORDS = {
+  // Task 7: at least 250 together
+  phrases: 40, family: 60, people: 25, basics: 80, actions: 85,
+};
+const BATCHES = [{ task: 7, topics: ['phrases', 'family', 'people', 'basics', 'actions'], min: 250 }];
+// After Task 7: 314 in its five topics + 16 seed words elsewhere = 330.
+const MIN_TOTAL = 320;
+
+const countIn = (cat) => WORDS.filter((w) => w.cat === cat).length;
+
+test('every topic written so far has its minimum number of words', () => {
+  const short = Object.entries(MIN_WORDS).filter(([cat, n]) => countIn(cat) < n).map(([cat, n]) => `${cat}: ${countIn(cat)} < ${n}`);
+  assert.deepEqual(short, []);
+});
+
+test('every batch has its minimum, and the whole list its running total', () => {
+  for (const { task, topics, min } of BATCHES) {
+    const n = topics.reduce((sum, cat) => sum + countIn(cat), 0);
+    assert.ok(n >= min, `Task ${task} (${topics.join(', ')}): ${n} < ${min}`);
+  }
+  assert.ok(WORDS.length >= MIN_TOTAL, `${WORDS.length} words < ${MIN_TOTAL}`);
+});
+
+const viIn = (cat) => new Set(WORDS.filter((w) => w.cat === cat).map((w) => w.vi));
+
+test('the family topic has every form of address, the in-laws and the birth-order names', () => {
+  const need = [
+    'ông', 'bà', 'ba', 'má', 'cô', 'chú', 'dì', 'cậu', 'bác', 'mợ', 'thím', 'dượng', 'anh', 'chị', 'em', 'con', 'cháu',
+    'ông nội', 'bà nội', 'ông ngoại', 'bà ngoại', 'ông bà nội', 'ông bà ngoại',
+    'vợ', 'chồng', 'ba vợ', 'má vợ', 'ba chồng', 'má chồng', 'con rể', 'con dâu', 'anh rể', 'chị dâu',
+    'Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy', 'Út',
+  ];
+  const have = viIn('family');
+  assert.deepEqual(need.filter((vi) => !have.has(vi)), []);
+});
+
+test('the phrases a visit needs: greeting, thanks, yes and no, sorry, good night, the New Year', () => {
+  const need = ['dạ', 'dạ không', 'cám ơn', 'cám ơn nhiều', 'không có chi', 'xin lỗi', 'không sao', 'khỏe không?', 'no rồi', 'chúc ngủ ngon', 'chúc mừng năm mới'];
+  const have = viIn('phrases');
+  assert.deepEqual(need.filter((vi) => !have.has(vi)), []);
+  assert.deepEqual(WORDS.filter((w) => w.cat === 'phrases' && w.type !== 'phrase').map((w) => w.id), [], 'phrases are of type phrase');
+});
+
 test('the seed covers the visit: at least 8 topics and the first six patterns', () => {
   const topics = new Set(WORDS.map((w) => w.cat));
   assert.ok(topics.size >= 8, `${topics.size} topics`);
@@ -350,6 +400,33 @@ test('spot checks: sentences and their Swedish meanings', () => {
   assert.deepEqual(render('isthere', 0, 0, 'meal:đũa'), ['Có đũa không?', 'Finns det ätpinnar?']);
   assert.deepEqual(render('isthere', 1, 0, 'describe:ngọt'), ['Có ngọt không?', 'Är det sött?']);
   assert.deepEqual(render('isthere', 1, 0, 'describe:ngon'), ['Có ngon không?', 'Är det gott?']);
+});
+
+test('spot checks: relatives, everyday verbs and what they mean in Swedish', () => {
+  assert.deepEqual(render('greet', 2, 0, 'family:bà ngoại'), ['Con chào bà ngoại ạ.', 'Hej, mormor!']);
+  assert.deepEqual(render('greet', 2, 0, 'family:mợ'), ['Con chào mợ ạ.', 'Hej, morbrors fru!']);
+  assert.ok(!wordsFor('greet').includes(word('family:anh')), 'to an older cousin he says em, not con');
+  assert.ok(!wordsFor('greet').includes(word('family:Hai')), 'a birth-order name goes after a kinship word');
+  assert.deepEqual(render('want', 0, 0, 'actions:về'), ['Con muốn về.', 'Jag vill åka hem.']);
+  assert.deepEqual(render('want', 0, 2, 'actions:ngồi'), ['Cô chú muốn ngồi không ạ?', 'Vill ni sitta?']);
+  assert.deepEqual(render('want', 0, 2, 'actions:ngủ trưa'), ['Cô chú muốn ngủ trưa không ạ?', 'Vill ni sova middag?']);
+  assert.deepEqual(render('want', 0, 1, 'actions:chụp hình'), ['Con không muốn chụp hình.', 'Jag vill inte ta kort.']);
+  assert.ok(!wordsFor('want').includes(word('actions:nằm')), '"Vill ni ligga?" says something else in Swedish');
+  assert.deepEqual(render('eaten', 2, 0, 'actions:đánh răng'), ['Con đánh răng chưa?', 'Har du borstat tänderna?']);
+  assert.deepEqual(render('eaten', 2, 2, 'actions:thay đồ'), ['Dạ, con chưa thay đồ ạ.', 'Nej, jag har inte bytt om än.']);
+  assert.deepEqual(render('eaten', 2, 1, 'actions:đi vệ sinh'), ['Dạ, con đi vệ sinh rồi ạ.', 'Ja, jag har gått på toaletten.']);
+  assert.equal(svForm(word('family:con'), 'pl'), 'barn');
+  assert.equal(svForm(word('family:con gái'), 'pl'), 'döttrar');
+  assert.equal(svForm(word('family:anh'), 'pld'), 'storebröderna');
+  assert.equal(svForm(word('family:chị'), 'def'), 'storasystern');
+  assert.equal(svForm(word('family:em'), 'en'), 'ett yngre syskon');
+  assert.equal(svForm(word('people:bạn'), 'def'), 'vännen');
+  assert.equal(svForm(word('people:khách'), 'pl'), 'gäster');
+  assert.equal(svForm(word('actions:mua'), 'past'), 'köpte');
+  assert.equal(svForm(word('actions:quên'), 'imp'), 'glöm');
+  assert.equal(viForm(word('family:con'), 'cl'), 'đứa con');
+  assert.equal(viForm(word('family:vợ chồng'), 'cl'), 'cặp vợ chồng');
+  assert.equal(viForm(word('people:bạn gái'), 'cl'), 'bạn gái', '"người bạn gái" reads as "a female friend"');
 });
 
 test('Swedish forms the meanings need', () => {
