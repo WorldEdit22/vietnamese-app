@@ -14,7 +14,7 @@ export const LETTERS = [
   { ch: 'đ', sound: 'Som svenskt d. Strecket gör det till ett annat ljud än d utan streck.', ex: ['đi', 'gå, åka'] },
   { ch: 'e', sound: 'Ett öppet e, som ä i svenska äta.', ex: ['em', 'yngre syskon'] },
   { ch: 'ê', sound: 'Ett slutet e, som e i svenska vet.', ex: ['về', 'åka hem, komma hem'] },
-  { ch: 'g', sound: 'Ett mjukt g längre bak i munnen, där tungan inte stänger helt, så att det surrar lite. Ett vanligt svenskt g förstås. Före i, e och ê skrivs det gh.', ex: ['gà', 'höna, kyckling'] },
+  { ch: 'g', sound: 'Som svenskt g, men tungan stänger inte helt, så att det surrar lite. Ett vanligt svenskt g förstås. Före i, e och ê skrivs det gh.', ex: ['gà', 'höna, kyckling'] },
   { ch: 'h', sound: 'Som svenskt h.', ex: ['hai', 'två'] },
   { ch: 'i', sound: 'Som i i svenska vi.', ex: ['mì', 'nudlar'] },
   { ch: 'k', sound: 'Samma ljud som c: ett k utan luftpuff. Skrivs k före i, y, e och ê.', ex: ['kem', 'glass'] },
@@ -39,7 +39,7 @@ export const LETTERS = [
 export const COMBOS = [
   {
     title: 'ch',
-    sound: 'Ett t-ljud med tungryggen mot gommen, som t och j sagda på en gång, utan luftpuff. Sist i ett ord låter ch i söder som t.',
+    sound: 'Ett t-ljud med tungryggen mot gommen, som t och j sagda på en gång, utan luftpuff. Sist i ett ord låter ch i söder som t. I norr, och i telefonens röst, glider vokalen före mot i och ch låter som k, så sách låter annorlunda där.',
     ex: [['chợ', 'marknad'], ['sách', 'bok']],
   },
   {
@@ -59,7 +59,7 @@ export const COMBOS = [
   },
   {
     title: 'nh',
-    sound: 'Ungefär som nj i Sonja, men som ett enda ljud. Sist i ett ord låter nh i söder som n.',
+    sound: 'Ungefär som nj i Sonja, men som ett enda ljud. Sist i ett ord låter nh i söder som n. I norr, och i telefonens röst, glider vokalen före mot i och nh låter som ng, så anh låter annorlunda där.',
     ex: [['nhà', 'hus, hem'], ['anh', 'storebror']],
   },
   {
@@ -89,7 +89,7 @@ export const COMBOS = [
   },
   {
     title: '-t / -c',
-    sound: 'Sist i ett ord släpps ljudet aldrig ut: munnen stängs tyst. I söder låter -t och -c likadant, oftast som k: mắt och mắc låter lika. Bara efter i och ê (som i ít och Tết) hörs ett t. I norr hålls de isär.',
+    sound: 'Sist i ett ord släpps ljudet aldrig ut: munnen stängs tyst. I söder låter -t och -c likadant, oftast som k: mắt och mắc låter lika. Bara efter i och ê (som i ít och Tết) hörs ett t. I norr, och i telefonens röst, hålls de isär.',
     ex: [['mắt', 'öga'], ['mắc', 'dyr (i söder)']],
   },
 ];

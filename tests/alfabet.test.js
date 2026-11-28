@@ -89,6 +89,10 @@ test('Southern sounds: d, gi and v like j, r near g, the final sounds merge; the
   assert.match(letter('r').sound, /\bg\b/);
   for (const s of [combo('-n / -ng').sound, combo('-t / -c').sound]) assert.match(s, /söder/, s);
   for (const s of [letter('d').sound, letter('r').sound, combo('-n / -ng').sound]) assert.match(s, /norr/, s);
+  // The final -nh and -ch, and -t / -c: the phone's Northern voice says them otherwise.
+  for (const s of [combo('ch').sound, combo('nh').sound, combo('-t / -c').sound]) assert.match(s, /I norr, och i telefonens röst/, s);
+  // g is made where Swedish g is ("further back" makes a Swede say a uvular r).
+  assert.match(letter('g').sound, /^Som svenskt g\b/);
 });
 
 test('the body: every letter, group and tone, and a speaker for every example', () => {
