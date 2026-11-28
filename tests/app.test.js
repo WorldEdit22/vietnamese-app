@@ -250,12 +250,13 @@ test('the book button opens the book on its section list', () => {
   }
 });
 
-test('opening the alphabet section shows the letters', () => {
+test('opening the alphabet section shows the letters and the tones', () => {
   try {
     $('#book-btn').fire('click');
     clickBook({ act: 'open-section', id: 'harfler' });
     const html = $('#book-body').innerHTML;
     assert.equal((html.match(/class="abc-row"/g) || []).length, 29);
+    assert.equal((html.match(/class="abc-tone"/g) || []).length, 6);
     assert.ok(!html.includes('class="hint"'), 'no pronunciation hints');
     assert.ok(html.includes('data-act="back"'));
     assert.ok(clean(html));

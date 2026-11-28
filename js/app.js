@@ -1,6 +1,6 @@
 import { WORDS, CATEGORIES, TYPES } from '../data/words.js';
 import { PATTERNS, GROUPS } from '../data/patterns.js';
-import { LETTERS, COMBOS } from '../data/alfabe.js';
+import { LETTERS, COMBOS, TONES } from '../data/alfabet.js';
 import { fits } from './combine.js';
 import { patternExamples, wordExamples, wordPatternPairs, slotOf } from './examples.js';
 import { viForm, compareVi } from './viet.js';
@@ -14,7 +14,7 @@ import { shrinkPhoto } from './photo.js';
 import { sentencesOf, scanDate, scansListHtml, scanHtml, sentenceHtml } from './scanview.js';
 import { translate, TranslateError, FAILED, googleLink, swapState } from './translate.js';
 import { translatorHtml, resultHtml } from './translateview.js';
-import { alfabeBodyHtml } from './alfabeview.js';
+import { alfabetBodyHtml } from './alfabeview.js';
 import { guideListHtml, guideSectionHtml } from './guideview.js';
 import { KITAP } from '../data/kitap.js';
 import { YARDIM } from '../data/yardim.js';
@@ -961,7 +961,7 @@ const bookWindow = guideWindow(book, $('#book-body'), () => ({
   intro: '',
   sections: KITAP,
   linkNext: true,
-  alphabet: () => alfabeBodyHtml(LETTERS, COMBOS),
+  alphabet: () => alfabetBodyHtml(LETTERS, COMBOS, TONES),
 }));
 const openBook = () => bookWindow.open();
 

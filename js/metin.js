@@ -103,7 +103,7 @@ export const T = {
   },
   book: { title: 'Grammatik', next: 'Nästa' },
   help: { title: 'Hjälp' },
-  alphabet: { combos: 'Svåra ljud' },
+  alphabet: { combos: 'Bokstavsgrupper och slutljud', tones: 'De sex tonerna' },
   settings: {
     blocks: 'Block',
     showVi: 'Visa vietnamesiska på blocken',

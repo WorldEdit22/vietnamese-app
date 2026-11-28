@@ -25,7 +25,7 @@ const ASSETS = [
   'js/update.js',
   'js/viet.js',
   'data/address.js',
-  'data/alfabe.js',
+  'data/alfabet.js',
   'data/kitap.js',
   'data/yardim.js',
   'data/patterns.js',
