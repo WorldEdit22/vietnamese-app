@@ -8,6 +8,8 @@
 // Swedish:    {w} the meaning as written, {w:FORM} a form from svenska.js (en, def, pl, pld,
 //             gen, at, to, from, inf, pres, past, sup, imp, t, a, komp, superl; FORM+word puts a
 //             word after the verb: {w:pres+inte} → tycker inte om) — highlighted.
+//             {w:cl} goes with the Vietnamese {w:cl}: the container a mass noun is served in
+//             (svcl: ly nước → ett glas vatten), otherwise the word with its article (en sked).
 //             {art} {ingen} {min} {din} {den} {denhar} {adj:<base>} agree with the meaning's
 //             gender — not highlighted.
 //             A verb's object (obj: "det") follows every verb form, after its particle and any
@@ -44,9 +46,13 @@ const join = (parts) => parts.map((p) => p.text).join('');
 
 const objOf = (word) => (word.type === 'verb' && word.obj ? ` ${word.obj}` : '');
 
+// Swedish has no classifiers, so its {w:cl} is the container when Swedish says one (ett glas
+// vatten, en skål ris), else the article form. Every other form comes from svenska.js.
+const svWord = (word, form) => (form === 'cl' ? (word.svcl ? `${word.svcl} ${word.sv}` : svForm(word, 'en')) : svForm(word, form));
+
 export function fill(tpl, word) {
   const viParts = render(tpl.vi, VI_RE, (m) => [viForm(word, m[1] || ''), true], capVi);
-  const svParts = render(tpl.sv, SV_RE, (m) => (m[2] ? [svAgree(word, m[2]), false] : [svForm(word, m[1] || ''), true, objOf(word)]), capSv);
+  const svParts = render(tpl.sv, SV_RE, (m) => (m[2] ? [svAgree(word, m[2]), false] : [svWord(word, m[1] || ''), true, objOf(word)]), capSv);
   return { vi: join(viParts), sv: join(svParts), viParts, svParts };
 }
 

@@ -184,6 +184,19 @@ test('a classifier is one Vietnamese syllable, on a noun', () => {
   assert.deepEqual(bad, []);
 });
 
+// The word window shows the classifier phrase (ly nước), so the learner must be told what it is.
+test('every classifier a word shows is explained in a note of a word that uses it', () => {
+  const classifiers = [...new Set(WORDS.filter((w) => w.cl).map((w) => w.cl))];
+  const explained = (cl) => WORDS.some((w) => w.cl === cl && w.note && syllables(w.note).includes(cl));
+  assert.deepEqual(classifiers.filter((cl) => !explained(cl)), []);
+});
+
+// A mass noun's container is said in Swedish too: ly nước is "ett glas vatten", never just "vatten".
+test('a mass noun served in a container has its Swedish container, en/ett and a noun', () => {
+  const bad = WORDS.filter((w) => (w.m && w.cl ? !/^(en|ett) [a-zåäö]+$/.test(w.svcl || '') : w.svcl !== undefined && !w.cl)).map((w) => w.id);
+  assert.deepEqual(bad, []);
+});
+
 const SV_FORMS = { noun: ['en', 'def', 'pl', 'pld', 'gen'], verb: ['pres', 'past', 'sup', 'imp'], adj: ['t', 'a'] };
 
 test('every Swedish form and every Vietnamese form of every word is a real string', () => {
@@ -215,6 +228,11 @@ const render = (id, vi, ti, wordId) => {
   const [viT, svT] = pattern(id).variants[vi].t[ti];
   const r = fill({ vi: viT, sv: svT }, word(wordId));
   return [r.vi, r.sv];
+};
+// The words any of a pattern's templates can be filled with.
+const wordsFor = (id) => {
+  const p = pattern(id);
+  return WORDS.filter((w) => p.variants.some((v) => v.t.length && fits(slotOf(p, v), w)));
 };
 
 test('pattern ids are unique', () => {
@@ -271,6 +289,12 @@ test('mass nouns never fill countable Swedish templates', () => {
   assert.deepEqual(bad, []);
 });
 
+// Otherwise the highlight teaches that ly nước means "vatten".
+test('a template that says the classifier phrase in Vietnamese says it in Swedish too', () => {
+  const bad = allTemplates().filter(({ t }) => t[0].includes('{w:cl}') !== t[1].includes('{w:cl}')).map(({ p, t }) => `${p.id}: ${t.join(' | ')}`);
+  assert.deepEqual(bad, []);
+});
+
 test('every noun, verb and adjective left out of patterns has its own example or a note', () => {
   const inSomePattern = (w) => allTemplates().some(({ p, v }) => fits(slotOf(p, v), w));
   const content = WORDS.filter((w) => ['noun', 'verb', 'adj'].includes(w.type));
@@ -284,7 +308,7 @@ test('the Swedish text has no English and no Turkish', () => {
     CATEGORIES.map((c) => c.label),
     Object.values(TYPES).map((t) => [t.label, t.one]),
     Object.values(GROUPS),
-    ...WORDS.map((w) => [w.sv, w.gloss, w.note, w.ex?.[1]]),
+    ...WORDS.map((w) => [w.sv, w.svcl, w.gloss, w.note, w.ex?.[1]]),
     ...PATTERNS.map((p) => [p.sv, ...p.variants.map((v) => [v.sv, v.note, v.ex.map((e) => e[1]), v.t.map((t) => gaps(t[1]))])]),
   ];
   const strings = allStrings(text);
@@ -305,11 +329,22 @@ test('spot checks: sentences and their Swedish meanings', () => {
   assert.deepEqual(render('greet', 2, 0, 'family:dì'), ['Con chào dì ạ.', 'Hej, moster!']);
   assert.deepEqual(render('eaten', 2, 0, 'actions:tắm'), ['Con tắm chưa?', 'Har du duschat?']);
   assert.deepEqual(render('eaten', 2, 1, 'actions:ăn'), ['Dạ, con ăn rồi ạ.', 'Ja, jag har ätit.']);
+  assert.deepEqual(render('eaten', 2, 0, 'actions:dậy'), ['Con dậy chưa?', 'Har du vaknat?']);
+  assert.deepEqual(render('eaten', 2, 1, 'actions:dậy'), ['Dạ, con dậy rồi ạ.', 'Ja, jag har vaknat.']);
+  assert.ok(!wordsFor('eaten').includes(word('actions:ngủ')), 'Con ngủ chưa? asks "are you in bed yet", not "have you slept"');
   assert.deepEqual(render('want', 0, 2, 'actions:ngủ'), ['Cô chú muốn ngủ không ạ?', 'Vill ni sova?']);
+  assert.deepEqual(render('want', 0, 0, 'actions:nói chuyện'), ['Con muốn nói chuyện.', 'Jag vill prata.']);
+  assert.ok(!wordsFor('want').includes(word('actions:nói')), 'bare nói needs something after it');
+  assert.ok(!wordsFor('want').includes(word('actions:dậy')), 'nobody asks "Cô chú muốn dậy không ạ?"');
   assert.deepEqual(render('want', 1, 0, 'food:xoài'), ['Con muốn ăn một trái xoài.', 'Jag vill äta en mango.']);
   assert.deepEqual(render('want', 1, 0, 'food:cơm'), ['Con muốn ăn cơm.', 'Jag vill äta ris.']);
   assert.deepEqual(render('want', 3, 0, 'meal:muỗng'), ['Cho con xin cái muỗng ạ.', 'Kan jag få en sked?']);
-  assert.deepEqual(render('want', 3, 0, 'drinks:cà phê'), ['Cho con xin ly cà phê ạ.', 'Kan jag få kaffe?']);
+  assert.deepEqual(render('want', 3, 0, 'food:bánh mì'), ['Cho con xin ổ bánh mì ạ.', 'Kan jag få en baguette?']);
+  assert.deepEqual(render('want', 3, 0, 'drinks:nước'), ['Cho con xin ly nước ạ.', 'Kan jag få ett glas vatten?']);
+  assert.deepEqual(render('want', 3, 0, 'drinks:cà phê'), ['Cho con xin ly cà phê ạ.', 'Kan jag få ett glas kaffe?']);
+  assert.deepEqual(render('want', 3, 0, 'food:cơm'), ['Cho con xin chén cơm ạ.', 'Kan jag få en skål ris?']);
+  assert.deepEqual(render('want', 3, 0, 'food:thịt heo'), ['Cho con xin miếng thịt heo ạ.', 'Kan jag få en bit fläskkött?']);
+  assert.deepEqual(render('want', 3, 0, 'meal:đũa'), ['Cho con xin đôi đũa ạ.', 'Kan jag få ett par ätpinnar?']);
   assert.deepEqual(render('like', 0, 0, 'drinks:cà phê'), ['Con thích cà phê.', 'Jag tycker om kaffe.']);
   assert.deepEqual(render('like', 0, 1, 'food:xoài'), ['Con không thích xoài.', 'Jag tycker inte om mango.']);
   assert.deepEqual(render('isthere', 0, 0, 'meal:đũa'), ['Có đũa không?', 'Finns det ätpinnar?']);

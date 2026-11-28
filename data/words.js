@@ -4,7 +4,8 @@
 // kind  decides which patterns a word can be combined with (see the slots in data/patterns.js):
 //       nouns   food, drink, table (things on the table), elder (older relatives you greet),
 //               parent, person, country
-//       verbs   done (what you may have done already: ăn, ngủ, tắm)
+//       verbs   act (everyday things you want to do or offer: ăn, ngủ, đi), done (what you may
+//               have done already: ăn, tắm, dậy)
 //       adjs    taste (food), weather
 //       Kinds no pattern uses yet go with their own example or a note.
 // p     how soon he needs the word on a visit: 1 essential, 2 useful, 3 later. "Most common"
@@ -12,7 +13,10 @@
 //
 // Vietnamese (see js/viet.js):
 //   cl     the classifier the noun is counted with (con chó, cái muỗng, trái xoài); for a mass
-//          noun, the container or piece it is served in (ly nước, chén cơm)
+//          noun, the container or piece it is served in (ly nước, chén cơm). A note on one of
+//          the words that use a classifier says what it is.
+//   svcl   with a mass noun's cl: the Swedish for it, with en/ett (ett glas, en skål), so that
+//          the Swedish {w:cl} says "ett glas vatten" where the Vietnamese says "ly nước"
 //   m      mass noun: never counted, and no article in Swedish either. Also for a Swedish
 //          meaning that is only used in the plural (ätpinnar)
 //   north  the Northern word, when the North says something else (shown as "I norr: …")
@@ -89,7 +93,7 @@ export const WORDS = [
   ...G('family', 'noun', 'elder', [
     ['ông', 'farfar', en({ p: 1, gloss: 'farfar, morfar', def: 'farfadern', pl: 'farfäder', pld: 'farfäderna', note: 'ông nội är farfar, ông ngoại morfar. Också det artiga ordet för en äldre man.' })],
     ['bà', 'farmor', en({ p: 1, gloss: 'farmor, mormor', def: 'farmodern', pl: 'farmödrar', pld: 'farmödrarna', note: 'bà nội är farmor, bà ngoại mormor. Också det artiga ordet för en äldre kvinna.' })],
-    ['cô', 'faster', en({ p: 1, cl: 'người', note: 'Pappas syster. Också det artiga ordet för en kvinna i dina föräldrars ålder.' })],
+    ['cô', 'faster', en({ p: 1, cl: 'người', note: 'Pappas syster. Också det artiga ordet för en kvinna i dina föräldrars ålder. Släktingar räknas med người: hai người cô, två fastrar.' })],
     ['chú', 'farbror', en({ p: 1, gloss: 'farbror (yngre än pappa)', cl: 'người', def: 'farbrodern', pl: 'farbröder', pld: 'farbröderna', note: 'Pappas yngre bror. Också det artiga ordet för en man i dina föräldrars ålder.' })],
     ['dì', 'moster', en({ p: 1, cl: 'người', note: 'Mammas syster.' })],
     ['cậu', 'morbror', en({ p: 1, cl: 'người', def: 'morbrodern', pl: 'morbröder', pld: 'morbröderna', note: 'Mammas bror.' })],
@@ -118,12 +122,14 @@ export const WORDS = [
 
   // ---------- everyday verbs ----------
   ...G('actions', 'verb', null, [
-    ['ăn', 'äta', { p: 1, kind: 'done', vf: ['äter', 'åt', 'ätit'] }],
-    ['uống', 'dricka', { p: 1, vf: ['dricker', 'drack', 'druckit'] }],
-    ['ngủ', 'sova', { p: 1, kind: 'done', vf: ['sover', 'sov', 'sovit'] }],
-    ['tắm', 'duscha', { p: 1, kind: 'done', vg: 1, gloss: 'duscha, bada', note: 'tắm är att tvätta sig, i dusch eller bad. I värmen duschar man ofta flera gånger om dagen.' }],
-    ['đi', 'gå', { p: 1, vf: ['går', 'gick', 'gått'], gloss: 'gå, åka' }],
-    ['nói', 'prata', { p: 1, vg: 1, gloss: 'prata, säga' }],
+    ['ăn', 'äta', { p: 1, kind: 'act|done', vf: ['äter', 'åt', 'ätit'] }],
+    ['uống', 'dricka', { p: 1, kind: 'act', vf: ['dricker', 'drack', 'druckit'] }],
+    ['ngủ', 'sova', { p: 1, kind: 'act', vf: ['sover', 'sov', 'sovit'] }],
+    ['dậy', 'vakna', { p: 1, kind: 'done', vg: 1, gloss: 'vakna, gå upp' }],
+    ['tắm', 'duscha', { p: 1, kind: 'act|done', vg: 1, gloss: 'duscha, bada', note: 'tắm är att tvätta sig, i dusch eller bad. I värmen duschar man ofta flera gånger om dagen.' }],
+    ['đi', 'gå', { p: 1, kind: 'act', vf: ['går', 'gick', 'gått'], gloss: 'gå, åka' }],
+    ['nói chuyện', 'prata', { p: 1, kind: 'act', vg: 1, gloss: 'prata, småprata' }],
+    ['nói', 'säga', { p: 1, vf: ['säger', 'sa', 'sagt'], gloss: 'säga, tala', nc: 1, ex: [cap(`${A.me} nói tiếng Việt được một chút.`), 'Jag kan tala lite vietnamesiska.'] }],
     ['hiểu', 'förstå', { p: 1, vf: ['förstår', 'förstod', 'förstått'], nc: 1, ex: [cap(`dạ, ${A.me} hiểu rồi ạ.`), 'Ja, nu förstår jag.'] }],
     ['thích', 'tycka om', { p: 1, vg: 2, obj: 'det', nc: 1, ex: [cap(`${A.me} thích lắm.`), 'Jag tycker mycket om det.'] }],
     ['muốn', 'vilja', { p: 1, vf: ['vill', 'ville', 'velat'], nc: 1, ex: [cap(`${A.me} muốn đi ngủ.`), 'Jag vill gå och lägga mig.'] }],
@@ -139,25 +145,25 @@ export const WORDS = [
 
   // ---------- food ----------
   ...G('food', 'noun', 'food', [
-    ['cơm', 'ris', ett({ p: 1, m: 1, cl: 'chén', gloss: 'ris (kokt), mat', note: 'Ăn cơm betyder att äta en måltid, inte bara ris. Riset äts ur en chén, en liten skål.' })],
-    ['phở', 'nudelsoppa', en({ p: 1, m: 1, cl: 'tô', note: 'Vietnams kända nudelsoppa. En tô är en stor soppskål: một tô phở.' })],
+    ['cơm', 'ris', ett({ p: 1, m: 1, cl: 'chén', svcl: 'en skål', gloss: 'ris (kokt), mat', note: 'Ăn cơm betyder att äta en måltid, inte bara ris. Riset äts ur en chén, en liten skål.' })],
+    ['phở', 'nudelsoppa', en({ p: 1, m: 1, cl: 'tô', svcl: 'en skål', note: 'Vietnams kända nudelsoppa. En tô är en stor soppskål: một tô phở.' })],
     ['bánh mì', 'baguette', en({ p: 1, cl: 'ổ', pl: 'baguetter', pld: 'baguetterna', gloss: 'baguette, smörgås', note: 'I söder räknas bröd med ổ: một ổ bánh mì. Med fyllning är det en smörgås.' })],
     ['xoài', 'mango', en({ p: 1, cl: 'trái', gen: 1, note: 'I söder räknas frukt med trái (i norr quả): một trái xoài.' })],
-    ['thịt heo', 'fläskkött', ett({ p: 2, m: 1, cl: 'miếng', north: 'thịt lợn', note: 'heo är gris i söder. En miếng är en bit.' })],
+    ['thịt heo', 'fläskkött', ett({ p: 2, m: 1, cl: 'miếng', svcl: 'en bit', north: 'thịt lợn', note: 'heo är gris i söder. En miếng är en bit.' })],
     ['trái cây', 'frukt', en({ p: 2, m: 1, north: 'hoa quả' })],
   ]),
 
   // ---------- drinks ----------
   ...G('drinks', 'noun', 'drink', [
-    ['nước', 'vatten', ett({ p: 1, m: 1, cl: 'ly', def: 'vattnet', note: 'Betyder också dryck och land. Is heter nước đá i söder.' })],
-    ['cà phê', 'kaffe', ett({ p: 1, m: 1, cl: 'ly', note: 'Cà phê sữa đá är iskaffe med kondenserad mjölk, Saigons favorit.' })],
-    ['trà', 'te', ett({ p: 1, m: 1, cl: 'ly', def: 'teet', note: 'Trà đá, iste, bjuds ofta gratis till maten.' })],
+    ['nước', 'vatten', ett({ p: 1, m: 1, cl: 'ly', svcl: 'ett glas', def: 'vattnet', note: 'ly är ett glas: một ly nước, ett glas vatten. nước betyder också dryck och land. Is heter nước đá i söder.' })],
+    ['cà phê', 'kaffe', ett({ p: 1, m: 1, cl: 'ly', svcl: 'ett glas', note: 'Kaffet kommer ofta i ett glas, ly: một ly cà phê. Cà phê sữa đá är iskaffe med kondenserad mjölk, Saigons favorit.' })],
+    ['trà', 'te', ett({ p: 1, m: 1, cl: 'ly', svcl: 'ett glas', def: 'teet', note: 'ly är ett glas: một ly trà. Trà đá, iste, bjuds ofta gratis till maten.' })],
   ]),
 
   // ---------- at the table ----------
   ...G('meal', 'noun', 'table', [
-    ['muỗng', 'sked', en({ p: 1, cl: 'cái', north: 'thìa' })],
-    ['đũa', 'ätpinnar', en({ p: 1, m: 1, cl: 'đôi', def: 'ätpinnarna', note: 'Räknas i par: một đôi đũa. Låt dem inte stå upprätt i riset; det liknar rökelse för de döda.' })],
+    ['muỗng', 'sked', en({ p: 1, cl: 'cái', north: 'thìa', note: 'De flesta saker räknas med cái: một cái muỗng, en sked.' })],
+    ['đũa', 'ätpinnar', en({ p: 1, m: 1, cl: 'đôi', svcl: 'ett par', def: 'ätpinnarna', note: 'Räknas i par: một đôi đũa, ett par ätpinnar. Låt dem inte stå upprätt i riset; det liknar rökelse för de döda.' })],
   ]),
 
   // ---------- Sweden and me ----------

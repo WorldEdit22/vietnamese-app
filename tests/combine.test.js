@@ -12,7 +12,7 @@ const hl = (text) => ({ text, hl: true });
 
 const xoai = n('xoài', 'mango', { cl: 'trái' });
 const muong = n('muỗng', 'sked', { cl: 'cái' });
-const nuoc = n('nước', 'vatten', { g: 'ett', m: 1, def: 'vattnet', cl: 'ly' });
+const nuoc = n('nước', 'vatten', { g: 'ett', m: 1, def: 'vattnet', cl: 'ly', svcl: 'ett glas' });
 
 test('a counted noun: một and its classifier in Vietnamese, the article in Swedish, both highlighted', () => {
   const r = fill(tpl(`${A.me} muốn ăn {w:mot}.`, 'Jag vill äta {w:en}.'), xoai);
@@ -28,8 +28,20 @@ test('a mass noun takes neither một nor an article', () => {
 test('{w:cl} gives the classifier phrase; {w} the bare word', () => {
   const t = tpl(`cho ${A.me} xin {w:cl}.`, 'Kan jag få {w:en}?');
   assert.deepEqual(both(fill(t, muong)), ['Cho con xin cái muỗng.', 'Kan jag få en sked?']);
-  assert.deepEqual(both(fill(t, nuoc)), ['Cho con xin ly nước.', 'Kan jag få vatten?']);
   assert.deepEqual(both(fill(tpl('có {w} không?', 'Finns det {w:gen}?'), muong)), ['Có muỗng không?', 'Finns det skedar?']);
+});
+
+// Swedish has no classifiers, but it says the container: ly nước is "ett glas vatten".
+test('the Swedish {w:cl} says the container a mass noun is served in, otherwise the word with its article', () => {
+  const t = tpl(`cho ${A.me} xin {w:cl}.`, 'Kan jag få {w:cl}?');
+  const r = fill(t, nuoc);
+  assert.deepEqual(both(r), ['Cho con xin ly nước.', 'Kan jag få ett glas vatten?']);
+  assert.deepEqual(r.svParts, [lit('Kan jag få '), hl('ett glas vatten'), lit('?')]);
+  assert.deepEqual(both(fill(t, muong)), ['Cho con xin cái muỗng.', 'Kan jag få en sked?']);
+  const dua = n('đũa', 'ätpinnar', { m: 1, cl: 'đôi', svcl: 'ett par' });
+  assert.equal(fill(t, dua).sv, 'Kan jag få ett par ätpinnar?');
+  const traiCay = n('trái cây', 'frukt', { m: 1 });
+  assert.deepEqual(both(fill(t, traiCay)), ['Cho con xin trái cây.', 'Kan jag få frukt?'], 'no container: the bare mass noun');
 });
 
 test('a sentence that starts with the word gets a capital, marks kept', () => {

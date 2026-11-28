@@ -71,7 +71,7 @@ const FAMILY = [
 
 const EVERYDAY = [
   {
-    id: 'want', vi: cap(`${A.me} muốn ___`), sv: 'Jag vill ___', slot: 'verb',
+    id: 'want', vi: cap(`${A.me} muốn ___`), sv: 'Jag vill ___', slot: 'verb:act',
     variants: [
       {
         vi: cap(`${A.me} muốn ___`), sv: 'Jag vill ___',
@@ -94,7 +94,7 @@ const EVERYDAY = [
         vi: cap(`cho ${A.me} xin ___`), sv: 'Kan jag få ___?', slot: 'noun:food|drink|table',
         note: `Det artiga sättet att be om något, med ạ sist till äldre. Lägg till thêm för mer: ${cap(`cho ${A.me} xin thêm cơm ạ`)}.`,
         ex: [[cap(`cho ${A.me} xin ly nước ạ.`), 'Kan jag få ett glas vatten?'], [cap(`cho ${A.me} xin thêm cơm ạ.`), 'Kan jag få lite mer ris?']],
-        t: [[`cho ${A.me} xin {w:cl} ạ.`, 'Kan jag få {w:en}?']],
+        t: [[`cho ${A.me} xin {w:cl} ạ.`, 'Kan jag få {w:cl}?']],
       },
     ],
   },
