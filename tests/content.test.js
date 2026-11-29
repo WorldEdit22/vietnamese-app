@@ -404,7 +404,11 @@ test('spot checks: sentences and their Swedish meanings', () => {
 
 test('spot checks: relatives, everyday verbs and what they mean in Swedish', () => {
   assert.deepEqual(render('greet', 2, 0, 'family:bà ngoại'), ['Con chào bà ngoại ạ.', 'Hej, mormor!']);
-  assert.deepEqual(render('greet', 2, 0, 'family:mợ'), ['Con chào mợ ạ.', 'Hej, morbrors fru!']);
+  for (const id of ['family:mợ', 'family:thím', 'family:dượng']) {
+    assert.ok(!wordsFor('greet').includes(word(id)), `${id}: no Swede greets anyone "Hej, morbrors fru!"`);
+  }
+  assert.deepEqual(word('family:dượng').ex, ['Con chào dượng ạ.', 'Hej! (till fasters eller mosters man)']);
+  assert.equal(word('family:dượng').gloss, 'fasters eller mosters man', 'dượng is married to cô or dì');
   assert.ok(!wordsFor('greet').includes(word('family:anh')), 'to an older cousin he says em, not con');
   assert.ok(!wordsFor('greet').includes(word('family:Hai')), 'a birth-order name goes after a kinship word');
   assert.deepEqual(render('want', 0, 0, 'actions:về'), ['Con muốn về.', 'Jag vill åka hem.']);
@@ -420,6 +424,12 @@ test('spot checks: relatives, everyday verbs and what they mean in Swedish', () 
   assert.equal(svForm(word('family:anh'), 'pld'), 'storebröderna');
   assert.equal(svForm(word('family:chị'), 'def'), 'storasystern');
   assert.equal(svForm(word('family:em'), 'en'), 'ett yngre syskon');
+  // An adjective before the noun takes the front article in the definite forms.
+  assert.deepEqual(['def', 'pld'].map((f) => svForm(word('family:em'), f)), ['det yngre syskonet', 'de yngre syskonen']);
+  assert.deepEqual(['def', 'pld'].map((f) => svForm(word('people:người già'), f)), ['den äldre personen', 'de äldre personerna']);
+  assert.deepEqual(['def', 'pld'].map((f) => svForm(word('people:bạn thân'), f)), ['den bästa vännen', 'de bästa vännerna']);
+  assert.deepEqual(['def', 'pld'].map((f) => svForm(word('family:vợ chồng'), f)), ['det äkta paret', 'de äkta paren']);
+  assert.deepEqual(['def', 'pl', 'pld'].map((f) => svForm(word('family:dượng'), f)), ['onkeln', 'onklar', 'onklarna']);
   assert.equal(svForm(word('people:bạn'), 'def'), 'vännen');
   assert.equal(svForm(word('people:khách'), 'pl'), 'gäster');
   assert.equal(svForm(word('actions:mua'), 'past'), 'köpte');
@@ -427,6 +437,7 @@ test('spot checks: relatives, everyday verbs and what they mean in Swedish', () 
   assert.equal(viForm(word('family:con'), 'cl'), 'đứa con');
   assert.equal(viForm(word('family:vợ chồng'), 'cl'), 'cặp vợ chồng');
   assert.equal(viForm(word('people:bạn gái'), 'cl'), 'bạn gái', '"người bạn gái" reads as "a female friend"');
+  assert.match(word('family:Hai').note, /thím Ba/, 'the married-in take their spouse\'s number');
 });
 
 test('Swedish forms the meanings need', () => {
