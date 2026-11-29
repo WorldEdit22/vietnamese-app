@@ -553,7 +553,10 @@ const search = (text) => {
 test('searching finds a word by its Swedish without å, ä, ö, and by its Vietnamese', () => {
   try {
     assert.ok(search('ata').includes('actions:ăn'), 'ata finds äta (ăn)');
-    assert.deepEqual(search('phở'), ['food:phở']);
+    const pho = search('phở');
+    assert.ok(pho.includes('food:phở'), 'phở finds phở');
+    assert.ok(pho.includes('home:phòng'), 'the marks fold away, so phở also finds phòng');
+    assert.ok(!pho.includes('drinks:nước'), 'and only words that match');
     const coffee = WORDS.find((w) => w.vi === 'cà phê');
     assert.ok(search('ca phe').includes(coffee.id), 'ca phe finds cà phê');
     assert.ok(search('Cà Phê').includes(coffee.id));

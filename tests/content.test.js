@@ -13,11 +13,15 @@ import { turkishWords } from './turkish.js';
 // ---------- Southern words and forms of address ----------
 
 // Northern words with a different Southern word (the South says ly, muỗng, chén, heo, bắp,
-// thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây; đó, nha, chụp hình, vậy hả). They may
-// appear only in a word's `north` and in notes. Later content tasks add the cases they meet.
+// thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây; đó, nha, chụp hình, vậy hả; chiên,
+// đậu hũ, chả lụa, bột ngọt, dưa leo, khoai mì, xà bông, máy lạnh, thắp nhang, đám hỏi, lì xì).
+// They may appear only in a word's `north` and in notes. Later content tasks add the cases
+// they meet.
 const NORTH_ONLY = [
   'cốc', 'thìa', 'bát', 'lợn', 'ngô', 'dứa', 'bố', 'vâng', 'gầy', 'mũ', 'chăn', 'ô tô', 'hoa quả',
   'đấy', 'nhé', 'chụp ảnh', 'thế à',
+  'rán', 'đậu phụ', 'giò lụa', 'mì chính', 'dưa chuột', 'sắn', 'xà phòng', 'điều hòa', 'thắp hương',
+  'ăn hỏi', 'tiền mừng tuổi',
 ];
 // Never said to an older relative.
 const ELDER_FORBIDDEN = ['tôi', 'bạn', 'tao', 'mày'];
@@ -78,6 +82,11 @@ const TONES = ['', '̀', '́', '̉', '̃', '̣'];
 const LETTERS = new Set([...'bcdđghklmnpqrstvx', ...[...'aăâeêioôơuưy'].flatMap((v) => TONES.map((t) => (v + t).normalize('NFC')))]);
 const NOT_A_LETTER = /[\s\d.,!?…:;'"()\-–_/%]/u;
 const foreign = (s) => [...s].filter((c) => !LETTERS.has(c.toLocaleLowerCase('vi')) && !NOT_A_LETTER.test(c));
+// Loanwords everyone in Vietnam says and spells this way, though they need f, j, w or z.
+// Each one is listed here on purpose; anything else with those letters is a mistake.
+const LOANWORDS = ['wifi'];
+const withoutLoanwords = (s) => String(s).replace(new RegExp(`(?<![\\p{L}])(?:${LOANWORDS.join('|')})(?![\\p{L}])`, 'giu'), ' ');
+const foreignIn = (s) => foreign(withoutLoanwords(s));
 
 test('the letter check knows Vietnamese from Swedish and Turkish', () => {
   assert.deepEqual(foreign('Đường phố Sài Gòn, ngày 2/9! Ừ, được.'), []);
@@ -85,9 +94,15 @@ test('the letter check knows Vietnamese from Swedish and Turkish', () => {
   assert.deepEqual(foreign('cà phê'.normalize('NFD')), ['̀', '̂'], 'marks must be precomposed');
 });
 
+test('the letter check lets the listed loanwords through, and nothing else', () => {
+  assert.deepEqual(foreignIn('Mật khẩu wifi là gì ạ? Có Wifi không?'), []);
+  assert.deepEqual(foreignIn('Con xài Zalo.'), ['Z'], 'Zalo is not listed');
+  assert.deepEqual(foreignIn('wifiz'), ['w', 'f', 'z'], 'only the whole word');
+});
+
 test('Vietnamese strings use only Vietnamese letters and punctuation', () => {
   const north = WORDS.filter((w) => w.north).map((w) => [`${w.id} north`, w.north]);
-  const bad = [...vietnameseStrings(), ...north].filter(([, s]) => foreign(s).length).map(([where, s]) => `${where}: ${s} (${foreign(s).join(' ')})`);
+  const bad = [...vietnameseStrings(), ...north].filter(([, s]) => foreignIn(s).length).map(([where, s]) => `${where}: ${s} (${foreignIn(s).join(' ')})`);
   assert.deepEqual(bad, []);
 });
 
@@ -328,10 +343,16 @@ test('the Swedish text has no English and no Turkish', () => {
 const MIN_WORDS = {
   // Task 7: at least 250 together
   phrases: 40, family: 60, people: 25, basics: 80, actions: 85,
+  // Task 8: at least 240 together
+  food: 70, drinks: 30, meal: 40, home: 60, occasions: 45,
 };
-const BATCHES = [{ task: 7, topics: ['phrases', 'family', 'people', 'basics', 'actions'], min: 250 }];
+const BATCHES = [
+  { task: 7, topics: ['phrases', 'family', 'people', 'basics', 'actions'], min: 250 },
+  { task: 8, topics: ['food', 'drinks', 'meal', 'home', 'occasions'], min: 240 },
+];
 // After Task 7: 314 in its five topics + 16 seed words elsewhere = 330.
-const MIN_TOTAL = 320;
+// After Task 8: about 590 (the 11 seed words of food, drinks and meal are now part of Task 8).
+const MIN_TOTAL = 580;
 
 const countIn = (cat) => WORDS.filter((w) => w.cat === cat).length;
 
@@ -366,6 +387,58 @@ test('the phrases a visit needs: greeting, thanks, yes and no, sorry, good night
   const have = viIn('phrases');
   assert.deepEqual(need.filter((vi) => !have.has(vi)), []);
   assert.deepEqual(WORDS.filter((w) => w.cat === 'phrases' && w.type !== 'phrase').map((w) => w.id), [], 'phrases are of type phrase');
+});
+
+test('the table, the house and the feasts: the words a stay with the family needs', () => {
+  const need = {
+    food: ['cơm', 'canh', 'cá', 'thịt', 'rau', 'chuối', 'thơm', 'bắp', 'hột gà', 'đậu hũ', 'chả giò', 'bánh xèo', 'hủ tiếu', 'cơm tấm'],
+    drinks: ['nước', 'nước đá', 'trà đá', 'nước suối', 'bia', 'nước dừa', 'cà phê sữa đá'],
+    meal: ['chén', 'tô', 'dĩa', 'ly', 'nĩa', 'nước mắm', 'ăn sáng', 'cụng ly', 'no', 'đói bụng', 'ăn thêm đi', 'trăm phần trăm'],
+    home: ['nhà', 'nhà vệ sinh', 'nhà tắm', 'bàn thờ', 'mùng', 'võng', 'quạt', 'máy lạnh', 'mền', 'giường', 'cởi giày', 'ngủ lại'],
+    occasions: ['Tết', 'lì xì', 'bánh tét', 'mứt', 'chúc Tết', 'đám giỗ', 'đám cưới', 'đám tang', 'sinh nhật', 'quà', 'nhang', 'thắp nhang'],
+  };
+  const missing = Object.entries(need).flatMap(([cat, list]) => list.filter((vi) => !viIn(cat).has(vi)).map((vi) => `${cat}:${vi}`));
+  assert.deepEqual(missing, []);
+});
+
+test('spot checks: food, drinks, the table and the house in sentences', () => {
+  // Served in a bowl, on a plate, in a bottle: the container is said on both sides.
+  assert.deepEqual(render('want', 3, 0, 'food:canh'), ['Cho con xin chén canh ạ.', 'Kan jag få en skål soppa?']);
+  assert.deepEqual(render('want', 3, 0, 'food:cơm tấm'), ['Cho con xin dĩa cơm tấm ạ.', 'Kan jag få en tallrik brutet ris?']);
+  assert.deepEqual(render('want', 3, 0, 'drinks:bia'), ['Cho con xin chai bia ạ.', 'Kan jag få en flaska öl?']);
+  assert.deepEqual(render('want', 3, 0, 'drinks:trà đá'), ['Cho con xin ly trà đá ạ.', 'Kan jag få ett glas iste?']);
+  assert.deepEqual(render('want', 3, 0, 'meal:chén'), ['Cho con xin cái chén ạ.', 'Kan jag få en skål?']);
+  assert.deepEqual(render('want', 3, 0, 'meal:nước mắm'), ['Cho con xin nước mắm ạ.', 'Kan jag få fisksås?']);
+  assert.deepEqual(render('want', 1, 0, 'food:chuối'), ['Con muốn ăn một trái chuối.', 'Jag vill äta en banan.']);
+  assert.deepEqual(render('want', 1, 0, 'food:hột gà'), ['Con muốn ăn một hột gà.', 'Jag vill äta ett ägg.']);
+  assert.deepEqual(render('want', 2, 1, 'drinks:bia'), ['Cô chú muốn uống bia không ạ?', 'Vill ni ha öl?']);
+  assert.deepEqual(render('like', 0, 0, 'food:bánh xèo'), ['Con thích bánh xèo.', 'Jag tycker om krispiga pannkakor.']);
+  assert.deepEqual(render('like', 0, 0, 'food:thơm'), ['Con thích thơm.', 'Jag tycker om ananas.']);
+  assert.deepEqual(render('isthere', 0, 0, 'meal:ly'), ['Có ly không?', 'Finns det glas?']);
+  assert.deepEqual(render('isthere', 0, 0, 'drinks:nước đá'), ['Có nước đá không?', 'Finns det is?']);
+  assert.ok(!fits('noun:drink', word('drinks:nước đá')), 'nobody drinks ice: "Jag vill dricka is"');
+  assert.ok(!fits('noun:drink', word('drinks:nước máy')), 'tap water is not for drinking');
+  // Meals and staying over.
+  assert.deepEqual(render('eaten', 2, 0, 'meal:ăn sáng'), ['Con ăn sáng chưa?', 'Har du ätit frukost?']);
+  assert.deepEqual(render('want', 0, 2, 'meal:ăn sáng'), ['Cô chú muốn ăn sáng không ạ?', 'Vill ni äta frukost?']);
+  assert.deepEqual(render('eaten', 2, 1, 'home:cởi giày'), ['Dạ, con cởi giày rồi ạ.', 'Ja, jag har tagit av skorna.']);
+  assert.deepEqual(render('want', 0, 0, 'home:ngủ lại'), ['Con muốn ngủ lại.', 'Jag vill sova över.']);
+  // Swedish forms the window shows.
+  assert.deepEqual(['def', 'pl', 'pld'].map((f) => svForm(word('meal:tô'), f)), ['den stora skålen', 'stora skålar', 'de stora skålarna']);
+  assert.deepEqual(['def', 'pld'].map((f) => svForm(word('home:nhà tắm'), f)), ['badrummet', 'badrummen']);
+  assert.deepEqual(['def', 'pld'].map((f) => svForm(word('home:cửa sổ'), f)), ['fönstret', 'fönstren']);
+  assert.equal(svForm(word('meal:đường'), 'def'), 'sockret');
+  assert.equal(svForm(word('food:chuối'), 'pl'), 'bananer');
+  assert.equal(svForm(word('occasions:chú rể'), 'pl'), 'brudgummar');
+  assert.equal(svForm(word('home:nhà vệ sinh'), 'at'), 'på toaletten');
+  // Classifiers, and the Southern words the North says otherwise.
+  assert.equal(viForm(word('occasions:bánh tét'), 'cl'), 'đòn bánh tét');
+  assert.equal(viForm(word('home:nhà'), 'cl'), 'căn nhà');
+  assert.equal(viForm(word('occasions:quà'), 'cl'), 'món quà');
+  assert.equal(viForm(word('food:tôm'), 'mot'), 'một con tôm');
+  assert.equal(word('meal:dĩa').north, 'đĩa');
+  assert.equal(word('meal:nĩa').north, 'dĩa', 'in the North, dĩa is a fork');
+  assert.equal(word('home:mùng').north, 'màn');
 });
 
 test('the seed covers the visit: at least 8 topics and the first six patterns', () => {
