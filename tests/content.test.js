@@ -14,13 +14,14 @@ import { turkishWords } from './turkish.js';
 
 // Northern words with a different Southern word (the South says ly, muỗng, chén, heo, bắp,
 // thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây; đó, nha, chụp hình, vậy hả; chiên,
-// đậu hũ, chả lụa, bột ngọt, dưa leo, khoai mì, xà bông, máy lạnh, thắp nhang, đám hỏi, lì xì).
+// đậu hũ, chả lụa, bột ngọt, dưa leo, xà bông, máy lạnh, thắp nhang, đám hỏi, lì xì). sắn stays
+// out: in the South củ sắn is jicama, and bột sắn dây is said everywhere.
 // They may appear only in a word's `north` and in notes. Later content tasks add the cases
 // they meet.
 const NORTH_ONLY = [
   'cốc', 'thìa', 'bát', 'lợn', 'ngô', 'dứa', 'bố', 'vâng', 'gầy', 'mũ', 'chăn', 'ô tô', 'hoa quả',
   'đấy', 'nhé', 'chụp ảnh', 'thế à',
-  'rán', 'đậu phụ', 'giò lụa', 'mì chính', 'dưa chuột', 'sắn', 'xà phòng', 'điều hòa', 'thắp hương',
+  'rán', 'đậu phụ', 'giò lụa', 'mì chính', 'dưa chuột', 'xà phòng', 'điều hòa', 'thắp hương',
   'ăn hỏi', 'tiền mừng tuổi',
 ];
 // Never said to an older relative.
@@ -416,6 +417,16 @@ test('spot checks: food, drinks, the table and the house in sentences', () => {
   assert.deepEqual(render('like', 0, 0, 'food:thơm'), ['Con thích thơm.', 'Jag tycker om ananas.']);
   assert.deepEqual(render('isthere', 0, 0, 'meal:ly'), ['Có ly không?', 'Finns det glas?']);
   assert.deepEqual(render('isthere', 0, 0, 'drinks:nước đá'), ['Có nước đá không?', 'Finns det is?']);
+  // Big fruit is eaten by the piece (miếng); the whole fruit is in the note.
+  for (const id of ['food:dưa hấu', 'food:sầu riêng', 'food:mít', 'food:thơm', 'food:bưởi', 'food:đu đủ', 'food:chanh']) {
+    const w = word(id);
+    assert.deepEqual([w.m, w.cl, w.svcl, w.pl, w.gen], [1, 'miếng', 'en bit', undefined, undefined], `${id} is eaten by the piece`);
+  }
+  assert.deepEqual(render('want', 3, 0, 'food:dưa hấu'), ['Cho con xin miếng dưa hấu ạ.', 'Kan jag få en bit vattenmelon?']);
+  assert.deepEqual(render('want', 1, 0, 'food:dưa hấu'), ['Con muốn ăn dưa hấu.', 'Jag vill äta vattenmelon.']);
+  assert.deepEqual(render('want', 1, 0, 'food:mít'), ['Con muốn ăn mít.', 'Jag vill äta jackfrukt.']);
+  assert.deepEqual(render('want', 3, 0, 'food:chanh'), ['Cho con xin miếng chanh ạ.', 'Kan jag få en bit lime?']);
+  assert.match(word('food:dưa hấu').note, /một trái dưa hấu/);
   assert.ok(!fits('noun:drink', word('drinks:nước đá')), 'nobody drinks ice: "Jag vill dricka is"');
   assert.ok(!fits('noun:drink', word('drinks:nước máy')), 'tap water is not for drinking');
   // Meals and staying over.
@@ -439,6 +450,10 @@ test('spot checks: food, drinks, the table and the house in sentences', () => {
   assert.equal(word('meal:dĩa').north, 'đĩa');
   assert.equal(word('meal:nĩa').north, 'dĩa', 'in the North, dĩa is a fork');
   assert.equal(word('home:mùng').north, 'màn');
+  assert.ok(!NORTH_ONLY.includes('sắn'), 'in the South củ sắn is jicama, and bột sắn dây is said everywhere');
+  assert.equal(word('food:khoai mì').north, 'sắn');
+  assert.equal(word('drinks:thức uống').north, 'đồ uống');
+  assert.ok(!WORDS.some((w) => w.vi === 'đồ uống'), 'the South says thức uống');
 });
 
 test('the seed covers the visit: at least 8 topics and the first six patterns', () => {
