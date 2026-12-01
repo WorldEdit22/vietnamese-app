@@ -562,6 +562,20 @@ test('spot checks: describing words, the body, time and numbers', () => {
   assert.match(word('numbers:ba').note, /pappa/);
   assert.match(word('numbers:ba').note, /\bBa\b/);
   assert.match(word('numbers:hai mươi mốt').note, /mốt/);
+  // Dates say bốn (mùng bốn, ngày mười bốn); tư is for thứ tư, tháng tư and after the tens.
+  assert.doesNotMatch(word('numbers:tư').gloss, /datum/);
+  assert.match(word('numbers:tư').gloss, /onsdag, april och efter tiotalen/);
+  assert.doesNotMatch(word('numbers:bốn').note, /I datum/);
+  assert.match(word('numbers:bốn').note, /mùng bốn/);
+  // The dengue mosquito bites in the daytime too, in town as much as in the country.
+  for (const id of ['body:muỗi', 'body:thuốc chống muỗi']) {
+    assert.doesNotMatch(word(id).note, /skymning|på landet/, `${id}: not only at dusk or in the country`);
+    assert.match(word(id).note, /dagtid/, `${id}: the dengue mosquito bites in the daytime`);
+  }
+  assert.equal(word('body:thuốc chống muỗi').p, 2);
+  // Coffee with milk is cà phê sữa in the South, nâu only in the North.
+  assert.match(word('describe:nâu').note, /i norr cà phê nâu/);
+  assert.match(word('describe:nâu').note, /i söder cà phê sữa/);
   // Classifiers.
   assert.equal(viForm(word('body:muỗi'), 'mot'), 'một con muỗi');
   assert.equal(viForm(word('weather:dù'), 'cl'), 'cây dù');
