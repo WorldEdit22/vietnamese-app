@@ -655,7 +655,7 @@ test('spot checks: getting around, money, the countryside, Sweden and jobs', () 
   const pl = { 'travel:xe máy': 'mopeder', 'travel:sân bay': 'flygplatser', 'market:chợ': 'marknader', 'market:bóp': 'plånböcker',
     'countryside:cầu': 'broar', 'countryside:làng': 'byar', 'countryside:đảo': 'öar', 'countryside:thành phố': 'städer',
     'countryside:nông dân': 'bönder', 'countryside:mèo': 'katter', 'sweden:mùa hè': 'somrar', 'work:cảnh sát': 'poliser',
-    'work:thợ điện': 'elektriker', 'work:học sinh': 'elever' };
+    'work:thợ điện': 'elektriker', 'work:học sinh': 'elever', 'market:giá': 'priser' };
   assert.deepEqual(Object.keys(pl).map((id) => svForm(word(id), 'pl')), Object.values(pl));
   assert.deepEqual(['def', 'pl', 'pld'].map((f) => svForm(word('market:đồng'), f)), ['dongen', 'dong', 'dongen']);
   assert.deepEqual(['t', 'a', 'komp'].map((f) => svForm(word('market:mắc'), f)), ['dyrt', 'dyra', 'dyrare']);
@@ -674,6 +674,13 @@ test('spot checks: getting around, money, the countryside, Sweden and jobs', () 
   assert.equal(viForm(word('travel:xe máy'), 'mot'), 'một chiếc xe máy');
   assert.equal(viForm(word('countryside:sông'), 'cl'), 'con sông');
   assert.equal(viForm(word('countryside:cầu'), 'cl'), 'cây cầu');
+  assert.equal(viForm(word('countryside:rạch'), 'cl'), 'con rạch', 'waterways take con, like sông and kênh');
+  // tài xế and đèn đỏ are said all over Vietnam, not only in the South.
+  assert.doesNotMatch(word('work:tài xế').note, /Söderns/);
+  assert.doesNotMatch(word('travel:đèn đỏ').note, /I söder/);
+  // tối is also the evening, as sáng is also the morning.
+  assert.match(word('sweden:tối').note, /tối nay/);
+  assert.match(word('sweden:sáng').note, /buổi sáng/);
   assert.equal(viForm(word('countryside:gà'), 'mot'), 'một con gà');
   // Money in thousands, and the slang.
   assert.match(word('market:chục ngàn').note, /năm chục/);
