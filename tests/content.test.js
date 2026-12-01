@@ -14,8 +14,10 @@ import { turkishWords } from './turkish.js';
 
 // Northern words with a different Southern word (the South says ly, muỗng, chén, heo, bắp,
 // thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây; đó, nha, chụp hình, vậy hả; chiên,
-// đậu hũ, chả lụa, bột ngọt, dưa leo, xà bông, máy lạnh, thắp nhang, đám hỏi, lì xì). sắn stays
-// out: in the South củ sắn is jicama, and bột sắn dây is said everywhere.
+// đậu hũ, chả lụa, bột ngọt, dưa leo, xà bông, máy lạnh, thắp nhang, đám hỏi, lì xì; ngàn, dơ,
+// trễ, nhà thuốc). sắn stays out: in the South củ sắn is jicama, and bột sắn dây is said
+// everywhere. ốm must never be here: in the South it means thin (the North's gầy), while the
+// North uses it for ill (the South's bệnh).
 // They may appear only in a word's `north` and in notes. Later content tasks add the cases
 // they meet.
 const NORTH_ONLY = [
@@ -23,6 +25,7 @@ const NORTH_ONLY = [
   'đấy', 'nhé', 'chụp ảnh', 'thế à',
   'rán', 'đậu phụ', 'giò lụa', 'mì chính', 'dưa chuột', 'xà phòng', 'điều hòa', 'thắp hương',
   'ăn hỏi', 'tiền mừng tuổi',
+  'nghìn', 'bẩn', 'muộn', 'hiệu thuốc',
 ];
 // Never said to an older relative.
 const ELDER_FORBIDDEN = ['tôi', 'bạn', 'tao', 'mày'];
@@ -230,6 +233,34 @@ test('every Swedish form and every Vietnamese form of every word is a real strin
   assert.deepEqual(bad, []);
 });
 
+// A card's front shows the label (gloss, else sv): two words with the same label could not be
+// told apart in SV → VI.
+test('no two words share a Swedish label', () => {
+  const seen = new Map();
+  const bad = [];
+  for (const w of WORDS) {
+    const label = w.gloss || w.sv;
+    if (seen.has(label)) bad.push(`${label}: ${seen.get(label)}, ${w.id}`);
+    else seen.set(label, w.id);
+  }
+  assert.deepEqual(bad, []);
+});
+
+// Ids are topic:vi, so the same spelling in two topics makes two cards with the same front.
+// Only real homonyms may do that: the numbers and the birth-order names (ba is also pappa,
+// năm also a year), không (not; zero), cổ (hon; neck) and thơm (pineapple; fragrant).
+const HOMONYMS = ['ba', 'hai', 'tư', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'không', 'cổ', 'thơm'];
+
+test('a Vietnamese spelling belongs to one topic, apart from the listed homonyms', () => {
+  const topics = new Map();
+  for (const w of WORDS) {
+    const k = w.vi.toLocaleLowerCase('vi');
+    topics.set(k, new Set([...(topics.get(k) || []), w.cat]));
+  }
+  const bad = [...topics].filter(([k, cats]) => cats.size > 1 && !HOMONYMS.includes(k)).map(([k, cats]) => `${k}: ${[...cats].join(', ')}`);
+  assert.deepEqual(bad, []);
+});
+
 test('a Northern word differs from the Southern one', () => {
   assert.deepEqual(WORDS.filter((w) => w.north !== undefined && (!w.north || w.north === w.vi)).map((w) => w.id), []);
 });
@@ -346,14 +377,18 @@ const MIN_WORDS = {
   phrases: 40, family: 60, people: 25, basics: 80, actions: 85,
   // Task 8: at least 240 together
   food: 70, drinks: 30, meal: 40, home: 60, occasions: 45,
+  // Task 9: at least 230 together
+  describe: 60, body: 45, feelings: 25, time: 60, numbers: 33, weather: 27,
 };
 const BATCHES = [
   { task: 7, topics: ['phrases', 'family', 'people', 'basics', 'actions'], min: 250 },
   { task: 8, topics: ['food', 'drinks', 'meal', 'home', 'occasions'], min: 240 },
+  { task: 9, topics: ['describe', 'body', 'feelings', 'time', 'numbers', 'weather'], min: 230 },
 ];
 // After Task 7: 314 in its five topics + 16 seed words elsewhere = 330.
 // After Task 8: about 590 (the 11 seed words of food, drinks and meal are now part of Task 8).
-const MIN_TOTAL = 580;
+// After Task 9: 884 (298 in its six topics, including the 4 seed words of describe).
+const MIN_TOTAL = 860;
 
 const countIn = (cat) => WORDS.filter((w) => w.cat === cat).length;
 
@@ -454,6 +489,82 @@ test('spot checks: food, drinks, the table and the house in sentences', () => {
   assert.equal(word('food:khoai mì').north, 'sắn');
   assert.equal(word('drinks:thức uống').north, 'đồ uống');
   assert.ok(!WORDS.some((w) => w.vi === 'đồ uống'), 'the South says thức uống');
+});
+
+test('describing, the body, feelings, time, numbers and the weather: the words a visit needs', () => {
+  const need = {
+    describe: ['tốt', 'đẹp', 'lớn', 'nhỏ', 'mặn', 'chua', 'lạt', 'mập', 'ốm', 'cao', 'dơ', 'sạch', 'lạnh', 'dễ thương'],
+    body: ['đầu', 'bụng', 'bao tử', 'bệnh', 'khỏe', 'đau', 'đau bụng', 'tiêu chảy', 'nhức đầu', 'sốt', 'muỗi', 'bị muỗi chích', 'say nắng', 'thuốc', 'nhà thuốc', 'bác sĩ'],
+    feelings: ['vui', 'mệt', 'buồn', 'buồn ngủ', 'giận', 'lo', 'sợ', 'nhớ nhà', 'mắc cỡ', 'hồi hộp'],
+    time: [
+      'thứ hai', 'thứ ba', 'thứ tư', 'thứ năm', 'thứ sáu', 'thứ bảy', 'chủ nhật',
+      'tháng một', 'tháng hai', 'tháng ba', 'tháng tư', 'tháng năm', 'tháng sáu', 'tháng bảy', 'tháng tám', 'tháng chín',
+      'tháng mười', 'tháng mười một', 'tháng mười hai', 'tháng giêng', 'tháng chạp',
+      'giờ', 'phút', 'thiếu', 'mấy giờ rồi?', 'hôm nay', 'bữa nay', 'hôm qua', 'ngày mai', 'ngày mốt', 'bây giờ', 'hồi nãy', 'lát nữa',
+      'buổi sáng', 'buổi trưa', 'buổi chiều', 'buổi tối', 'khuya', 'ngày', 'tuần', 'tháng', 'năm', 'dương lịch',
+    ],
+    numbers: [
+      'không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười',
+      'mười lăm', 'hai mươi', 'hai mươi mốt', 'hai mươi tư', 'hai mươi lăm', 'chục', 'trăm', 'ngàn', 'triệu', 'lẻ', 'rưỡi',
+    ],
+    weather: ['trời', 'nóng quá!', 'mưa', 'nắng', 'mát', 'oi', 'mưa rào', 'mùa mưa', 'mùa khô', 'ngập', 'bão', 'áo mưa', 'dù'],
+  };
+  const missing = Object.entries(need).flatMap(([cat, list]) => list.filter((vi) => !viIn(cat).has(vi)).map((vi) => `${cat}:${vi}`));
+  assert.deepEqual(missing, []);
+});
+
+test('spot checks: describing words, the body, time and numbers', () => {
+  // Taste words fit "Có ___ không?"; the patterns' medicine and getting well fit "___ chưa?".
+  assert.deepEqual(render('isthere', 1, 0, 'describe:mặn'), ['Có mặn không?', 'Är det salt?']);
+  assert.deepEqual(render('isthere', 1, 0, 'describe:lạt'), ['Có lạt không?', 'Är det smaklöst?']);
+  assert.deepEqual(render('isthere', 1, 1, 'describe:lạnh'), ['Có lạnh lắm không?', 'Är det väldigt kallt?']);
+  assert.ok(!wordsFor('isthere').includes(word('describe:dở')), 'nobody asks the cook "is it bad?"');
+  assert.deepEqual(render('eaten', 2, 0, 'body:uống thuốc'), ['Con uống thuốc chưa?', 'Har du tagit medicin?']);
+  assert.deepEqual(render('eaten', 2, 1, 'body:hết bệnh'), ['Dạ, con hết bệnh rồi ạ.', 'Ja, jag har blivit frisk.']);
+  // Irregular Swedish adjectives.
+  const adj = (id) => ['', 't', 'a', 'komp', 'superl'].map((f) => svForm(word(id), f));
+  assert.deepEqual(adj('describe:nhỏ'), ['liten', 'litet', 'små', 'mindre', 'minst']);
+  assert.deepEqual(adj('describe:già'), ['gammal', 'gammalt', 'gamla', 'äldre', 'äldst']);
+  assert.deepEqual(adj('describe:cũ'), ['gammal', 'gammalt', 'gamla', 'äldre', 'äldst']);
+  assert.deepEqual(adj('describe:tốt'), ['bra', 'bra', 'bra', 'bättre', 'bäst']);
+  assert.deepEqual(adj('describe:lớn'), ['stor', 'stort', 'stora', 'större', 'störst']);
+  assert.deepEqual(adj('describe:trẻ'), ['ung', 'ungt', 'unga', 'yngre', 'yngst']);
+  assert.deepEqual(adj('describe:cao'), ['lång', 'långt', 'långa', 'längre', 'längst']);
+  assert.deepEqual(adj('describe:dở'), ['dålig', 'dåligt', 'dåliga', 'sämre', 'sämst']);
+  assert.deepEqual(adj('describe:chậm'), ['långsam', 'långsamt', 'långsamma', 'långsammare', 'långsammast']);
+  assert.deepEqual(adj('describe:trống'), ['tom', 'tomt', 'tomma', 'tommare', 'tommast']);
+  assert.deepEqual(['komp', 'superl'].map((f) => svForm(word('describe:sai'), f)), ['mer fel', 'mest fel']);
+  assert.equal(svForm(word('feelings:thoải mái'), 'komp'), 'mer avslappnad', 'no "avslappnadare"');
+  assert.deepEqual(['t', 'a'].map((f) => svForm(word('describe:trắng'), f)), ['vitt', 'vita']);
+  assert.deepEqual(['t', 'a'].map((f) => svForm(word('describe:xám'), f)), ['grått', 'grå']);
+  assert.deepEqual(['t', 'a'].map((f) => svForm(word('feelings:sợ'), f)), ['rätt', 'rädda']);
+  assert.deepEqual(['t', 'a'].map((f) => svForm(word('feelings:buồn'), f)), ['ledset', 'ledsna']);
+  assert.deepEqual(['t', 'a'].map((f) => svForm(word('weather:ướt'), f)), ['blött', 'blöta']);
+  // Nouns.
+  assert.deepEqual(['def', 'pl', 'pld'].map((f) => svForm(word('body:mắt'), f)), ['ögat', 'ögon', 'ögonen']);
+  assert.deepEqual(['pl', 'pld'].map((f) => svForm(word('body:răng'), f)), ['tänder', 'tänderna']);
+  assert.deepEqual(['pl', 'pld'].map((f) => svForm(word('time:đêm'), f)), ['nätter', 'nätterna']);
+  assert.equal(svForm(word('time:tháng'), 'pl'), 'månader');
+  assert.equal(svForm(word('time:phút'), 'pl'), 'minuter');
+  assert.equal(svForm(word('time:thứ hai'), 'at'), 'på måndag');
+  assert.deepEqual([svForm(word('time:tháng tư'), 'en'), svForm(word('time:tháng tư'), 'at')], ['april', 'i april']);
+  assert.equal(svForm(word('body:tiêu chảy'), 'def'), 'diarrén');
+  // The South and the North.
+  assert.equal(word('body:bệnh').north, 'ốm', 'the North is ill with ốm');
+  assert.equal(word('describe:ốm').north, 'gầy', 'in the South ốm is thin');
+  assert.equal(word('describe:ốm').sv, 'smal');
+  assert.ok(!NORTH_ONLY.includes('ốm'), 'ốm is a Southern word too');
+  const norths = { 'describe:mập': 'béo', 'describe:dơ': 'bẩn', 'describe:lạt': 'nhạt', 'feelings:mắc cỡ': 'xấu hổ', 'numbers:ngàn': 'nghìn',
+    'numbers:lẻ': 'linh', 'time:thiếu': 'kém', 'time:ngày mốt': 'ngày kia', 'time:trễ': 'muộn', 'weather:dù': 'ô', 'body:ói': 'nôn', 'body:té': 'ngã' };
+  assert.deepEqual(Object.keys(norths).map((id) => word(id).north), Object.values(norths));
+  // The numbers in lower case; the birth-order names are capitalised in family.
+  for (const n of ['hai', 'ba', 'tư', 'năm', 'sáu']) assert.ok(viIn('numbers').has(n) && viIn('family').has(capVi(n)), n);
+  assert.match(word('numbers:ba').note, /pappa/);
+  assert.match(word('numbers:ba').note, /\bBa\b/);
+  assert.match(word('numbers:hai mươi mốt').note, /mốt/);
+  // Classifiers.
+  assert.equal(viForm(word('body:muỗi'), 'mot'), 'một con muỗi');
+  assert.equal(viForm(word('weather:dù'), 'cl'), 'cây dù');
 });
 
 test('the seed covers the visit: at least 8 topics and the first six patterns', () => {

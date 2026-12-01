@@ -7,10 +7,16 @@
 //               parent (ba, má), kin (the other relatives and the in-laws: anh, em, con, cháu,
 //               vợ), person (people outside the family), country, place (rooms and places in
 //               and around the house: nhà vệ sinh, nhà bếp), thing (what a guest may ask for or
-//               look for in the house: khăn tắm, mền, quạt)
+//               look for in the house: khăn tắm, mền, quạt), body (the parts that can hurt:
+//               đau bụng), ailment (what you can have: bị sốt), day, month, daytime (buổi
+//               sáng …), period (ngày, tuần, tháng, năm), unit (what time is counted in: phút)
 //       verbs   act (everyday things you want to do or offer: ăn, ngủ, đi), done (what you may
 //               have done already: ăn, tắm, dậy)
-//       adjs    taste (food), weather
+//       adjs    taste (food), weather, feel (how someone feels or is right now: mệt, vui, bận),
+//               trait (people's looks and character: cao, trẻ, hiền), desc (things and places:
+//               lớn, mới, sạch), color
+//       advs    time (when: hôm nay); past (hôm qua) or future (ngày mai) says which way
+//       other   num (the numbers)
 //       Kinds no pattern uses yet go with their own example or a note.
 // p     how soon he needs the word on a visit: 1 essential, 2 useful, 3 later. "Most common"
 //       is p, then the order in this file.
@@ -441,11 +447,101 @@ export const WORDS = [
   ]),
 
   // ---------- describing words ----------
+  // A describing word comes after the noun and works as a verb, without là: nhà lớn, a big
+  // house; Nhà lớn quá! The house is so big! taste: what food is like (Có cay không?).
   ...G('describe', 'adj', 'taste', [
     ['ngon', 'god', { p: 1, gloss: 'god (om mat)', komp: ['godare', 'godast'] }],
     ['cay', 'stark', { p: 1, gloss: 'stark (kryddig)' }],
     ['nóng', 'varm', { p: 1, kind: 'taste|weather', gloss: 'varm, het' }],
     ['ngọt', 'söt', { p: 2, t: 'sött' }],
+    ['lạnh', 'kall', { p: 2, kind: 'taste|weather', note: 'Om dryck, mat och väder. Med AC:n på i bussen eller i sovrummet: lạnh quá!' }],
+    ['mặn', 'salt', { p: 2, gloss: 'salt (om smak)', note: 'Hơi mặn: lite för salt. nước mắm gör maten mặn.' }],
+    ['chua', 'sur', { p: 2, gloss: 'sur, syrlig', note: 'canh chua, den syrliga soppan, är söderns favorit.' }],
+    ['lạt', 'smaklös', { p: 2, gloss: 'smaklös, för lite salt', north: 'nhạt', note: 'Söderns ord för mat som saknar salt; i norr nhạt. Om te och kaffe: svag.' }],
+    ['tươi', 'färsk', { p: 3, note: 'Om mat och blommor. På marknaden: Cá còn tươi không? Är fisken färsk?' }],
+    ['giòn', 'krispig', { p: 3, note: 'bánh xèo och bánh mì ska vara giòn.' }],
+    ['mềm', 'mjuk', { p: 3, gloss: 'mjuk, mör', note: 'Om kött som har kokat länge, och om bröd.' }],
+    ['đắng', 'bitter', { p: 3, note: 'Till Tết äter man canh khổ qua, bittergurkesoppa: khổ qua låter som ”lidandet går över”.' }],
+  ]),
+  // desc: things and places (Nhà lớn quá!).
+  ...G('describe', 'adj', 'desc', [
+    ['tốt', 'bra', { p: 1, gloss: 'bra, god', komp: ['bättre', 'bäst'], note: 'Om saker och människor: người tốt, en god människa. Om mat säger man ngon.' }],
+    ['đẹp', 'vacker', { p: 1, kind: 'desc|trait', gloss: 'vacker, fin', note: 'Om saker, platser, väder och människor: trời đẹp, fint väder.' }],
+    ['lớn', 'stor', { p: 2, komp: ['större', 'störst'], north: 'to', note: 'Söderns vanliga ord; vardagligt också bự. Om människor: vuxen, äldre: người lớn, vuxen; lớn hơn, äldre än.' }],
+    ['nhỏ', 'liten', { p: 2, t: 'litet', a: 'små', komp: ['mindre', 'minst'], north: 'bé', note: 'Om människor: liten eller ung. hồi nhỏ: som barn.' }],
+    ['mới', 'ny', { p: 2, note: 'Före ett verb betyder mới just: mới tới, har just kommit.' }],
+    ['cũ', 'gammal', { p: 2, gloss: 'gammal (om saker)', t: 'gammalt', a: 'gamla', komp: ['äldre', 'äldst'], note: 'Om saker. Om människor säger man già.' }],
+    ['sạch', 'ren', { p: 2, note: 'sạch sẽ: ren och snygg.' }],
+    ['dơ', 'smutsig', { p: 2, north: 'bẩn', note: 'Söderns ord; i norr bẩn. đồ dơ: smutstvätt.' }],
+    ['dễ', 'lätt', { p: 2, gloss: 'lätt, enkel', note: 'Dễ không? Är det lätt? dễ thương, gullig, är ordagrant lätt att tycka om.' }],
+    ['khó', 'svår', { p: 2, note: 'Svaret när de frågar om språket: Dạ, tiếng Việt khó quá ạ.' }],
+    ['xấu', 'ful', { p: 2, gloss: 'ful; dålig', note: 'trời xấu: dåligt väder. Säg det aldrig om en människa.' }],
+    ['dở', 'dålig', { p: 2, gloss: 'dålig, inte god', komp: ['sämre', 'sämst'], note: `Om mat som inte smakar, och om den som inte kan något: ${cap(`${A.me} nói tiếng Việt còn dở lắm ạ`)}, jag pratar dålig vietnamesiska. Om maten du blir bjuden på säger du det aldrig.` }],
+    ['thơm', 'väldoftande', { p: 2, t: 'väldoftande', a: 'väldoftande', komp: ['mer väldoftande', 'mest väldoftande'], gloss: 'luktar gott', note: 'Thơm quá! Vad gott det luktar! Om mat, blommor och nytvättat. thơm är också söderns ord för ananas.' }],
+    ['đông', 'full av folk', { p: 2, t: 'fullt av folk', a: 'fulla av folk', komp: ['fullare av folk', 'fullast av folk'], gloss: 'full av folk, trång', note: 'Chợ đông quá! Vad mycket folk det är på marknaden! đông betyder också öster, och vinter i mùa đông.' }],
+    ['ồn', 'bullrig', { p: 2, gloss: 'bullrig, högljudd', note: 'Ồn quá! Vad det låter! Mopeder, tutor och karaoke.' }],
+    ['nhanh', 'snabb', { p: 2, note: 'I söder ofta lẹ: Lẹ lên! Skynda dig! Nhanh lên betyder detsamma.' }],
+    ['chậm', 'långsam', { p: 2, a: 'långsamma', komp: ['långsammare', 'långsammast'], note: `Be dem tala långsamt: ${cap(`${A.you} nói chậm chậm được không ạ?`)}` }],
+    ['đúng', 'rätt', { p: 2, komp: ['mer rätt', 'mest rätt'], gloss: 'rätt, riktig', note: 'Đúng rồi! Precis! Đúng không? Stämmer det?' }],
+    ['sai', 'fel', { p: 2, t: 'fel', a: 'fel', komp: ['mer fel', 'mest fel'], note: `Be dem rätta dig: ${cap(`${A.me} nói sai thì ${A.you} sửa giùm ${A.me} ạ`)}. Säger jag fel, rätta mig gärna.` }],
+    ['vắng', 'folktom', { p: 3, a: 'folktomma', komp: ['folktommare', 'folktommast'], gloss: 'folktom, lugn', note: 'Under Tết är Saigon vắng: alla har åkt hem till landet.' }],
+    ['yên tĩnh', 'lugn', { p: 3, gloss: 'lugn, tyst', note: 'På landet är kvällarna yên tĩnh.' }],
+    ['nặng', 'tung', { p: 3, note: 'Va li nặng quá: väskan är så tung.' }],
+    ['nhẹ', 'lätt', { p: 3, gloss: 'lätt (om vikt)', note: 'Också mild: mưa nhẹ, lätt regn.' }],
+    ['mạnh', 'stark', { p: 3, kind: 'desc|trait', gloss: 'stark (kraftig)', note: 'Om kraft. Om kryddig mat är det cay, om kaffe đậm.' }],
+    ['yếu', 'svag', { p: 3, kind: 'desc|trait', note: 'Också om hälsan: bà yếu rồi, mormor har blivit svag.' }],
+    ['dài', 'lång', { p: 3, gloss: 'lång (om saker)', komp: ['längre', 'längst'], note: 'tóc dài, långt hår; áo dài, den långa tunikan. Om människor säger man cao.' }],
+    ['ngắn', 'kort', { p: 3, gloss: 'kort (om saker)', note: 'tóc ngắn: kort hår. Om människor säger man thấp.' }],
+    ['đầy', 'full', { p: 3, gloss: 'full (fylld)', note: 'ly đầy: ett fullt glas. Den som har ätit är no.' }],
+    ['trống', 'tom', { p: 3, a: 'tomma', komp: ['tommare', 'tommast'], gloss: 'tom, ledig (om plats)', note: 'Chỗ này trống không? Är den här platsen ledig?' }],
+    ['ấm', 'varm', { p: 3, gloss: 'varm (lagom), ljum', note: 'Behagligt varm: nước ấm, ljummet vatten; áo ấm, varma kläder. Het är nóng.' }],
+    ['béo', 'fet', { p: 3, t: 'fett', gloss: 'fet, krämig (om mat)', note: 'Om mat med kokosmjölk eller fläsk: béo quá. I norr betyder béo också tjock; i söder säger man mập.' }],
+    ['quan trọng', 'viktig', { p: 3, note: 'Không quan trọng: det spelar ingen roll.' }],
+    ['nguy hiểm', 'farlig', { p: 3, note: 'Om trafiken: chạy xe ở Sài Gòn nguy hiểm lắm, att köra i Saigon är farligt.' }],
+    ['lạ', 'konstig', { p: 3, gloss: 'konstig, främmande', note: 'Också ny för en: món lạ, en rätt man inte har ätit förut.' }],
+    ['bình thường', 'vanlig', { p: 3, gloss: 'vanlig, normal', note: 'Khỏe không? – Bình thường. Hur mår du? – Som vanligt.' }],
+    ['tuyệt vời', 'underbar', { p: 3, gloss: 'underbar, fantastisk', note: 'Starkare än đẹp eller ngon.' }],
+  ]),
+  // trait: people's looks and character. Relatives comment on looks openly, kindly meant.
+  ...G('describe', 'adj', 'desc|trait', [
+    ['cao', 'lång', { p: 2, gloss: 'lång (om människor), hög', komp: ['längre', 'längst'], note: 'Det får du höra ofta: Cao quá! Vad lång du är! Om hus och berg: hög.' }],
+    ['thấp', 'kort', { p: 2, gloss: 'kort (om människor), låg', note: 'Om hus och bord: låg.' }],
+  ]),
+  ...G('describe', 'adj', 'trait', [
+    ['mập', 'tjock', { p: 2, north: 'béo', note: 'Söderns ord; i norr béo. Äldre säger rakt ut: Mập lên rồi! Du har lagt på dig! Det är omtanke, inte ohyfs.' }],
+    ['ốm', 'smal', { p: 2, gloss: 'smal, mager', north: 'gầy', note: 'Söderns ord för smal. Akta: i norr betyder ốm sjuk, och sjuk heter bệnh i söder. Ốm quá, ăn nhiều vô! Så smal du är, ät mer!' }],
+    ['già', 'gammal', { p: 2, gloss: 'gammal (om människor)', t: 'gammalt', a: 'gamla', komp: ['äldre', 'äldst'], note: 'Om människor och djur. Artigare om äldre: lớn tuổi. Om saker säger man cũ.' }],
+    ['trẻ', 'ung', { p: 2, komp: ['yngre', 'yngst'], note: `En komplimang som äldre tycker om: ${cap(`${A.youF} còn trẻ quá`)}! Så ung du ser ut!` }],
+    ['đẹp trai', 'snygg', { p: 2, gloss: 'snygg (om en man)', note: 'Det säger släkten om dig. Om en kvinna: đẹp, i söder också đẹp gái.' }],
+    ['dễ thương', 'gullig', { p: 2, gloss: 'gullig, söt', note: 'Söderns favoritord, om barn, vuxna och saker: dễ thương quá!' }],
+    ['hiền', 'snäll', { p: 2, gloss: 'snäll, vänlig', note: 'Om ett lugnt och vänligt sätt: ba má Lan hiền lắm.' }],
+    ['giỏi', 'duktig', { p: 2, note: 'Giỏi quá! Vad duktig! nói tiếng Việt giỏi: prata vietnamesiska bra.' }],
+    ['vui tính', 'trevlig', { p: 3, gloss: 'trevlig, glad av sig', note: 'Om den som skämtar och skrattar gärna: chú Ba vui tính lắm.' }],
+  ]),
+  // feel: how someone is right now (Con bận: Jag är upptagen).
+  ...G('describe', 'adj', 'feel', [
+    ['rảnh', 'ledig', { p: 2, gloss: 'ledig, har tid', note: 'Rảnh không? Har du tid? Ngày mai rảnh: i morgon är jag ledig.' }],
+    ['bận', 'upptagen', { p: 2, t: 'upptaget', komp: ['mer upptagen', 'mest upptagen'], gloss: 'upptagen, har mycket att göra', note: 'Bận lắm: har mycket att göra.' }],
+  ]),
+  ...G('describe', 'noun', null, [
+    ['màu', 'färg', en({ p: 2, pl: 'färger', note: 'Före färgordet: màu đỏ, rött. Màu gì? Vilken färg?' })],
+  ]),
+  ...G('describe', 'adj', 'color', [
+    ['đỏ', 'röd', { p: 2, note: 'Lyckans färg, till Tết och bröllop: bao lì xì är röda.' }],
+    ['trắng', 'vit', { p: 2, t: 'vitt', note: 'Sorgens färg: på begravningar bär familjen vitt.' }],
+    ['đen', 'svart', { p: 2, note: 'cà phê đen: svart kaffe.' }],
+    ['vàng', 'gul', { p: 2, note: 'vàng är också guld, som ges till brudparet.' }],
+    ['xanh', 'blå', { p: 2, a: 'blå', gloss: 'blå, grön', note: 'Både blått och grönt: trời xanh, blå himmel; rau xanh, gröna grönsaker; đèn xanh, grönt ljus. Tydligare: xanh dương och xanh lá.' }],
+    ['xanh dương', 'blå', { p: 3, a: 'blå', north: 'xanh da trời', note: 'Söderns ord för blå; dương är havet.' }],
+    ['xanh lá', 'grön', { p: 3, note: 'Bladens färg: lá är blad. Också xanh lá cây.' }],
+    ['hồng', 'rosa', { p: 3, komp: ['mer rosa', 'mest rosa'], note: 'hoa hồng: ros.' }],
+    ['nâu', 'brun', { p: 3, note: 'Kaffe med mjölk är nâu; i norr heter iskaffe med mjölk nâu đá.' }],
+    ['tím', 'lila', { p: 3, komp: ['mer lila', 'mest lila'], note: 'khoai lang tím: lila sötpotatis.' }],
+    ['xám', 'grå', { p: 3, a: 'grå', note: 'trời xám: grå himmel, innan regnet.' }],
+  ]),
+  ...G('describe', 'adv', null, [
+    ['xa', 'långt bort', { p: 2, gloss: 'långt (bort)', note: 'Xa không? Är det långt? Thụy Điển xa lắm: Sverige ligger långt bort.' }],
+    ['gần', 'nära', { p: 2, note: 'gần nhà: nära huset. Gần đây có chợ không? Finns det en marknad i närheten?' }],
   ]),
 
   // ---------- food ----------
@@ -791,6 +887,321 @@ export const WORDS = [
     ['vạn sự như ý', 'må allt gå som du vill', { p: 3, note: 'En nyårsönskan: att allt går som man önskar.' }],
     ['trăm năm hạnh phúc', 'lycka för livet', { p: 3, gloss: 'lycka för livet (till brudparet)', note: 'Önskan till ett brudpar: hundra års lycka.' }],
   ])),
+
+  // ---------- body and health ----------
+  // bị goes before what happens to you (Con bị sốt: Jag har feber). body: the parts that can
+  // hurt (Con bị đau bụng: Jag har ont i magen); ailment: what you can have.
+  ...G('body', 'noun', 'body', [
+    ['đầu', 'huvud', ett({ p: 1, pl: 'huvuden', pld: 'huvudena', note: 'nhức đầu: huvudvärk. đầu betyder också början: đầu tiên, först.' })],
+    ['bụng', 'mage', en({ p: 1, gloss: 'mage, buk', note: 'đau bụng: ont i magen; đói bụng: hungrig.' })],
+    ['răng', 'tand', en({ p: 2, pl: 'tänder', pld: 'tänderna', note: 'đánh răng: borsta tänderna; đau răng: tandvärk.' })],
+    ['mắt', 'öga', ett({ p: 2, cl: 'con', pl: 'ögon', pld: 'ögonen', note: 'I söder ofta con mắt, med con som för djuren: hai con mắt, två ögon.' })],
+    ['tai', 'öra', ett({ p: 2, pl: 'öron', pld: 'öronen', note: 'đau tai: ont i örat.' })],
+    ['mũi', 'näsa', en({ p: 2, note: 'sổ mũi: snuva. mũi cao, en hög näsa, är en komplimang som västerlänningar ofta får.' })],
+    ['cổ họng', 'strupe', en({ p: 2, gloss: 'hals (insidan)', note: 'đau họng eller đau cổ họng: ont i halsen. Isen och AC:n ger ont i halsen, säger de äldre.' })],
+    ['tay', 'hand', en({ p: 2, gloss: 'hand, arm', pl: 'händer', pld: 'händerna', note: 'Både hand och arm. Ge och ta emot med hai tay, båda händerna, när det gäller äldre.' })],
+    ['chân', 'ben', ett({ p: 2, gloss: 'ben, fot', note: 'Både ben och fot; foten är bàn chân. đau chân: ont i benen eller fötterna.' })],
+    ['bao tử', 'magsäck', en({ p: 2, north: 'dạ dày', note: 'Söderns ord; i norr dạ dày. đau bao tử: ont i magsäcken.' })],
+    ['miệng', 'mun', en({ p: 3, def: 'munnen', pl: 'munnar', pld: 'munnarna', note: 'chúc ngon miệng: smaklig måltid.' })],
+    ['cổ', 'hals', en({ p: 3, gloss: 'hals (utsidan)', note: 'Halsen utanpå; inne i halsen är cổ họng. Samma stavning som cổ, hon (cô ấy).' })],
+    ['vai', 'axel', en({ p: 3, note: 'Axlar och knän ska vara täckta i templet.' })],
+    ['lưng', 'rygg', en({ p: 3, note: 'đau lưng: ont i ryggen.' })],
+    ['ngón tay', 'finger', ett({ p: 3, def: 'fingret', pl: 'fingrar', pld: 'fingrarna', note: 'Peka inte på människor; vinka hit någon med handflatan nedåt.' })],
+    ['đầu gối', 'knä', ett({ p: 3, note: 'đau đầu gối: ont i knät.' })],
+  ]),
+  ...G('body', 'noun', null, [
+    ['thuốc', 'medicin', en({ p: 1, m: 1, note: 'En tablett: một viên thuốc. thuốc är också tobak: hút thuốc, röka.' })],
+    ['muỗi', 'mygga', en({ p: 2, cl: 'con', note: 'Djur räknas med con: một con muỗi. Mest i skymningen och på landet; sov under mùng, myggnätet.' })],
+    ['nhà thuốc', 'apotek', ett({ p: 2, north: 'hiệu thuốc', note: 'Också tiệm thuốc tây. Många mediciner säljs utan recept; beskriv besvären, så föreslår de något.' })],
+    ['bác sĩ', 'läkare', en({ p: 2, note: 'đi bác sĩ: gå till läkaren. Läkaren tilltalas bác sĩ.' })],
+    ['bệnh viện', 'sjukhus', ett({ p: 2, note: 'Sjukhusen är ofta fulla; en privat klinik, phòng khám, går fortare.' })],
+    ['sức khỏe', 'hälsa', en({ p: 2, m: 1, note: 'Den vanligaste önskan till äldre: chúc sức khỏe. Sức khỏe sao rồi? Hur är hälsan?' })],
+    ['phòng khám', 'vårdcentral', en({ p: 3, gloss: 'klinik, vårdcentral', pl: 'vårdcentraler', note: 'En mindre mottagning, ofta privat: phòng khám tư.' })],
+    ['cấp cứu', 'akutmottagning', en({ p: 3, gloss: 'akuten, ambulans', note: 'Ambulansen ringer man på 115. Gọi cấp cứu! Ring ambulansen!' })],
+    ['tóc', 'hår', ett({ p: 3, m: 1, note: 'cắt tóc: klippa sig. tóc vàng: blont hår.' })],
+    ['mặt', 'ansikte', ett({ p: 3, note: 'rửa mặt: tvätta ansiktet. mặt betyder också yta och sida: mặt trời, solen.' })],
+    ['da', 'hud', en({ p: 3, m: 1, note: 'Ljus hy räknas som vackert, så många skyddar sig mot solen med långa ärmar och munskydd.' })],
+    ['tim', 'hjärta', ett({ p: 3, note: 'Organet: bệnh tim, hjärtsjukdom.' })],
+    ['mồ hôi', 'svett', en({ p: 3, m: 1, note: 'đổ mồ hôi: svettas. I värmen: mồ hôi nhễ nhại, dyblöt av svett.' })],
+    ['dầu gió', 'mentololja', en({ p: 3, m: 1, gloss: 'mentololja (grön olja)', note: 'Den lilla flaskan med grön olja som äldre gnider in mot huvudvärk, illamående och myggbett. Ibland skrapar de också huden med ett mynt: cạo gió.' })],
+    ['thuốc chống muỗi', 'myggmedel', ett({ p: 3, m: 1, def: 'myggmedlet', note: 'Myggor sprider denguefeber, sốt xuất huyết; smörj in dig i skymningen.' })],
+  ]),
+  ...G('body', 'noun', 'ailment', [
+    ['đau bụng', 'magont', ett({ p: 1, m: 1, note: `${cap(`${A.me} bị đau bụng`)}: jag har ont i magen. Ny mat och värmen ger ofta magen problem den första tiden.` })],
+    ['tiêu chảy', 'diarré', en({ p: 2, m: 1, def: 'diarrén', note: 'bị tiêu chảy: ha diarré. Skämtsamt i söder: bị Tào Tháo rượt, jagad av Cao Cao (en general i en gammal kinesisk roman). Drick mycket och ät cháo, risgröt.' })],
+    ['nhức đầu', 'huvudvärk', en({ p: 2, m: 1, note: 'Söderns vanliga ord; đau đầu betyder detsamma.' })],
+    ['sốt', 'feber', en({ p: 2, m: 1, note: `${cap(`${A.me} bị sốt`)}: jag har feber.` })],
+    ['cảm', 'förkylning', en({ p: 2, note: `${cap(`${A.me} bị cảm`)}: jag är förkyld. Av AC:n och regnet, säger de äldre; också cảm lạnh.` })],
+    ['ho', 'hosta', en({ p: 2, m: 1, note: 'bị ho: ha hosta. ho är också att hosta.' })],
+    ['say nắng', 'solsting', ett({ p: 2, m: 1, note: 'bị say nắng: få solsting. Bär hatt och drick vatten. Skämtsamt betyder det också att bli förälskad på en gång.' })],
+    ['sổ mũi', 'snuva', en({ p: 3, m: 1, note: 'bị sổ mũi: ha snuva.' })],
+    ['sốt xuất huyết', 'denguefeber', en({ p: 3, m: 1, note: 'Sprids av myggor, mest under regnperioden. Hög feber och värk: gå till läkaren.' })],
+    ['dị ứng', 'allergi', en({ p: 3, pl: 'allergier', note: `${cap(`${A.me} bị dị ứng tôm`)}: jag är allergisk mot räkor.` })],
+  ]),
+  ...G('body', 'adj', 'feel', [
+    ['bệnh', 'sjuk', { p: 1, gloss: 'sjuk; sjukdom', north: 'ốm', note: `${cap(`${A.me} bị bệnh`)}: jag är sjuk. Söderns ord; i norr ốm, som i söder betyder smal.` }],
+    ['khỏe', 'frisk', { p: 1, gloss: 'frisk, pigg', note: `Khỏe không? Hur mår du? Svaret: Dạ, ${A.me} khỏe ạ. khỏe betyder också stark.` }],
+    ['chóng mặt', 'yr', { p: 2, note: 'Av värmen, eller när man reser sig för fort.' }],
+  ]),
+  ...G('body', 'adj', null, [
+    ['bị thương', 'skadad', { p: 3, note: 'Om ett sår eller en skada, till exempel efter en olycka med mopeden.' }],
+  ]),
+  ...G('body', 'verb', null, [
+    ['đau', 'göra ont', { p: 1, vf: ['gör', 'gjorde', 'gjort'], gloss: 'göra ont, ha ont', nc: 1, ex: ['Đau quá!', 'Det gör så ont!'], note: 'Före kroppsdelen: đau chân, ont i benen; bị đau bụng, ont i magen.' }],
+    ['uống thuốc', 'ta medicin', { p: 2, kind: 'done', vf: ['tar', 'tog', 'tagit'], note: 'Ordagrant dricka medicin. De äldre frågar: Uống thuốc chưa?' }],
+    ['bị muỗi chích', 'bli myggbiten', { p: 2, vf: ['blir', 'blev', 'blivit'], north: 'bị muỗi đốt', nc: 1, ex: [cap(`${A.me} bị muỗi chích quá trời.`), 'Jag har blivit så myggbiten.'], note: 'chích är söderns ord för stick och bett, och för sprutor: chích ngừa, vaccinera. quá trời: hur mycket som helst.' }],
+    ['ngứa', 'klia', { p: 2, vg: 1, note: 'Ngứa quá! Det kliar så! Klia inte på myggbetten; dầu gió lindrar.' }],
+    ['ói', 'kräkas', { p: 2, vf: ['kräks', 'kräktes', 'kräkts'], north: 'nôn', note: 'Söderns ord; i norr nôn. mắc ói eller buồn ói: må illa.' }],
+    ['té', 'ramla', { p: 2, vg: 1, north: 'ngã', note: 'Söderns ord; i norr ngã. té xe: ramla med mopeden.' }],
+    ['hết bệnh', 'bli frisk', { p: 3, kind: 'done', vf: ['blir', 'blev', 'blivit'], note: 'hết är slut: sjukdomen är över. Hết bệnh chưa? Är du frisk nu?' }],
+  ]),
+
+  // ---------- feelings ----------
+  // feel: how someone feels (Con mệt quá: Jag är så trött). nhớ (sakna) and thương (älska) are
+  // in actions.
+  ...G('feelings', 'adj', 'feel', [
+    ['mệt', 'trött', { p: 1, note: `${cap(`${A.me} hơi mệt`)}: jag är lite trött. Efter resan får du höra: Mệt thì nghỉ đi! Vila om du är trött!` }],
+    ['vui', 'glad', { p: 1, gloss: 'glad; rolig', note: `${cap(`${A.me} vui lắm`)}: jag är så glad. Om saker: rolig, vui quá!` }],
+    ['buồn ngủ', 'sömnig', { p: 1, note: `${cap(`${A.me} buồn ngủ quá`)}: jag är så sömnig. Jetlag heter lệch múi giờ.` }],
+    ['buồn', 'ledsen', { p: 2, t: 'ledset', gloss: 'ledsen; uttråkad', note: 'Också uttråkad eller ensam: buồn quá, ingenting att göra. Före andra ord: buồn ngủ, sömnig.' }],
+    ['giận', 'arg', { p: 2, gloss: 'arg, sur', note: 'Đừng giận nha: bli inte arg. Ilska visar man sällan öppet; ett leende kan dölja den.' }],
+    ['lo', 'orolig', { p: 2, gloss: 'orolig, oroa sig', note: 'Đừng lo! Oroa dig inte! De äldre oroar sig gärna för om du har ätit och sovit.' }],
+    ['sợ', 'rädd', { p: 2, t: 'rätt', note: `Efter sợ kommer det man är rädd för: ${cap(`${A.me} sợ chó`)}, jag är rädd för hundar.` }],
+    ['mắc cỡ', 'blyg', { p: 2, gloss: 'blyg, generad', north: 'xấu hổ', note: 'Söderns ord. Đừng mắc cỡ! Var inte blyg! cây mắc cỡ är den blyga mimosan, som sluter bladen när man rör den.' }],
+    ['hồi hộp', 'nervös', { p: 2, gloss: 'nervös, spänd', note: `Innan du träffar hennes föräldrar: ${cap(`${A.me} hồi hộp quá`)}.` }],
+    ['thoải mái', 'avslappnad', { p: 2, komp: ['mer avslappnad', 'mest avslappnad'], gloss: 'avslappnad, bekväm', note: 'Värdarna vill att du ska ha det thoải mái: cứ tự nhiên. Om kläder: bekväm.' }],
+    ['hạnh phúc', 'lycklig', { p: 3, note: 'Starkare än vui. Önskan till ett brudpar: trăm năm hạnh phúc.' }],
+    ['chán', 'uttråkad', { p: 3, komp: ['mer uttråkad', 'mest uttråkad'], gloss: 'uttråkad, trött på', note: 'Chán quá! Så tråkigt! ăn chán rồi: jag har ätit mig trött på det.' }],
+    ['ngại', 'besvärad', { p: 3, komp: ['mer besvärad', 'mest besvärad'], gloss: 'besvärad, dra sig för', note: `Det gästen känner inför att besvära: ${cap(`${A.me} ngại quá`)}. Värden svarar: Đừng ngại! Tveka inte!` }],
+    ['ngạc nhiên', 'förvånad', { p: 3, komp: ['mer förvånad', 'mest förvånad'], note: 'Många blir ngạc nhiên när en svensk pratar vietnamesiska.' }],
+    ['xúc động', 'rörd', { p: 3, komp: ['mer rörd', 'mest rörd'], note: 'Gripen, rörd till tårar, till exempel när släkten tar emot dig.' }],
+    ['tự hào', 'stolt', { p: 3, note: 'tự hào về: stolt över.' }],
+    ['hài lòng', 'nöjd', { p: 3, note: 'Hài lòng không? Är du nöjd?' }],
+    ['bực mình', 'irriterad', { p: 3, komp: ['mer irriterad', 'mest irriterad'], note: 'Också bara bực: Bực quá! Vad irriterande!' }],
+    ['thất vọng', 'besviken', { p: 3, t: 'besviket', komp: ['mer besviken', 'mest besviken'], note: 'thất vọng về: besviken på.' }],
+    ['ghen', 'svartsjuk', { p: 3, note: 'ghen tị: avundsjuk.' }],
+    ['sướng', 'skön', { p: 3, gloss: 'skönt, härligt', note: 'Sướng quá! Vad skönt! Om en dusch i värmen eller en hängmatta i skuggan.' }],
+  ]),
+  ...G('feelings', 'adj', null, [
+    ['tội nghiệp', 'stackars', { p: 2, t: 'stackars', a: 'stackars', gloss: 'stackars, synd om', note: 'Tội nghiệp quá! Stackars! Hörs hela tiden i söder, om barn, djur och den som har det svårt.' }],
+  ]),
+  ...G('feelings', 'verb', null, [
+    ['nhớ nhà', 'längta hem', { p: 2, vg: 1, ex: [cap(`${A.me} nhớ nhà quá.`), 'Jag längtar så hem.'], note: 'nhớ är både minnas och sakna.' }],
+    ['cảm thấy', 'känna sig', { p: 2, vg: 2, nc: 1, ex: [cap(`${A.me} cảm thấy hơi mệt.`), 'Jag känner mig lite trött.'], note: 'I vardagligt tal räcker ofta thấy: thấy mệt.' }],
+    ['khóc', 'gråta', { p: 3, vf: ['gråter', 'grät', 'gråtit'], note: 'Đừng khóc! Gråt inte!' }],
+    ['ghét', 'hata', { p: 3, vg: 1, gloss: 'hata, inte tåla', note: 'Mjukare: không thích, tycka illa om.' }],
+    ['thông cảm', 'ha förståelse', { p: 3, vf: ['har', 'hade', 'haft'], gloss: 'ha förståelse (för)', note: `Be om överseende med din vietnamesiska: Mong ${A.you} thông cảm ạ.` }],
+  ]),
+  ...G('feelings', 'noun', null, [
+    ['tình yêu', 'kärlek', en({ p: 3, m: 1, note: 'yêu är att älska. Inom familjen säger man hellre thương.' })],
+  ]),
+  ...G('feelings', 'phrase', null, fixed([
+    ['hết hồn!', 'oj, vad jag blev rädd!', { p: 3, note: 'Söderns utrop när man blir skrämd: hồn är själen, som flyger sin väg.' }],
+  ])),
+
+  // ---------- time and days ----------
+  // Vietnamese has no tenses: a time word says when (Hôm qua con đi chợ: I went to the market
+  // yesterday). day, month, daytime (buổi sáng …), period (ngày, tuần, tháng, năm), unit (what
+  // time is counted in). Adverbs of kind time say when; past or future which way they point.
+  // The weekdays are numbered from Sunday, the first: thứ hai, "the second", is Monday.
+  ...G('time', 'noun', 'day', [
+    ['thứ hai', 'måndag', en({ p: 2, at: 'på måndag', note: 'Veckodagarna har nummer, och söndagen räknas som den första: thứ hai, den andra, är måndag. thứ hai betyder också andra i ordningen.' })],
+    ['thứ ba', 'tisdag', en({ p: 2, at: 'på tisdag', note: 'Den tredje dagen.' })],
+    ['thứ tư', 'onsdag', en({ p: 2, at: 'på onsdag', note: 'Den fjärde dagen. Fyra heter tư här, inte bốn.' })],
+    ['thứ năm', 'torsdag', en({ p: 2, at: 'på torsdag', note: 'Den femte dagen.' })],
+    ['thứ sáu', 'fredag', en({ p: 2, at: 'på fredag', note: 'Den sjätte dagen.' })],
+    ['thứ bảy', 'lördag', en({ p: 2, at: 'på lördag', note: 'Den sjunde dagen.' })],
+    ['chủ nhật', 'söndag', en({ p: 2, at: 'på söndag', note: 'Herrens dag; den enda veckodagen utan nummer.' })],
+  ]),
+  // The months are numbered too; the lunar months (âm lịch) use the same numbers, with their
+  // own names for the first and the last.
+  ...G('time', 'noun', 'month', [
+    ['tháng một', 'januari', en({ p: 2, m: 1, fixed: 1, at: 'i januari', note: 'tháng är månad, och månaderna har nummer: tháng một är den första. tháng giêng hörs också om januari.' })],
+    ['tháng hai', 'februari', en({ p: 2, m: 1, fixed: 1, at: 'i februari', note: 'Den andra månaden. Tết infaller oftast i januari eller februari.' })],
+    ['tháng ba', 'mars', en({ p: 2, m: 1, fixed: 1, at: 'i mars', note: 'Den tredje månaden.' })],
+    ['tháng tư', 'april', en({ p: 2, m: 1, fixed: 1, at: 'i april', note: 'Den fjärde månaden: fyra heter tư här, inte bốn. Den varmaste tiden i söder.' })],
+    ['tháng năm', 'maj', en({ p: 2, m: 1, fixed: 1, at: 'i maj', note: 'Den femte månaden. Ungefär nu börjar regnperioden.' })],
+    ['tháng sáu', 'juni', en({ p: 2, m: 1, fixed: 1, at: 'i juni', note: 'Den sjätte månaden.' })],
+    ['tháng bảy', 'juli', en({ p: 2, m: 1, fixed: 1, at: 'i juli', note: 'Den sjunde månaden.' })],
+    ['tháng tám', 'augusti', en({ p: 2, m: 1, fixed: 1, at: 'i augusti', note: 'Den åttonde månaden.' })],
+    ['tháng chín', 'september', en({ p: 2, m: 1, fixed: 1, at: 'i september', note: 'Den nionde månaden.' })],
+    ['tháng mười', 'oktober', en({ p: 2, m: 1, fixed: 1, at: 'i oktober', note: 'Den tionde månaden.' })],
+    ['tháng mười một', 'november', en({ p: 2, m: 1, fixed: 1, at: 'i november', note: 'Den elfte månaden: mười một är elva. Regnperioden tar slut.' })],
+    ['tháng mười hai', 'december', en({ p: 2, m: 1, fixed: 1, at: 'i december', note: 'Den tolfte månaden: mười hai är tolv.' })],
+    ['tháng giêng', 'första månmånaden', en({ p: 3, m: 1, fixed: 1, at: 'i första månmånaden', note: 'Den första månaden i månkalendern, då Tết firas. Hörs också om januari.' })],
+    ['tháng chạp', 'tolfte månmånaden', en({ p: 3, m: 1, fixed: 1, at: 'i tolfte månmånaden', note: 'Den sista månaden i månkalendern, före Tết: då städar man, handlar och lagar mat inför nyåret.' })],
+  ]),
+  ...G('time', 'noun', 'daytime', [
+    ['buổi sáng', 'morgon', en({ p: 2, gloss: 'morgon, förmiddag', pl: 'morgnar', pld: 'morgnarna', note: 'buổi är en del av dagen. Ofta bara sáng: sáng mai, i morgon bitti. Dagen börjar tidigt, före sex.' })],
+    ['buổi trưa', 'lunchtid', en({ p: 2, gloss: 'mitt på dagen, lunchtid', pl: 'lunchtider', note: 'Ungefär elva till ett, den hetaste tiden; många vilar en stund: ngủ trưa.' })],
+    ['buổi chiều', 'eftermiddag', en({ p: 2, note: 'Från lunch tills det mörknar, runt sex. Under regnperioden kommer regnet ofta på eftermiddagen.' })],
+    ['buổi tối', 'kväll', en({ p: 2, note: 'När det har blivit mörkt. tối betyder också mörk.' })],
+    ['đêm', 'natt', en({ p: 2, pl: 'nätter', pld: 'nätterna', note: 'nửa đêm: midnatt; ban đêm: på natten.' })],
+  ]),
+  ...G('time', 'noun', 'period|unit', [
+    ['ngày', 'dag', en({ p: 1, note: 'Räknas utan klassord: hai ngày, två dagar. mỗi ngày: varje dag. I söder också bữa: bữa nay, i dag.' })],
+    ['tuần', 'vecka', en({ p: 2, note: 'tuần sau: nästa vecka; tuần trước: förra veckan.' })],
+    ['tháng', 'månad', en({ p: 2, pl: 'månader', note: 'Före talet är det en månad i kalendern: tháng hai, februari. Efter talet en tid: hai tháng, två månader.' })],
+    ['năm', 'år', ett({ p: 2, note: 'Samma ord som năm, fem. năm nay: i år; năm ngoái: i fjol; sang năm: nästa år.' })],
+  ]),
+  ...G('time', 'noun', 'unit', [
+    ['tiếng', 'timme', en({ p: 2, gloss: 'timme (hur länge)', note: 'Om hur länge: hai tiếng, två timmar; một tiếng rưỡi, en och en halv timme. Också tiếng đồng hồ. tiếng betyder också språk: tiếng Việt.' })],
+    ['phút', 'minut', en({ p: 2, pl: 'minuter', note: 'năm phút nữa: om fem minuter.' })],
+    ['giây', 'sekund', en({ p: 3, pl: 'sekunder', note: 'Chờ một giây! Vänta en sekund!' })],
+  ]),
+  ...G('time', 'noun', null, [
+    ['giờ', 'timme', en({ p: 1, gloss: 'klockan …, timme', note: 'Klockslag: hai giờ, klockan två; hai giờ rưỡi, halv tre; ba giờ thiếu mười, tio i tre. Mấy giờ? Hur dags? giờ ensamt betyder också nu.' })],
+    ['đồng hồ', 'klocka', en({ p: 2, cl: 'cái', note: 'Både armbandsur och väggklocka.' })],
+    ['cuối tuần', 'helg', en({ p: 2, gloss: 'helg, veckoslut', pl: 'helger', note: 'cuối är slut: veckans slut. cuối năm: slutet av året.' })],
+    ['lịch', 'kalender', en({ p: 3, note: 'Väggalmanackan visar ofta både vanligt datum och månkalenderns.' })],
+    ['dương lịch', 'solkalender', en({ p: 3, gloss: 'solkalender (vår vanliga)', note: 'Den vanliga kalendern. Högtiderna och đám giỗ räknas i stället efter âm lịch, månkalendern.' })],
+    ['mùng một', 'den första', { p: 3, prop: 1, gloss: 'den första i månaden', north: 'mồng một', note: 'Dag ett till tio i månaden sägs med mùng: mùng hai, mùng mười; sedan med ngày: ngày mười lăm. På mùng một och rằm, den femtonde i månmånaden, äter många vegetariskt.' }],
+  ]),
+  ...G('time', 'adv', 'time', [
+    ['bây giờ', 'nu', { p: 1, note: 'I söder ofta bara giờ: Giờ mình đi nha! Nu går vi!' }],
+    ['hôm nay', 'i dag', { p: 1, note: 'Hôm nay nóng quá! Vad varmt det är i dag!' }],
+    ['bữa nay', 'i dag', { p: 2, gloss: 'i dag (vardagligt, söder)', north: 'hôm nay', note: 'Söderns vardagliga hôm nay; bữa är dag, som i bữa hổm, häromdagen.' }],
+    ['năm nay', 'i år', { p: 2, note: `Så frågar man om åldern: ${cap(`${A.me} năm nay bao nhiêu tuổi?`)} Hur gammal är du i år?` }],
+    ['mỗi ngày', 'varje dag', { p: 2, note: 'Också ngày nào cũng: ngày nào cũng mưa, det regnar varje dag.' }],
+  ]),
+  ...G('time', 'adv', 'time|future', [
+    ['ngày mai', 'i morgon', { p: 1, note: 'Ofta bara mai: Mai gặp nha! Vi ses i morgon!' }],
+    ['ngày mốt', 'i övermorgon', { p: 2, north: 'ngày kia', note: 'Söderns ord: mai är i morgon, mốt i övermorgon.' }],
+    ['lát nữa', 'om en stund', { p: 2, note: 'Också một lát nữa, och i söder chút nữa: Lát nữa ăn cơm, vi äter om en stund.' }],
+    ['tối nay', 'i kväll', { p: 2, note: 'Tối nay ăn gì? Vad äter vi i kväll?' }],
+    ['sáng mai', 'i morgon bitti', { p: 2, gloss: 'i morgon bitti, i morgon förmiddag', note: 'Sáng mai đi chợ sớm: i morgon bitti går vi tidigt till marknaden.' }],
+    ['tuần sau', 'nästa vecka', { p: 2, note: 'Också tuần tới.' }],
+    ['chiều nay', 'i eftermiddag', { p: 3, note: 'Chiều nay chắc mưa: det regnar nog i eftermiddag.' }],
+    ['tháng sau', 'nästa månad', { p: 3, note: 'Också tháng tới.' }],
+    ['sang năm', 'nästa år', { p: 3, note: 'Också năm sau. Sang năm gặp lại! Vi ses nästa år!' }],
+  ]),
+  ...G('time', 'adv', 'time|past', [
+    ['hôm qua', 'i går', { p: 1, note: `${cap(`${A.me} mới tới hôm qua`)}: jag kom i går.` }],
+    ['hồi nãy', 'nyss', { p: 2, gloss: 'nyss, för en stund sedan', north: 'lúc nãy', note: 'Söderns ord; lúc nãy hörs också. Hồi nãy ai gọi? Vem ringde nyss?' }],
+    ['sáng nay', 'i morse', { p: 2, note: 'Sáng nay ăn gì? Vad åt du i morse? Om det som kommer: i förmiddag.' }],
+    ['tuần trước', 'förra veckan', { p: 2, note: 'trước är före: tháng trước, förra månaden.' }],
+    ['hôm kia', 'i förrgår', { p: 3, note: 'kia är där borta: dagen bortom i går.' }],
+    ['bữa hổm', 'häromdagen', { p: 3, north: 'hôm nọ', note: 'Söderns vardagliga ord; också hôm bữa.' }],
+    ['năm ngoái', 'i fjol', { p: 3, gloss: 'i fjol, förra året', note: 'I söder också năm rồi.' }],
+    ['hồi xưa', 'förr i tiden', { p: 3, note: 'Söderns ord för förr: hồi xưa ở đây toàn ruộng, förr var det bara risfält här.' }],
+  ]),
+  ...G('time', 'adv', null, [
+    ['thường', 'brukar', { p: 2, gloss: 'brukar, ofta', note: `Före verbet: ${cap(`${A.me} thường uống cà phê buổi sáng`)}, jag brukar dricka kaffe på morgonen.` }],
+    ['thỉnh thoảng', 'ibland', { p: 2, note: 'Också đôi khi.' }],
+    ['không bao giờ', 'aldrig', { p: 2, note: `Före verbet: ${cap(`${A.me} không bao giờ hút thuốc`)}, jag röker aldrig.` }],
+    ['lâu', 'länge', { p: 2, note: 'Lâu quá không gặp! Det var länge sedan! Chờ lâu không? Har du väntat länge?' }],
+  ]),
+  ...G('time', 'adj', null, [
+    ['sớm', 'tidig', { p: 2, note: 'dậy sớm: gå upp tidigt. På landet går man upp med solen.' }],
+    ['trễ', 'sen', { p: 2, gloss: 'sen, försenad', north: 'muộn', note: `Söderns ord; i norr muộn. ${cap(`${A.me} xin lỗi, ${A.me} tới trễ ạ`)}: förlåt att jag är sen.` }],
+    ['khuya', 'sen', { p: 3, gloss: 'sent på natten', note: 'Khuya rồi, đi ngủ đi! Det är sent, gå och lägg dig! thức khuya: vara uppe sent.' }],
+  ]),
+  ...G('time', 'other', null, [
+    ['chừng nào', 'när', { p: 2, gloss: 'när (om det som ska hända)', north: 'bao giờ', note: 'Söderns ord, om det som kommer: Chừng nào về Thụy Điển? När åker du hem till Sverige? Om det som har hänt: hồi nào.' }],
+    ['lúc', 'vid', { p: 2, gloss: 'vid, när (om tid)', note: 'lúc ba giờ: klockan tre; lúc nhỏ: som liten.' }],
+    ['thiếu', 'i', { p: 2, gloss: 'i (om klockan)', north: 'kém', note: 'ba giờ thiếu mười: tio i tre. thiếu betyder också fattas. Lika vanligt: hai giờ năm mươi, två och femtio.' }],
+  ]),
+  ...G('time', 'phrase', null, fixed([
+    ['mấy giờ rồi?', 'vad är klockan?', { p: 1, note: 'Svaret: hai giờ rồi, klockan är två. Mấy giờ? Hur dags?' }],
+    ['hôm nay thứ mấy?', 'vilken dag är det i dag?', { p: 3, note: 'Svaret: hôm nay thứ hai, i dag är det måndag.' }],
+  ])),
+
+  // ---------- numbers ----------
+  // Before a noun the number takes the classifier: hai ly cà phê, ba trái xoài. After ten and
+  // the tens, five is lăm (mười lăm); after the tens, one is mốt and four often tư. The
+  // birth-order names in family are the same words with a capital: Hai, Ba, Tư.
+  ...G('numbers', 'other', 'num', [
+    ['một', 'ett', { p: 1, gloss: '1 · ett', note: 'Också en, ett före klassordet: một ly cà phê, ett glas kaffe. Efter tiotalen blir det mốt: hai mươi mốt.' }],
+    ['hai', 'två', { p: 1, gloss: '2 · två', note: 'Hai med stor bokstav är det äldsta barnets namn: anh Hai, cô Hai.' }],
+    ['ba', 'tre', { p: 1, gloss: '3 · tre', note: 'Samma ord som ba, pappa; Ba med stor bokstav är det andra barnets namn: chú Ba. Sammanhanget visar vilket.' }],
+    ['bốn', 'fyra', { p: 1, gloss: '4 · fyra', note: 'I datum och efter tiotalen ofta tư: thứ tư, onsdag; tháng tư, april; hai mươi tư. Tư med stor bokstav är det tredje barnet.' }],
+    ['năm', 'fem', { p: 1, gloss: '5 · fem', note: 'Samma ord som năm, år. Efter mười och tiotalen blir det lăm: mười lăm, 15. Năm med stor bokstav är det fjärde barnet.' }],
+    ['sáu', 'sex', { p: 1, gloss: '6 · sex', note: 'Sáu med stor bokstav är det femte barnet.' }],
+    ['bảy', 'sju', { p: 1, gloss: '7 · sju', note: 'Bảy med stor bokstav är det sjätte barnet.' }],
+    ['tám', 'åtta', { p: 1, gloss: '8 · åtta', note: 'Tám med stor bokstav är det sjunde barnet.' }],
+    ['chín', 'nio', { p: 1, gloss: '9 · nio', note: 'chín betyder också mogen och genomkokt: xoài chín, mogen mango. Chín med stor bokstav är det åttonde barnet.' }],
+    ['mười', 'tio', { p: 1, gloss: '10 · tio', note: 'I tiotalen blir det mươi, med jämn ton: hai mươi, 20. mười một är 11, mười lăm 15.' }],
+    ['không', 'noll', { p: 2, gloss: '0 · noll', note: 'Samma ord som không, inte. Telefonnummer läses siffra för siffra: không chín …' }],
+    ['mười một', 'elva', { p: 2, gloss: '11 · elva', note: 'Tio och ett: 12 är mười hai, 13 mười ba.' }],
+    ['mười lăm', 'femton', { p: 2, gloss: '15 · femton', note: 'Efter mười blir năm, fem, lăm. 14 heter mười bốn.' }],
+    ['hai mươi', 'tjugo', { p: 2, gloss: '20 · tjugo', note: 'Två tior; likadant ba mươi, bốn mươi … chín mươi. I snabbt tal ofta hăm: hăm hai, 22.' }],
+    ['hai mươi mốt', 'tjugoett', { p: 2, gloss: '21 · tjugoett', note: 'Efter tiotalen blir một mốt: ba mươi mốt, 31. Men 11 är mười một. I snabbt tal hai mốt.' }],
+    ['hai mươi tư', 'tjugofyra', { p: 2, gloss: '24 · tjugofyra', note: 'Efter tiotalen heter fyra ofta tư; hai mươi bốn går också.' }],
+    ['hai mươi lăm', 'tjugofem', { p: 2, gloss: '25 · tjugofem', note: 'Fem blir lăm, som i mười lăm. I priser ofta bara hai lăm: 25 000 đồng.' }],
+    ['ba mươi', 'trettio', { p: 3, gloss: '30 · trettio', note: 'I snabbt tal ofta băm: băm mốt, 31.' }],
+  ]),
+  ...G('numbers', 'other', null, [
+    ['mốt', 'ett', { p: 2, gloss: 'ett (efter tiotalen)', note: 'Formen av một efter tjugo, trettio …: hai mươi mốt, 21; ba mốt, 31. ngày mốt är i övermorgon.' }],
+    ['lăm', 'fem', { p: 2, gloss: 'fem (efter tio och tiotalen)', note: 'Formen av năm efter mười och tiotalen: mười lăm, 15; hai lăm, 25. Men 105 är một trăm lẻ năm.' }],
+    ['tư', 'fyra', { p: 2, gloss: 'fyra (i datum och efter tiotalen)', note: 'Formen av bốn i thứ tư, onsdag, tháng tư, april, och efter tiotalen: hai mươi tư, 24. Tư med stor bokstav är det tredje barnet.' }],
+    ['chục', 'tiotal', { p: 2, gloss: 'tiotal, tio stycken', note: 'một chục: tio stycken, till exempel ägg; mấy chục: några tiotal. I priser betyder hai chục ofta 20 000 đồng. På marknaden i Mekongdeltat kan ett chục frukt vara fler än tio, ofta tolv.' }],
+    ['trăm', 'hundra', { p: 2, gloss: '100 · hundra', note: 'một trăm: hundra. trăm rưỡi: hundrafemtio, i priser ofta 150 000 đồng.' }],
+    ['ngàn', 'tusen', { p: 2, gloss: '1 000 · tusen', north: 'nghìn', note: 'Söderns ord; i norr nghìn. Priser räknas i ngàn: năm chục ngàn, 50 000 đồng.' }],
+    ['triệu', 'miljon', { p: 2, gloss: '1 000 000 · miljon', note: 'Löner och hyror räknas i triệu: mười triệu, tio miljoner đồng.' }],
+    ['rưỡi', 'och en halv', { p: 2, note: 'Efter det som halveras: hai giờ rưỡi, halv tre; một tiếng rưỡi, en och en halv timme; một ký rưỡi, ett och ett halvt kilo.' }],
+    ['nửa', 'halv', { p: 2, gloss: 'halv, hälften', note: 'Före ordet: nửa tiếng, en halvtimme; một nửa, hälften.' }],
+    ['đầu tiên', 'först', { p: 2, gloss: 'först, första', note: `lần đầu tiên: första gången. ${cap(`${A.me} qua Việt Nam lần đầu tiên`)}: jag är i Vietnam för första gången.` }],
+    ['tỷ', 'miljard', { p: 3, note: 'Skrivs också tỉ. Hus och mark kostar flera tỷ đồng.' }],
+    ['lẻ', 'noll', { p: 3, gloss: 'noll (i 105, 207 …)', north: 'linh', note: 'Ett tomt tiotal: một trăm lẻ năm, 105. Söderns ord; i norr linh. lẻ betyder också udda, och tiền lẻ är växel.' }],
+    ['thứ nhất', 'första', { p: 3, gloss: 'första (i ordningen)', note: 'thứ gör ordningstal: thứ nhất, första; thứ hai, andra; thứ ba, tredje. Veckodagarna heter likadant.' }],
+    ['phần trăm', 'procent', { p: 3, note: 'mười phần trăm: tio procent.' }],
+  ]),
+  ...G('numbers', 'noun', null, [
+    ['số', 'nummer', ett({ p: 2, gloss: 'nummer, siffra', def: 'numret', pld: 'numren', note: 'số điện thoại: telefonnummer. Số mấy? Vilket nummer?' })],
+    ['lần', 'gång', en({ p: 2, pl: 'gånger', note: 'một lần, en gång; lần sau, nästa gång; lần đầu tiên, första gången.' })],
+    ['ký', 'kilo', ett({ p: 3, pl: 'kilo', north: 'cân', note: 'Söderns ord, också kí eller kí lô; i norr cân. một ký xoài: ett kilo mango.' })],
+    ['cây số', 'kilometer', en({ p: 3, pl: 'kilometer', pld: 'kilometrarna', note: 'Också ki lô mét. Nhà cách đây mười cây số: huset ligger tio kilometer härifrån.' })],
+  ]),
+  ...G('numbers', 'verb', null, [
+    ['đếm', 'räkna', { p: 3, vg: 1, note: 'đếm tiền: räkna pengar.' }],
+  ]),
+
+  // ---------- weather ----------
+  // The South has two seasons: the rainy season (mùa mưa, about May to November), with a heavy
+  // shower most afternoons, and the dry season (mùa khô). The weather has trời, the sky, as its
+  // subject: Trời mưa (it rains). Snow and winter are in sweden.
+  ...G('weather', 'phrase', null, fixed([
+    ['nóng quá!', 'vad varmt!', { p: 1, gloss: 'vad varmt det är!', note: 'Det säger alla, hela tiden. Också: nóng muốn chết, så varmt att man kan dö.' }],
+  ])),
+  ...G('weather', 'verb', null, [
+    ['mưa', 'regna', { p: 1, vg: 1, gloss: 'regna; regn', nc: 1, ex: ['Trời mưa rồi!', 'Nu regnar det!'], note: 'Både regna och regn: mưa lớn, kraftigt regn. Sắp mưa: det blir snart regn.' }],
+    ['tạnh', 'sluta regna', { p: 2, vg: 1, nc: 1, ex: ['Chờ mưa tạnh rồi đi.', 'Vi väntar tills det slutar regna.'], note: 'Regnskurarna är ofta korta.' }],
+    ['trú mưa', 'söka skydd', { p: 3, vg: 2, gloss: 'söka skydd för regnet', nc: 1, note: 'Mopedförarna stannar under en bro eller ett tak och väntar ut regnet.' }],
+  ]),
+  ...G('weather', 'noun', null, [
+    ['trời', 'himmel', en({ p: 1, m: 1, def: 'himlen', gloss: 'himmel; vädret', note: 'Vädret har trời som subjekt: trời nóng, det är varmt; trời mưa, det regnar. Trời ơi! betyder herregud!' })],
+    ['thời tiết', 'väder', ett({ p: 2, m: 1, def: 'vädret', note: 'Thời tiết Thụy Điển sao? Hur är vädret i Sverige? En vanlig fråga.' })],
+    ['mưa rào', 'regnskur', en({ p: 2, pl: 'regnskurar', note: 'Det tunga eftermiddagsregnet under regnperioden: kraftigt men kort, sedan sol igen.' })],
+    ['mưa lớn', 'skyfall', ett({ p: 2, gloss: 'kraftigt regn, skyfall', north: 'mưa to', note: 'Söderns ord. Efter mưa lớn står gatorna i Saigon ofta under vatten: ngập.' })],
+    ['mùa mưa', 'regnperiod', en({ p: 2, pl: 'regnperioder', note: 'Ungefär maj till november: varmt, fuktigt och ofta ett kraftigt regn på eftermiddagen.' })],
+    ['mùa khô', 'torrperiod', en({ p: 2, pl: 'torrperioder', note: 'Ungefär december till april, med Tết. I söder också mùa nắng. Varmast i april och maj.' })],
+    ['mùa', 'årstid', en({ p: 2, pl: 'årstider', gloss: 'årstid, säsong', note: 'mùa mưa, regnperioden; mùa khô, torrperioden. Också säsong och skörd: mùa xoài, mangosäsongen.' })],
+    ['độ', 'grad', en({ p: 2, pl: 'grader', note: 'Hôm nay ba mươi lăm độ: i dag är det trettiofem grader.' })],
+    ['gió', 'vind', en({ p: 2, m: 1, gloss: 'vind, blåst', note: 'có gió: det blåser. Före regnet kommer en sval vind.' })],
+    ['mặt trời', 'sol', en({ p: 2, m: 1, note: 'mặt trời mọc: soluppgång; mặt trời lặn: solnedgång. Om solens värme säger man nắng.' })],
+    ['áo mưa', 'regnrock', en({ p: 2, cl: 'cái', gloss: 'regnrock, regnponcho', note: 'Varje moped har en regnponcho under sätet; när regnet kommer stannar alla och drar på sig den.' })],
+    ['dù', 'paraply', ett({ p: 2, cl: 'cây', north: 'ô', note: 'Söderns ord; i norr ô. Paraplyet räknas med cây: một cây dù. Det skyddar mot solen lika mycket som mot regnet.' })],
+    ['mây', 'moln', ett({ p: 3, note: 'trời nhiều mây: det är molnigt.' })],
+    ['sấm', 'åska', en({ p: 3, m: 1, note: 'sấm sét: åska och blixt. Åskvädren är kraftiga under regnperioden.' })],
+    ['bão', 'storm', en({ p: 3, gloss: 'storm, tyfon', note: 'Tyfonerna drabbar mest mellersta Vietnam; i söder blir det oftare kraftigt regn och blåst.' })],
+    ['mùa nước nổi', 'översvämningssäsong', en({ p: 3, pl: 'översvämningssäsonger', note: 'I Mekongdeltat stiger floden varje höst och fälten står under vatten; då fångar man fisk och plockar vattenväxter.' })],
+    ['nhiệt độ', 'temperatur', en({ p: 3, note: 'Nhiệt độ bao nhiêu? Hur många grader är det?' })],
+    ['dự báo thời tiết', 'väderprognos', en({ p: 3, pl: 'väderprognoser', note: 'dự báo: förutsäga.' })],
+    ['trăng', 'måne', en({ p: 3, note: 'trăng rằm: fullmånen. Barnen tittar på månen till Trung thu.' })],
+    ['bóng mát', 'skugga', en({ p: 3, m: 1, note: 'ngồi trong bóng mát: sitta i skuggan.' })],
+    ['kem chống nắng', 'solkräm', en({ p: 3, m: 1, note: 'chống nắng: skydda mot solen.' })],
+  ]),
+  ...G('weather', 'adj', 'weather', [
+    ['nắng', 'solig', { p: 2, gloss: 'solig, stark sol', note: 'Trời nắng quá: solen gassar. ra nắng: gå ut i solen. Ta på dig hatt: đội nón.' }],
+    ['mát', 'sval', { p: 2, gloss: 'sval, skön', note: 'Den sköna svalkan: trời mát, nước mát. Efter regnet blir det mát.' }],
+    ['oi', 'kvav', { p: 2, gloss: 'kvav, tryckande', note: 'Den tunga, fuktiga värmen före regnet. Också oi bức.' }],
+    ['ẩm', 'fuktig', { p: 3, note: 'Under regnperioden blir allt ẩm, och kläderna torkar långsamt.' }],
+  ]),
+  ...G('weather', 'adj', null, [
+    ['ngập', 'översvämmad', { p: 2, note: 'Đường ngập rồi: gatan står under vatten. Efter skyfallen i Saigon kan vattnet nå upp till knäna.' }],
+    ['ướt', 'blöt', { p: 2, t: 'blött', note: 'ướt hết rồi: genomblöt. Ướt như chuột lột: blöt som en dränkt råtta.' }],
+    ['khô', 'torr', { p: 3, note: 'Đồ khô chưa? Har tvätten torkat? Också torkad mat: cá khô, mực khô.' }],
+  ]),
 
   // ---------- Sweden and me ----------
   ...G('sweden', 'noun', 'country', [
