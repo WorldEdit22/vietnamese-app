@@ -5,16 +5,25 @@
 //       nouns   food, drink, table (things on the table, and what you ask for at a meal:
 //               chén, nước mắm, nước đá), elder (older relatives you greet: Con chào dì ạ),
 //               parent (ba, má), kin (the other relatives and the in-laws: anh, em, con, cháu,
-//               vợ), person (people outside the family), country, place (rooms and places in
-//               and around the house: nhà vệ sinh, nhà bếp), thing (what a guest may ask for or
-//               look for in the house: khăn tắm, mền, quạt), body (the parts that can hurt:
-//               đau bụng), ailment (what you can have: bị sốt), day, month, daytime (buổi
-//               sáng …), period (ngày, tuần, tháng, năm), unit (what time is counted in: phút)
+//               vợ), person (people outside the family), country (countries and parts of the
+//               world: Con ở Thụy Điển, Jag bor i Sverige), city (cities and regions in
+//               Vietnam: Sài Gòn, miền Tây), place (rooms and places in and around the house:
+//               nhà vệ sinh, nhà bếp), thing (what a guest may ask for or look for in the
+//               house: khăn tắm, mền, quạt), town (places in town and in the country you go to
+//               or ask the way to, with prep or at: sân bay, chợ, ngân hàng), ride (what you
+//               travel by, bare in Swedish: Con đi xe buýt, Jag åker buss), job (professions,
+//               after làm or là; Swedish takes no article, so a pattern uses the bare {w}: Con
+//               làm kỹ sư, Jag är ingenjör; students are not jobs), goods (what you buy and ask the price of: áo, nón; quần and kính
+//               mát are mass nouns, plural in Swedish, so a template that agrees with the noun
+//               takes !count), animal (con gà, con chó), lang (languages: tiếng Việt), body
+//               (the parts that can hurt: đau bụng), ailment (what you can have: bị sốt), day,
+//               month, daytime (buổi sáng …), period (ngày, tuần, tháng, năm), unit (what time
+//               is counted in: phút)
 //       verbs   act (everyday things you want to do or offer: ăn, ngủ, đi), done (what you may
 //               have done already: ăn, tắm, dậy)
-//       adjs    taste (food), weather, feel (how someone feels or is right now: mệt, vui, bận),
-//               trait (people's looks and character: cao, trẻ, hiền), desc (things and places:
-//               lớn, mới, sạch), color
+//       adjs    taste (food), weather (also light and dark: sáng, tối), feel (how someone feels
+//               or is right now: mệt, vui, bận), trait (people's looks and character: cao, trẻ,
+//               hiền), desc (things, places and prices: lớn, mới, sạch, mắc), color
 //       advs    time (when: hôm nay); past (hôm qua) or future (ngày mai) says which way
 //       other   num (the numbers)
 //       Kinds no pattern uses yet go with their own example or a note.
@@ -913,7 +922,7 @@ export const WORDS = [
     ['thuốc', 'medicin', en({ p: 1, m: 1, note: 'En tablett: một viên thuốc. thuốc är också tobak: hút thuốc, röka.' })],
     ['muỗi', 'mygga', en({ p: 2, cl: 'con', note: 'Djur räknas med con: một con muỗi. Myggor finns överallt, också inne i stan. Denguemyggan sticker på dagtid, mest tidigt på morgonen och sent på eftermiddagen. Sov under mùng, myggnätet.' })],
     ['nhà thuốc', 'apotek', ett({ p: 2, north: 'hiệu thuốc', note: 'Också tiệm thuốc tây. Många mediciner säljs utan recept; beskriv besvären, så föreslår de något.' })],
-    ['bác sĩ', 'läkare', en({ p: 2, note: 'đi bác sĩ: gå till läkaren. Läkaren tilltalas bác sĩ.' })],
+    ['bác sĩ', 'läkare', en({ p: 2, kind: 'job', note: 'đi bác sĩ: gå till läkaren. Läkaren tilltalas bác sĩ.' })],
     ['bệnh viện', 'sjukhus', ett({ p: 2, note: 'Sjukhusen är ofta fulla; en privat klinik, phòng khám, går fortare.' })],
     ['sức khỏe', 'hälsa', en({ p: 2, m: 1, note: 'Den vanligaste önskan till äldre: chúc sức khỏe. Sức khỏe sao rồi? Hur är hälsan?' })],
     ['thuốc chống muỗi', 'myggmedel', ett({ p: 2, m: 1, def: 'myggmedlet', note: 'Myggor sprider denguefeber, sốt xuất huyết, också i stan; Saigon har mycket dengue. Denguemyggan sticker på dagtid, så smörj in dig på dagen också, inte bara på kvällen.' })],
@@ -1202,8 +1211,359 @@ export const WORDS = [
     ['khô', 'torr', { p: 3, note: 'Đồ khô chưa? Har tvätten torkat? Också torkad mat: cá khô, mực khô.' }],
   ]),
 
+  // ---------- getting around ----------
+  // ride: what you travel by. Vietnamese says it after đi, Swedish bare after åka: Con đi xe
+  // buýt, Jag åker buss. Vehicles are counted with chiếc. town: places you go to or ask the way
+  // to. The family will often take you on the back of a moped.
+  ...G('travel', 'noun', 'ride', [
+    ['xe máy', 'moped', en({ p: 1, cl: 'chiếc', gloss: 'moped, motorcykel', pl: 'mopeder', pld: 'mopederna', note: 'Så tar sig nästan alla fram, ofta hela familjen på en. Fordon räknas med chiếc: một chiếc xe máy. Äldre i söder säger ibland xe Honda om alla mopeder.' })],
+    ['Grab', 'Grab', { p: 1, prop: 1, note: 'Appen som alla använder i städerna, för moped (GrabBike) eller bil (GrabCar). Priset står i appen, så man prutar inte.' }],
+    ['xe ôm', 'mopedtaxi', en({ p: 2, cl: 'chiếc', pl: 'mopedtaxi', pld: 'mopedtaxina', note: 'ôm är att krama: passageraren sitter tätt bakom föraren. Kom överens om priset innan, eller beställ via Grab.' })],
+    ['xe buýt', 'buss', en({ p: 2, cl: 'chiếc', note: 'Saigons stadsbussar är billiga och har AC, men de flesta åker hellre moped.' })],
+    ['taxi', 'taxi', en({ p: 2, cl: 'chiếc', pl: 'taxibilar', pld: 'taxibilarna', note: 'Uttalas tắc xi. Ta en taxi med taxameter, eller beställ i appen.' })],
+    ['xe hơi', 'bil', en({ p: 2, cl: 'chiếc', north: 'ô tô', note: 'Söderns ord; i norr ô tô. Bilar är dyra i Vietnam, så de flesta familjer har mopeder.' })],
+    ['máy bay', 'flygplan', ett({ p: 2, cl: 'chiếc', note: 'đi máy bay: flyga. Đi máy bay từ Thụy Điển qua mất bao lâu? Hur lång tid tar flyget från Sverige?' })],
+    ['xe đò', 'långfärdsbuss', en({ p: 3, cl: 'chiếc', note: 'Söderns gamla ord för bussen mellan städerna; också xe khách. Bussarna till Mekongdeltat går från bến xe miền Tây.' })],
+    ['xe lửa', 'tåg', ett({ p: 3, cl: 'chiếc', north: 'tàu hỏa', note: 'Söderns ord; i norr tàu hỏa. Tåget mellan Saigon och Hanoi tar mer än ett dygn.' })],
+    ['xe đạp', 'cykel', en({ p: 3, cl: 'chiếc', note: 'đạp xe: cykla. På landet cyklar barnen till skolan.' })],
+  ]),
+  ...G('travel', 'noun', 'town', [
+    ['sân bay', 'flygplats', en({ p: 1, prep: 'på', pl: 'flygplatser', pld: 'flygplatserna', note: 'Tân Sơn Nhất är Saigons flygplats. Familjen kommer gärna och möter dig där: đón ở sân bay. Äldre säger ibland phi trường.' })],
+    ['bến xe', 'busstation', en({ p: 2, prep: 'på', note: 'Där går bussarna till andra städer; bến xe miền Tây har bussarna till Mekongdeltat.' })],
+    ['khách sạn', 'hotell', ett({ p: 2, prep: 'på', note: 'Hotellet vill se ditt pass, hộ chiếu, när du checkar in.' })],
+    ['trạm xe buýt', 'busshållplats', en({ p: 3, prep: 'på', pl: 'busshållplatser', pld: 'busshållplatserna', note: 'trạm är en hållplats eller station.' })],
+    ['cây xăng', 'bensinmack', en({ p: 3, prep: 'på', note: 'Personalen tankar åt dig; man sitter kvar på mopeden.' })],
+    ['bãi giữ xe', 'parkering', en({ p: 3, prep: 'på', north: 'bãi gửi xe', note: 'Vakten ger dig en lapp för mopeden; visa den när du hämtar den. Söderns ord; i norr bãi gửi xe.' })],
+    ['ga', 'järnvägsstation', en({ p: 3, prep: 'på', note: 'Också ga xe lửa eller nhà ga. Från franskans gare.' })],
+  ]),
+  ...G('travel', 'noun', 'city', [
+    ['Sài Gòn', 'Saigon', { p: 1, prop: 1, note: 'Officiellt heter staden Thành phố Hồ Chí Minh, men i söder säger alla Sài Gòn.' }],
+    ['Hà Nội', 'Hanoi', { p: 3, prop: 1, note: 'Huvudstaden, i norr. Där låter språket annorlunda: giọng Bắc.' }],
+    ['Đà Lạt', 'Da Lat', { p: 3, prop: 1, note: 'Staden i bergen, ungefär 300 kilometer från Saigon: sval och full av blommor, ett populärt resmål för familjer.' }],
+    ['Vũng Tàu', 'Vung Tau', { p: 3, prop: 1, note: 'Saigons badort, ett par timmar bort: đi Vũng Tàu tắm biển.' }],
+  ]),
+  ...G('travel', 'noun', null, [
+    ['xe', 'fordon', ett({ p: 1, cl: 'chiếc', gloss: 'fordon (moped, bil, cykel)', note: 'xe är allt med hjul. lên xe: sätta sig på, stiga på; xuống xe: kliva av. Đi xe gì? Hur åker vi?' })],
+    ['đường', 'väg', en({ p: 1, gloss: 'väg, gata', note: 'Samma ord som đường, socker: sammanhanget visar vilket. đường Lê Lợi: Le Loi-gatan. Đường nào? Vilken väg?' })],
+    ['nón bảo hiểm', 'hjälm', en({ p: 1, kind: 'goods', cl: 'cái', north: 'mũ bảo hiểm', note: 'Hjälm är lag på moped, och mopedtaxin har en till dig: đội nón bảo hiểm, ta på hjälmen. Söderns ord; i norr mũ bảo hiểm.' })],
+    ['nón', 'hatt', en({ p: 2, kind: 'goods', cl: 'cái', gloss: 'hatt, keps', north: 'mũ', note: 'Söderns ord; i norr mũ. nón lá: den koniska stråhatten. Mot solen: đội nón, ta på dig hatten.' })],
+    ['vé', 'biljett', en({ p: 2, pl: 'biljetter', pld: 'biljetterna', note: 'mua vé: köpa biljett; vé máy bay: flygbiljett; vé xe: bussbiljett.' })],
+    ['hộ chiếu', 'pass', ett({ p: 2, note: 'Ha passet med dig: hotell och banker vill se det.' })],
+    ['va li', 'resväska', en({ p: 2, kind: 'goods', cl: 'cái', note: 'Från franskans valise. Va li nặng quá! Vad tung väskan är! Den är ofta full av presenter från Sverige.' })],
+    ['địa chỉ', 'adress', en({ p: 2, pl: 'adresser', pld: 'adresserna', note: 'Visa föraren adressen i telefonen. Adresser i gränderna ser ut som 12/5: hus 5 i gränden vid nummer 12.' })],
+    ['chỗ', 'plats', en({ p: 2, gloss: 'plats, ställe', pl: 'platser', pld: 'platserna', note: 'chỗ này: här, det här stället; chỗ ngồi: sittplats. Hết chỗ rồi: det är fullt.' })],
+    ['ngã tư', 'korsning', en({ p: 2, note: 'Där fyra vägar möts; ngã ba är en trevägskorsning. Tới ngã tư quẹo trái: sväng vänster i korsningen.' })],
+    ['đèn đỏ', 'trafikljus', ett({ p: 2, gloss: 'trafikljus, rödljus', note: 'I söder kallas trafikljuset ofta bara đèn đỏ: tới đèn đỏ quẹo phải, sväng höger vid trafikljuset.' })],
+    ['kẹt xe', 'trafikstockning', en({ p: 2, gloss: 'trafikstockning, bilkö', north: 'tắc đường', note: 'Söderns ord; i norr tắc đường. Kẹt xe quá! Vilken trafik! I rusningstid står Saigon still.' })],
+    ['giao thông', 'trafik', en({ p: 2, m: 1, note: 'Tutandet betyder ”här kommer jag”, inte ilska. tai nạn giao thông: trafikolycka.' })],
+    ['tai nạn', 'olycka', en({ p: 3, note: 'bị tai nạn: råka ut för en olycka.' })],
+    ['xăng', 'bensin', en({ p: 3, m: 1, note: 'Hết xăng rồi! Bensinen är slut!' })],
+    ['bằng lái', 'körkort', ett({ p: 3, note: 'Också bằng lái xe. Kör du moped själv behövs ett körkort som gäller i Vietnam.' })],
+    ['bản đồ', 'karta', en({ p: 3, note: 'coi bản đồ: titta på kartan, oftast i telefonen.' })],
+    ['vỉa hè', 'trottoar', en({ p: 3, pl: 'trottoarer', pld: 'trottoarerna', note: 'På trottoaren står mopederna och där säljs mat och kaffe, så fotgängarna går ofta i gatan.' })],
+    ['chuyến bay', 'flyg', ett({ p: 3, gloss: 'flyg (en flygning)', note: 'chuyến är en tur eller resa: chuyến đi, resan.' })],
+    ['giờ cao điểm', 'rusningstid', en({ p: 3, pl: 'rusningstider', pld: 'rusningstiderna', note: 'Morgon och sen eftermiddag; då tar allt dubbelt så lång tid.' })],
+    ['hành lý', 'bagage', ett({ p: 3, m: 1, note: 'I tal ofta bara đồ: Đồ đâu? Var är väskorna?' })],
+  ]),
+  ...G('travel', 'verb', null, [
+    ['quẹo', 'svänga', { p: 2, vg: 2, north: 'rẽ', note: 'Söderns ord; i norr rẽ. quẹo trái, sväng vänster; quẹo phải, sväng höger.' }],
+    ['chạy xe', 'köra', { p: 2, vg: 2, gloss: 'köra (moped)', note: `I söder är chạy att köra: chạy xe máy. De frågar: ${cap(`${A.me} biết chạy xe máy không?`)} Kan du köra moped?` }],
+    ['lái xe', 'köra bil', { p: 3, vg: 2, note: 'lái är att styra: lái xe hơi, köra bil. Om moped säger man i söder chạy xe.' }],
+    ['đi du lịch', 'resa', { p: 2, kind: 'act', vg: 2, gloss: 'resa (på semester)', note: 'du lịch är turism: khách du lịch, turist.' }],
+    ['đặt', 'boka', { p: 2, vg: 1, gloss: 'boka, beställa', note: 'đặt xe: beställa en bil, till exempel i Grab; đặt phòng: boka rum; đặt bàn: boka bord.' }],
+    ['lạc đường', 'gå vilse', { p: 2, vf: ['går', 'gick', 'gått'], ex: [cap(`${A.me} bị lạc đường rồi.`), 'Jag har gått vilse.'], note: 'Också đi lạc.' }],
+    ['băng qua đường', 'gå över gatan', { p: 2, vf: ['går', 'gick', 'gått'], note: 'Gå lugnt och i jämn takt, och stanna inte tvärt: mopederna räknar med att du fortsätter och kör runt dig.' }],
+    ['đổ xăng', 'tanka', { p: 3, kind: 'done', vg: 1 }],
+    ['hỏi đường', 'fråga om vägen', { p: 3, vg: 1, note: `${cap(`cho ${A.me} hỏi đường`)}: får jag fråga om vägen? Förarna av xe ôm kan alla gator.` }],
+    ['bóp kèn', 'tuta', { p: 3, vg: 1, north: 'bấm còi', note: 'Söderns ord; i norr bấm còi. Man tutar för att säga att man kommer, inte av ilska.' }],
+  ]),
+  ...G('travel', 'adj', null, [
+    ['say xe', 'åksjuk', { p: 3, note: `${cap(`${A.me} bị say xe`)}: jag blir åksjuk. Vägen upp till Đà Lạt är kurvig.` }],
+  ]),
+  ...G('travel', 'adv', null, [
+    ['bên trái', 'till vänster', { p: 2, note: 'bên är sida. trái är vänster, och också klassordet för frukt: trái xoài.' }],
+    ['bên phải', 'till höger', { p: 2, note: 'phải är höger, och också måste: phải đi, måste gå.' }],
+  ]),
+  ...G('travel', 'phrase', null, fixed([
+    ['quẹo trái', 'sväng vänster', { p: 2, note: 'Till föraren, gärna med nha sist: quẹo trái nha!' }],
+    ['quẹo phải', 'sväng höger', { p: 2, note: 'Till föraren: tới ngã tư quẹo phải, sväng höger i korsningen.' }],
+    ['đi thẳng', 'kör rakt fram', { p: 2, gloss: 'rakt fram', note: 'Också om att gå: cứ đi thẳng, fortsätt bara rakt fram.' }],
+    ['dừng ở đây', 'stanna här', { p: 2, note: 'Till föraren när du är framme. I söder också: cho xuống đây, släpp av mig här.' }],
+    ['tới rồi', 'nu är vi framme', { p: 2, note: 'Söderns tới; đến betyder detsamma. Sắp tới rồi: snart framme.' }],
+    ['bao xa?', 'hur långt är det?', { p: 2, note: 'Từ đây tới đó bao xa? Hur långt är det härifrån dit? Svaret ofta i cây số, kilometer.' }],
+    ['bao lâu?', 'hur länge?', { p: 2, gloss: 'hur länge?, hur lång tid?', note: 'Đi mất bao lâu? Hur lång tid tar det? Chờ bao lâu? Hur länge ska vi vänta?' }],
+  ])),
+
+  // ---------- the market and money ----------
+  // Prices are in đồng and said in thousands, often without ngàn: năm chục, 50 000 đồng. At the
+  // market you haggle a little, with a smile; in shops and supermarkets the price is fixed.
+  ...G('market', 'noun', null, [
+    ['tiền', 'pengar', { p: 1, m: 1, def: 'pengarna', note: 'Bao nhiêu tiền? Hur mycket kostar det? tiền mặt: kontanter.' }],
+    ['đồng', 'dong', en({ p: 1, gloss: 'dong (valutan)', pl: 'dong', pld: 'dongen', note: 'Vietnams valuta. Priserna har många nollor, så man säger dem i tusental: hai chục, 20 000 đồng. đồng betyder också fält: cánh đồng.' })],
+    ['giá', 'pris', ett({ p: 2, note: 'Giá bao nhiêu? Vad kostar det? giá är också böngroddar, som i phở.' })],
+    ['tiền mặt', 'kontanter', { p: 2, m: 1, def: 'kontanterna', note: 'På marknaden betalar man kontant. Vietnameser betalar annars ofta med QR-kod i bankappen; utan vietnamesiskt bankkonto betalar du kontant.' }],
+    ['tiền lẻ', 'växel', en({ p: 2, m: 1, gloss: 'växel (små sedlar)', note: 'Ha små sedlar med dig: försäljarna har sällan växel på en stor sedel. Có tiền lẻ không? Har du växel?' })],
+    ['thẻ', 'bankkort', ett({ p: 2, gloss: 'kort (bankkort)', note: 'Också thẻ ngân hàng. Kort fungerar i större butiker och på hotell; på marknaden gäller kontanter.' })],
+    ['bịch', 'påse', en({ p: 2, gloss: 'påse (av plast)', north: 'túi', note: 'Söderns ord för plastpåse: bịch ni lông. Också om det som säljs i en påse: một bịch nước mía.' })],
+    ['bóp', 'plånbok', en({ p: 2, kind: 'goods', cl: 'cái', pl: 'plånböcker', pld: 'plånböckerna', north: 'ví', note: 'Söderns ord; i norr ví. Håll koll på plånbok och telefon i trängseln: i Saigon rycker tjuvar på moped åt sig saker.' })],
+    ['quần áo', 'kläder', { p: 2, m: 1, def: 'kläderna', note: 'quần är byxor och áo tröja: tillsammans kläder. I söder säger man också bara đồ.' }],
+    ['khuyến mãi', 'rea', en({ p: 3, gloss: 'rea, erbjudande', north: 'khuyến mại', note: 'Söderns ord; i norr khuyến mại. Skylten säger ofta: khuyến mãi, mua một tặng một, köp en, få en.' })],
+    ['giảm giá', 'rabatt', en({ p: 3, pl: 'rabatter', pld: 'rabatterna', note: 'giảm är att minska: giảm giá mười phần trăm, tio procents rabatt.' })],
+    ['hóa đơn', 'kvitto', ett({ p: 3, gloss: 'kvitto, räkning', note: 'På restaurang ber man om notan: tính tiền.' })],
+    ['tiền boa', 'dricks', en({ p: 3, m: 1, def: 'dricksen', note: 'Från franskans pourboire. Dricks är inte självklart, men uppskattas, till exempel av en Grab-förare.' })],
+    ['đô', 'dollar', en({ p: 3, def: 'dollarn', pl: 'dollar', pld: 'dollarna', note: 'Också đô la. Dollar och euro går lätt att växla; svenska kronor knappast.' })],
+    ['hàng', 'varor', { p: 3, m: 1, def: 'varorna', note: 'Hàng tốt không? Är varorna bra? hàng giả: piratkopior.' }],
+    ['cỡ', 'storlek', en({ p: 3, note: 'Kläderna är ofta små för en svensk: Có cỡ lớn hơn không? Finns det en större storlek?' })],
+  ]),
+  // Clothes are counted with cái: cái áo này, den här tröjan.
+  ...G('market', 'noun', 'goods', [
+    ['áo', 'tröja', en({ p: 2, cl: 'cái', gloss: 'tröja, skjorta, överdel', note: 'Allt man har på överkroppen: áo sơ mi, skjorta; áo khoác, jacka. Kläder räknas med cái: cái áo này, den här tröjan.' })],
+    ['quần', 'byxor', { p: 2, m: 1, cl: 'cái', svcl: 'ett par', def: 'byxorna', note: 'quần dài: långbyxor. Ett par byxor: một cái quần.' }],
+    ['áo thun', 't-tröja', en({ p: 3, cl: 'cái', north: 'áo phông', note: 'Söderns ord; i norr áo phông.' })],
+    ['kính mát', 'solglasögon', { p: 3, m: 1, cl: 'cái', svcl: 'ett par', def: 'solglasögonen', north: 'kính râm', note: 'Söderns ord; i norr kính râm. kính är glasögon.' }],
+  ]),
+  ...G('market', 'noun', 'town', [
+    ['chợ', 'marknad', en({ p: 1, prep: 'på', gloss: 'marknad, torg', pl: 'marknader', pld: 'marknaderna', note: 'Familjens skafferi: där handlar man färsk mat varje morgon, tidigt. Här prutar man lite, med ett leende.' })],
+    ['siêu thị', 'mataffär', en({ p: 2, gloss: 'mataffär, stormarknad', pl: 'mataffärer', pld: 'mataffärerna', note: 'Fasta priser: här prutar man inte.' })],
+    ['tiệm', 'butik', en({ p: 2, gloss: 'butik, affär', note: 'Söderns ord för en liten affär: tiệm vàng, guldaffär; tiệm thuốc, apotek; tiệm hớt tóc, frisör. Också cửa hàng.' })],
+    ['ngân hàng', 'bank', en({ p: 2, prep: 'på', pl: 'banker', pld: 'bankerna', note: 'Där växlar du pengar; ta med passet.' })],
+    ['cây ATM', 'bankomat', en({ p: 2, at: 'vid bankomaten', pl: 'bankomater', pld: 'bankomaterna', note: 'rút tiền: ta ut pengar. Automaterna ger ofta stora sedlar; växla dem gärna i en butik.' })],
+    ['tiệm vàng', 'guldaffär', en({ p: 3, pl: 'guldaffärer', pld: 'guldaffärerna', note: 'Guld är familjernas sparande, och till bröllop ger släkten guld till brudparet.' })],
+    ['tiệm tạp hóa', 'närbutik', en({ p: 3, gloss: 'liten affär, närbutik', note: 'Den lilla affären i gränden med lite av allt: vatten, ris, tvål och snacks.' })],
+    ['chợ đêm', 'nattmarknad', en({ p: 3, prep: 'på', pl: 'nattmarknader', pld: 'nattmarknaderna', note: 'Öppnar på kvällen, med gatumat, kläder och souvenirer.' })],
+  ]),
+  ...G('market', 'adj', 'desc', [
+    ['mắc', 'dyr', { p: 1, north: 'đắt', note: 'Söderns ord; i norr đắt. mắc betyder också att man behöver gå: mắc đi vệ sinh, behöva gå på toaletten.' }],
+    ['rẻ', 'billig', { p: 1, note: 'Rẻ quá! Vad billigt! Handlar familjen åt dig blir det ofta billigare.' }],
+  ]),
+  ...G('market', 'adj', null, [
+    ['miễn phí', 'gratis', { p: 3, t: 'gratis', a: 'gratis', note: 'trà đá miễn phí: gratis iste. I tal också không lấy tiền, det kostar inget.' }],
+  ]),
+  ...G('market', 'verb', null, [
+    ['bớt', 'sänka', { p: 1, vg: 2, gloss: 'sänka priset, ge rabatt', note: 'Det gör säljaren när du prutar: bớt cho, sänka priset åt någon. Be om det: bớt chút đi! Gå ner lite!' }],
+    ['trả giá', 'pruta', { p: 2, vg: 1, note: 'På marknaden prutar man lite, vänligt. Turister får ofta ett högre pris; låt gärna familjen handla. Också mặc cả.' }],
+    ['tốn', 'kosta', { p: 2, vg: 1, gloss: 'kosta (pengar, tid)', note: 'Tốn bao nhiêu? Vad kostade det? Om tid: tốn thời gian, ta tid.' }],
+    ['chuyển khoản', 'föra över', { p: 2, vg: 2, gloss: 'föra över pengar (som swish)', note: 'Så betalar de flesta: säljaren har en QR-kod som man skannar med bankappen.' }],
+    ['đổi tiền', 'växla pengar', { p: 2, kind: 'done', vg: 1, note: 'Svenska kronor är svåra att växla i Vietnam; ta med euro eller dollar, eller ta ut på en bankomat.' }],
+    ['rút tiền', 'ta ut pengar', { p: 3, kind: 'done', vf: ['tar', 'tog', 'tagit'], note: 'rút tiền ở cây ATM: ta ut pengar på bankomaten.' }],
+    ['thối tiền', 'ge tillbaka', { p: 3, vf: ['ger', 'gav', 'gett'], gloss: 'ge tillbaka växel', north: 'trả tiền thừa', note: 'Söderns ord. Akta: thối betyder också stinka.' }],
+    ['chém', 'skinna', { p: 3, vg: 1, gloss: 'skinna (ta överpris)', note: 'Slang: bị chém, bli skinnad. chém betyder egentligen hugga.' }],
+    ['đi mua sắm', 'shoppa', { p: 3, kind: 'act', vg: 1, note: 'mua sắm: handla kläder och saker. Mat handlar man på marknaden: đi chợ.' }],
+  ]),
+  ...G('market', 'other', null, [
+    ['chục ngàn', 'tiotusen', { p: 2, gloss: '10 000 · tiotusen', note: 'I priser faller ngàn ofta bort: năm chục, 50 000 đồng; hai chục, 20 000.' }],
+    ['trăm ngàn', 'hundratusen', { p: 2, gloss: '100 000 · hundratusen', note: 'hai trăm: 200 000 đồng; trăm rưỡi: 150 000. Den största sedeln är på 500 000.' }],
+    ['xị', 'hundratusen', { p: 3, gloss: '100 000 đồng (slang)', note: 'Söderns slang: hai xị, 200 000 đồng. Också lít, och củ för en miljon. Ett xị är också en liten flaska sprit.' }],
+    ['còn', 'finns kvar', { p: 2, gloss: 'finns kvar; fortfarande', note: 'Còn xoài không? Finns det mango kvar? Före ett ord: fortfarande, bà còn khỏe, mormor är fortfarande pigg.' }],
+  ]),
+  ...G('market', 'phrase', null, fixed([
+    ['bao nhiêu tiền?', 'hur mycket kostar det?', { p: 1, note: 'I söder ofta kort: Nhiêu? Pekar du på något: Cái này bao nhiêu?' }],
+    ['bớt chút được không?', 'kan du gå ner lite?', { p: 1, note: `Le när du frågar. Till en äldre försäljare: Bớt chút được không ${A.youF}?` }],
+    ['mắc quá!', 'vad dyrt!', { p: 2, note: 'Sägs vänligt när man prutar, och sedan ett lägre bud.' }],
+    ['bao nhiêu một ký?', 'hur mycket kostar ett kilo?', { p: 2, note: 'Frukt och grönsaker säljs per ký, kilo.' }],
+    ['lấy cái này', 'jag tar den här', { p: 2, note: 'Också: lấy hai cái, jag tar två.' }],
+  ])),
+
+  // ---------- the countryside ----------
+  // quê is where the family comes from: for many Saigon families a village in the Mekong
+  // Delta, miền Tây, among rivers, canals, rice fields and fruit gardens. Animals and rivers are
+  // counted with con.
+  ...G('countryside', 'noun', null, [
+    ['quê', 'hembygd', en({ p: 1, gloss: 'hembygd, landet', pl: 'hembygder', pld: 'hembygderna', note: 'Där familjen kommer ifrån: về quê, åka hem till landet. Quê ở đâu? Var kommer familjen ifrån? Säg inte nhà quê om någon: det betyder lantis.' })],
+    ['sông', 'flod', en({ p: 2, cl: 'con', pl: 'floder', pld: 'floderna', note: 'Floder räknas med con, som djuren: con sông. I Mekongdeltat bor man längs floderna och kanalerna.' })],
+    ['ruộng', 'risfält', ett({ p: 2, gloss: 'risfält, åker', note: 'ruộng lúa: risfält.' })],
+    ['lúa', 'ris', ett({ p: 2, m: 1, gloss: 'ris (på fältet)', note: 'Ris har tre ord: lúa växer på fältet, gạo är det okokta riset och cơm det kokta.' })],
+    ['cây', 'träd', ett({ p: 2, gloss: 'träd, växt', note: 'cây dừa: kokospalm; cây xoài: mangoträd. cây är också klassordet för långa saker: cây dù.' })],
+    ['làng', 'by', en({ p: 2, pl: 'byar', pld: 'byarna', note: 'I söder säger man oftare xóm eller ấp om en by.' })],
+    ['cầu', 'bro', en({ p: 2, cl: 'cây', pl: 'broar', pld: 'broarna', note: 'Räknas med cây: cây cầu. cầu khỉ, apbron, är en smal bambubro över kanalerna.' })],
+    ['thành phố', 'stad', en({ p: 2, pl: 'städer', pld: 'städerna', note: 'Ở thành phố hay ở quê? I stan eller på landet? Saigon heter officiellt Thành phố Hồ Chí Minh.' })],
+    ['biển', 'hav', ett({ p: 2, note: 'đi biển: åka till havet, till stranden; tắm biển: bada i havet.' })],
+    ['xuồng', 'eka', en({ p: 3, cl: 'chiếc', note: 'Den lilla roddbåten i kanalerna; man ror stående.' })],
+    ['kênh', 'kanal', en({ p: 3, cl: 'con', pl: 'kanaler', pld: 'kanalerna', note: 'Deltat är fullt av kanaler. I söder uttalas och skrivs ordet ofta kinh.' })],
+    ['rạch', 'bäck', en({ p: 3, gloss: 'bäck, smal kanal', note: 'Söderns ord för de små vattendragen i deltat: kênh rạch, kanaler och bäckar.' })],
+    ['chợ nổi', 'flytande marknad', en({ p: 3, kind: 'town', prep: 'på', def: 'den flytande marknaden', pl: 'flytande marknader', pld: 'de flytande marknaderna', note: 'Man säljer från båtar tidigt på morgonen, som på Cái Răng i Cần Thơ; det som säljs hänger på en stång.' })],
+    ['cánh đồng', 'fält', ett({ p: 3, note: 'Det öppna fältet: cánh đồng lúa, risfälten så långt ögat når.' })],
+    ['hoa', 'blomma', en({ p: 3, note: 'hoa sen: lotus; hoa mai: den gula nyårsblomman.' })],
+    ['nông thôn', 'landsbygd', en({ p: 3, m: 1, note: 'Det formella ordet; i tal säger man oftare quê.' })],
+    ['đất', 'jord', en({ p: 3, m: 1, gloss: 'jord, mark', note: 'dưới đất: på marken. Deltats jord är bördig av flodens slam.' })],
+    ['bùn', 'lera', en({ p: 3, m: 1, note: 'Under regnperioden blir vägarna på landet lera.' })],
+    ['không khí', 'luft', en({ p: 3, m: 1, note: 'Ở quê không khí trong lành: på landet är luften frisk.' })],
+    ['bãi biển', 'strand', en({ p: 3, pl: 'stränder', pld: 'stränderna', note: 'Vũng Tàu, Mũi Né och Phú Quốc har söderns stränder.' })],
+    ['đảo', 'ö', en({ p: 3, pl: 'öar', pld: 'öarna', note: 'Phú Quốc är Vietnams största ö, långt i sydväst.' })],
+    ['núi', 'berg', ett({ p: 3, note: 'Södern är platt; berg finns först mot Đà Lạt och vid gränsen till Kambodja.' })],
+    ['lục bình', 'vattenhyacint', en({ p: 3, pl: 'vattenhyacinter', pld: 'vattenhyacinterna', note: 'Gröna öar med lila blommor som flyter nedför floderna i deltat.' })],
+  ]),
+  ...G('countryside', 'noun', 'ride', [
+    ['ghe', 'båt', en({ p: 2, cl: 'chiếc', north: 'thuyền', note: 'Söderns ord för båt; i norr thuyền. đi ghe: åka båt.' })],
+    ['phà', 'färja', en({ p: 3, cl: 'chiếc', note: 'Förr korsade man floderna i deltat med färja; nu finns det oftast broar.' })],
+  ]),
+  ...G('countryside', 'noun', 'city', [
+    ['miền Tây', 'Mekongdeltat', { p: 2, prop: 1, note: 'Ordagrant västern: söderns namn på Mekongdeltat. Från Saigon åker man xuống miền Tây, ner till deltat.' }],
+    ['Cần Thơ', 'Can Tho', { p: 3, prop: 1, note: 'Den största staden i Mekongdeltat, känd för den flytande marknaden.' }],
+  ]),
+  ...G('countryside', 'noun', 'animal', [
+    ['chó', 'hund', en({ p: 2, cl: 'con', note: 'Djur räknas med con: con chó. Nästan varje hus på landet har en hund som skäller på främlingar.' })],
+    ['gà', 'höna', en({ p: 2, cl: 'con', gloss: 'höna, tupp', note: 'Tuppen, gà trống, väcker byn före gryningen.' })],
+    ['heo', 'gris', en({ p: 2, cl: 'con', north: 'lợn', note: 'Söderns ord; i norr lợn.' })],
+    ['vịt', 'anka', en({ p: 2, cl: 'con', note: 'Ankflockar vallas ut på risfälten efter skörden.' })],
+    ['bò', 'ko', en({ p: 2, cl: 'con', note: 'bò är både ko och tjur: thịt bò, nötkött.' })],
+    ['trâu', 'vattenbuffel', en({ p: 3, cl: 'con', note: 'Förr drog den plogen på risfälten; nu gör traktorerna det mesta.' })],
+    ['mèo', 'katt', en({ p: 3, cl: 'con', pl: 'katter', pld: 'katterna', note: 'I den vietnamesiska zodiaken har katten harens plats.' })],
+    ['chim', 'fågel', en({ p: 3, cl: 'con', note: 'Fåglar i bur hänger ofta utanför husen. Ordet är också slang för snopp.' })],
+    ['rắn', 'orm', en({ p: 3, cl: 'con', note: 'Se var du går i det höga gräset.' })],
+  ]),
+  ...G('countryside', 'noun', 'job', [
+    ['nông dân', 'bonde', en({ p: 3, pl: 'bönder', pld: 'bönderna', note: 'De flesta på landet i deltat odlar ris eller frukt.' })],
+  ]),
+  ...G('countryside', 'verb', 'act', [
+    ['câu cá', 'fiska', { p: 2, vg: 1, note: 'Med spö, i kanalen eller i dammen bakom huset.' }],
+    ['bơi', 'simma', { p: 2, vg: 1, note: 'Biết bơi không? Kan du simma?' }],
+  ]),
+  // tắm sông is nothing to offer the elders (the want pattern asks them), so it has no kind.
+  ...G('countryside', 'verb', null, [
+    ['tắm sông', 'bada i floden', { p: 3, vg: 1, note: 'Barnen på landet badar i floden; vattnet är brunt av slam.' }],
+    ['trồng', 'odla', { p: 2, vg: 1, gloss: 'odla, plantera', note: 'trồng lúa: odla ris; trồng cây: plantera träd.' }],
+    ['gặt', 'skörda', { p: 3, vg: 1, note: 'gặt lúa: skörda ris. Deltat skördar två eller tre gånger om året.' }],
+    ['nuôi', 'föda upp', { p: 3, vf: ['föder', 'födde', 'fött'], gloss: 'föda upp, ha (djur)', note: 'nuôi heo: föda upp grisar; nuôi cá: odla fisk. nuôi är också att försörja: nuôi con, försörja barnen.' }],
+    ['làm ruộng', 'bruka jorden', { p: 3, vg: 1, note: 'Att odla ris på fälten, som de flesta i deltat levde förr.' }],
+    ['hái', 'plocka', { p: 3, vg: 1, note: 'hái trái cây: plocka frukt i trädgården.' }],
+    ['chèo xuồng', 'ro', { p: 3, vg: 3, note: 'chèo är att ro, xuồng den lilla båten.' }],
+  ]),
+  ...G('countryside', 'adv', null, [
+    ['dưới quê', 'på landet', { p: 2, note: 'Från Saigon ligger deltat dưới, nere, längre ner längs floden: về dưới quê, åka ner till landet.' }],
+  ]),
+
   // ---------- Sweden and me ----------
+  // What the relatives ask about: the cold and the snow, the dark winter and the light summer,
+  // how far it is, the pay and the taxes. country: Con ở Thụy Điển, Jag bor i Sverige.
   ...G('sweden', 'noun', 'country', [
     ['Thụy Điển', 'Sverige', { p: 1, prop: 1, ex: [cap(`${A.me} ở Thụy Điển.`), 'Jag bor i Sverige.'], note: `En svensk är người Thụy Điển: ${cap(`${A.me} là người Thụy Điển`)}.` }],
+    ['Việt Nam', 'Vietnam', { p: 1, prop: 1, note: 'I tal ofta bara Việt: người Việt, vietnames; tiếng Việt, vietnamesiska.' }],
+    ['châu Âu', 'Europa', { p: 2, prop: 1, note: 'châu är en världsdel: châu Á, Asien. Thụy Điển ở châu Âu: Sverige ligger i Europa.' }],
+    ['Mỹ', 'USA', { p: 2, prop: 1, note: 'Många familjer har släkt i USA: Việt kiều, utlandsvietnameser.' }],
+    ['Bắc Âu', 'Norden', { p: 3, prop: 1, note: 'Ordagrant norra Europa.' }],
+    ['Na Uy', 'Norge', { p: 3, prop: 1, note: 'Grannlandet i väster.' }],
+    ['Đan Mạch', 'Danmark', { p: 3, prop: 1, note: 'Grannlandet på andra sidan Öresund.' }],
+    ['Phần Lan', 'Finland', { p: 3, prop: 1, note: 'Grannlandet i öster.' }],
+    ['Đức', 'Tyskland', { p: 3, prop: 1, note: 'Đức är också ett vanligt mansnamn.' }],
+    ['Pháp', 'Frankrike', { p: 3, prop: 1, note: 'Många vietnamesiska ord kommer från franskan: cà phê, va li, ga.' }],
+    ['Úc', 'Australien', { p: 3, prop: 1, note: 'Ett land där många utlandsvietnameser bor.' }],
   ]),
+  ...G('sweden', 'noun', 'lang', [
+    ['tiếng Việt', 'vietnamesiska', en({ p: 1, m: 1, note: 'tiếng är språk. Tiếng Việt khó không? Är vietnamesiska svårt?' })],
+    ['tiếng Thụy Điển', 'svenska', en({ p: 2, m: 1, note: 'De vill gärna höra lite svenska: Nói thử tiếng Thụy Điển coi! Säg något på svenska!' })],
+    ['tiếng Anh', 'engelska', en({ p: 2, m: 1, note: 'Ungdomarna i städerna kan ofta lite engelska; de äldre sällan.' })],
+  ]),
+  ...G('sweden', 'noun', null, [
+    ['tuyết', 'snö', en({ p: 1, m: 1, note: 'Tuyết rơi: det snöar. Många i söder har aldrig sett snö, så visa gärna bilder.' })],
+    ['mùa đông', 'vinter', en({ p: 1, note: 'Mùa đông ở Thụy Điển lạnh lắm: vintern i Sverige är väldigt kall. Södra Vietnam har ingen vinter, bara regnperiod och torrperiod.' })],
+    ['mùa hè', 'sommar', en({ p: 2, def: 'sommaren', pl: 'somrar', pld: 'somrarna', note: 'På sommaren är dagarna långa och ljusa i Sverige.' })],
+    ['mùa xuân', 'vår', en({ p: 3, note: 'xuân hör ihop med Tết, vårens fest: chúc mừng xuân mới, gott nytt år.' })],
+    ['mùa thu', 'höst', en({ p: 3, note: 'I Sverige blir löven gula och röda.' })],
+    ['băng', 'is', en({ p: 3, m: 1, gloss: 'is (på sjön)', note: 'Hồ đóng băng: sjön fryser. Isen i glaset heter nước đá.' })],
+    ['áo khoác', 'jacka', en({ p: 2, kind: 'goods', cl: 'cái', note: 'På vintern behöver man en tjock jacka, áo khoác dày. I Vietnam har man en tunn på mopeden, mot solen.' })],
+    ['găng tay', 'vantar', { p: 3, m: 1, cl: 'đôi', svcl: 'ett par', gloss: 'vantar, handskar', def: 'vantarna', note: 'Ett par räknas med đôi: một đôi găng tay. På mopeden bär man dem mot solen.' }],
+    ['rừng', 'skog', en({ p: 3, note: 'Thụy Điển có nhiều rừng: Sverige har mycket skog.' })],
+    ['hồ', 'sjö', en({ p: 3, pl: 'sjöar', pld: 'sjöarna', note: 'Sverige har nästan hundratusen sjöar.' })],
+    ['thủ đô', 'huvudstad', en({ p: 3, pl: 'huvudstäder', pld: 'huvudstäderna', note: 'Thủ đô Thụy Điển là Stockholm. Vietnams huvudstad är Hà Nội.' })],
+    ['lệch múi giờ', 'jetlag', en({ p: 2, m: 1, def: 'jetlaggen', note: 'múi giờ är tidszon. Vietnam ligger fem eller sex timmar före Sverige, så de första dagarna vaknar man mitt i natten.' })],
+    ['lương', 'lön', en({ p: 2, pl: 'löner', pld: 'lönerna', note: 'Lương bao nhiêu? är en vanlig fråga, inte oartig. Ett bra svar: lương cao nhưng cái gì cũng mắc, lönen är hög men allt är dyrt.' })],
+    ['thuế', 'skatt', en({ p: 3, pl: 'skatter', pld: 'skatterna', note: 'Skatten i Sverige är hög; i gengäld är skolan gratis och vården billig.' })],
+    ['Zalo', 'Zalo', { p: 2, prop: 1, note: 'Appen som alla i Vietnam använder för meddelanden och samtal. Có Zalo không? Har du Zalo?' }],
+  ]),
+  // Swedish food the relatives may want to taste.
+  ...G('sweden', 'noun', 'food', [
+    ['cá hồi', 'lax', en({ p: 3, m: 1, note: 'Lax från Norge finns i Saigon också, men den är dyr.' })],
+    ['thịt viên', 'köttbullar', { p: 3, m: 1, def: 'köttbullarna', note: 'Svenska köttbullar, med potatis och lingonsylt.' }],
+    ['khoai tây', 'potatis', en({ p: 3, m: 1, note: 'Det svenska köket har potatis där det vietnamesiska har ris.' })],
+    ['phô mai', 'ost', en({ p: 3, m: 1, north: 'pho mát', note: 'Söderns ord, från franskans fromage; i norr pho mát.' })],
+    ['sô cô la', 'choklad', en({ p: 3, m: 1, note: 'En bra present att ta med från Sverige.' })],
+  ]),
+  ...G('sweden', 'adj', 'weather', [
+    ['tối', 'mörk', { p: 2, note: 'Trời tối: det är mörkt. På vintern blir det mörkt redan vid tre på eftermiddagen i Sverige.' }],
+    ['sáng', 'ljus', { p: 2, note: 'Trời sáng: det är ljust. På sommaren är det ljust till tio, elva på kvällen; längst i norr går solen inte ner alls. sáng är också morgon: buổi sáng.' }],
+  ]),
+  ...G('sweden', 'other', null, [
+    ['âm', 'minus', { p: 2, gloss: 'minus (om grader)', note: 'âm mười độ: minus tio grader. Det tror de knappt på. âm finns också i âm lịch, månkalendern.' }],
+  ]),
+  ...G('sweden', 'adv', null, [
+    ['bên đó', 'där borta', { p: 2, gloss: 'där borta (i Sverige)', note: 'Så talar släkten om Sverige: Bên đó lạnh không? Är det kallt där borta? I söder också bển. Vietnam är bên này, här.' }],
+  ]),
+  ...G('sweden', 'verb', null, [
+    ['bay', 'flyga', { p: 2, vf: ['flyger', 'flög', 'flugit'], note: 'Bay mấy tiếng? Hur många timmar flyger man? Från Sverige ungefär femton timmar, med ett byte.' }],
+    ['sinh ra', 'födas', { p: 2, vf: ['föds', 'föddes', 'fötts'], gloss: 'födas, vara född', nc: 1, ex: [cap(`${A.me} sinh ra ở Thụy Điển.`), 'Jag är född i Sverige.'] }],
+    ['gọi video', 'ringa videosamtal', { p: 2, vg: 2, note: 'Så håller familjerna kontakten mellan Sverige och Vietnam, oftast på Zalo.' }],
+    ['lớn lên', 'växa upp', { p: 3, vf: ['växer', 'växte', 'vuxit'], note: `${cap(`${A.me} lớn lên ở …`)}: jag växte upp i …` }],
+    ['trượt tuyết', 'åka skidor', { p: 3, kind: 'act', vf: ['åker', 'åkte', 'åkt'], note: 'trượt är att glida.' }],
+    ['nhắn tin', 'skicka meddelande', { p: 3, vg: 1, gloss: 'skicka meddelande, sms:a', note: 'tin nhắn: meddelandet.' }],
+    ['ly dị', 'skilja sig', { p: 3, vf: ['skiljer', 'skilde', 'skilt'], note: 'Skilsmässor är vanligare i Sverige; gäller det din familj kan du säga det rakt och lugnt.' }],
+    ['sống chung', 'bo ihop', { p: 3, vg: 3, gloss: 'bo ihop (som sambo)', note: 'Att bo ihop utan att gifta sig är vanligt i Sverige, men ovanligt för de äldre i Vietnam.' }],
+  ]),
+
+  // ---------- work and school ----------
+  // job: professions, the commonest in Sweden first. Each fits both Con làm … and Con là …;
+  // Swedish says them without an article, so a pattern takes the bare {w}: Con làm kỹ sư, Jag
+  // är ingenjör.
+  ...G('work', 'noun', 'job', [
+    ['kỹ sư', 'ingenjör', en({ p: 2, note: `làm, arbeta, kommer före yrket: ${cap(`${A.me} làm kỹ sư`)}, jag är ingenjör. Också: ${cap(`${A.me} là kỹ sư`)}.` })],
+    ['giáo viên', 'lärare', en({ p: 2, note: 'I tal ofta thầy giáo (en man) och cô giáo (en kvinna); eleverna säger thầy och cô till lärarna.' })],
+    ['y tá', 'sjuksköterska', en({ p: 2, note: 'Också điều dưỡng.' })],
+    ['lập trình viên', 'programmerare', en({ p: 2, gloss: 'programmerare, utvecklare', note: 'lập trình: programmera. viên står efter många yrken och betyder medlem: nhân viên, anställd.' })],
+    ['nhân viên văn phòng', 'kontorsanställd', en({ p: 2, def: 'den kontorsanställda', pl: 'kontorsanställda', pld: 'de kontorsanställda', note: 'nhân viên: anställd; văn phòng: kontor.' })],
+    ['kế toán', 'ekonom', en({ p: 3, gloss: 'ekonom, redovisare', pl: 'ekonomer', pld: 'ekonomerna', note: 'kế toán är också bokföringen.' })],
+    ['nhân viên bán hàng', 'säljare', en({ p: 3, gloss: 'säljare, butiksbiträde', note: 'bán hàng: sälja varor.' })],
+    ['tài xế', 'chaufför', en({ p: 3, gloss: 'chaufför, förare', note: 'Söderns ord för förare: tài xế xe buýt, busschaufför; tài xế Grab.' })],
+    ['đầu bếp', 'kock', en({ p: 3, note: 'bếp är köket: nhà bếp.' })],
+    ['thợ điện', 'elektriker', en({ p: 3, pl: 'elektriker', pld: 'elektrikerna', note: 'thợ är hantverkare: thợ điện, thợ mộc, thợ sửa xe.' })],
+    ['thợ mộc', 'snickare', en({ p: 3, note: 'mộc är trä.' })],
+    ['thợ sửa xe', 'mekaniker', en({ p: 3, pl: 'mekaniker', pld: 'mekanikerna', note: 'sửa är laga: sửa xe, laga mopeden. Verkstäderna finns på varje gata.' })],
+    ['thợ hồ', 'byggarbetare', en({ p: 3, north: 'thợ xây', note: 'Söderns ord; i norr thợ xây.' })],
+    ['công nhân', 'fabriksarbetare', en({ p: 3, gloss: 'arbetare (i fabrik)', note: 'Runt Saigon finns stora fabriker; många kommer från landet för att jobba där.' })],
+    ['cảnh sát', 'polis', en({ p: 3, pl: 'poliser', pld: 'poliserna', note: 'Vietnams polis heter oftast công an; trafikpolisen cảnh sát giao thông.' })],
+    ['luật sư', 'advokat', en({ p: 3, pl: 'advokater', pld: 'advokaterna', note: 'luật är lag.' })],
+    ['nha sĩ', 'tandläkare', en({ p: 3, note: 'Tandvård är billig i Vietnam; en del utlandsvietnameser lagar tänderna där.' })],
+    ['giáo viên mầm non', 'förskollärare', en({ p: 3, note: 'mầm non är förskola, ordagrant unga skott.' })],
+    ['thợ hớt tóc', 'frisör', en({ p: 3, note: 'hớt tóc är söderns ord för att klippa håret; cắt tóc betyder detsamma.' })],
+    ['nhà báo', 'journalist', en({ p: 3, note: 'báo är tidning: đọc báo, läsa tidningen.' })],
+    ['kiến trúc sư', 'arkitekt', en({ p: 3, pl: 'arkitekter', pld: 'arkitekterna', note: 'sư står efter yrken med lång utbildning: kỹ sư, luật sư, kiến trúc sư.' })],
+    ['giám đốc', 'direktör', en({ p: 3, gloss: 'direktör, vd', note: 'Chefen för ett företag; den närmaste chefen kallas sếp.' })],
+  ]),
+  // Students are not professions: Con là sinh viên, never Con làm sinh viên.
+  ...G('work', 'noun', null, [
+    ['sinh viên', 'student', en({ p: 2, note: `Den som läser på universitetet: ${cap(`${A.me} là sinh viên`)}, jag är student. Barn i skolan är học sinh.` })],
+    ['học sinh', 'elev', en({ p: 3, pl: 'elever', pld: 'eleverna', note: 'Skoleleverna bär ofta uniform: vit skjorta, áo trắng.' })],
+  ]),
+  ...G('work', 'noun', 'town', [
+    ['trường', 'skola', en({ p: 2, note: 'Också trường học. đi học: gå i skolan.' })],
+    ['đại học', 'universitet', ett({ p: 2, prep: 'på', note: 'học đại học: läsa på universitetet. I Sverige är utbildningen gratis.' })],
+  ]),
+  ...G('work', 'noun', null, [
+    ['công việc', 'arbete', ett({ p: 1, gloss: 'arbete, jobb', note: 'Công việc sao rồi? Hur går det på jobbet? Om ditt yrke frågar de: làm nghề gì?' })],
+    ['nghề', 'yrke', ett({ p: 2, note: 'Nghề gì? Vilket yrke? nghề nghiệp: yrke, sysselsättning.' })],
+    ['công ty', 'företag', ett({ p: 2, note: 'làm ở công ty: jobba på ett företag; công ty lớn: ett stort företag.' })],
+    ['văn phòng', 'kontor', ett({ p: 2, note: 'làm văn phòng: jobba på kontor.' })],
+    ['sếp', 'chef', en({ p: 2, pl: 'chefer', pld: 'cheferna', note: 'Från franskans chef.' })],
+    ['nghỉ phép', 'semester', en({ p: 2, gloss: 'semester, ledighet', note: 'Svenskar har fem veckors semester om året; det imponerar.' })],
+    ['máy tính', 'dator', en({ p: 2, cl: 'cái', note: 'Också miniräknare. máy är maskin: máy bay, máy lạnh.' })],
+    ['đồng nghiệp', 'kollega', en({ p: 3, note: 'đồng: samma; nghiệp: yrke.' })],
+    ['lớp', 'klass', en({ p: 3, pl: 'klasser', pld: 'klasserna', note: 'Barnen får frågan: học lớp mấy? Vilken klass går du i?' })],
+  ]),
+  ...G('work', 'verb', null, [
+    ['đi làm', 'gå till jobbet', { p: 1, vf: ['går', 'gick', 'gått'], gloss: 'gå till jobbet, jobba', ex: [cap(`mai ${A.me} phải đi làm.`), 'I morgon måste jag jobba.'] }],
+    ['làm việc', 'arbeta', { p: 2, vg: 1, note: `Ofta bara làm: ${cap(`${A.me} làm ở đâu?`)} Var jobbar du?` }],
+    ['đi học', 'gå i skolan', { p: 2, vf: ['går', 'gick', 'gått'], gloss: 'gå i skolan, plugga', note: `En vanlig fråga: ${cap(`${A.me} đi học hay đi làm?`)} Pluggar du eller jobbar du?` }],
+    ['nghỉ hưu', 'gå i pension', { p: 3, vf: ['går', 'gick', 'gått'], note: `Om dina föräldrar: ba má ${A.me} nghỉ hưu rồi, mina föräldrar är pensionärer. Också về hưu.` }],
+    ['họp', 'ha möte', { p: 3, vf: ['har', 'hade', 'haft'], note: 'cuộc họp: mötet.' }],
+    ['tăng ca', 'jobba övertid', { p: 3, vg: 1, note: 'Vanligt i fabrikerna, där många jobbar sex dagar i veckan.' }],
+    ['xin việc', 'söka jobb', { p: 3, vg: 2, note: 'xin är att be om: xin việc, be om arbete.' }],
+    ['kinh doanh', 'driva företag', { p: 3, vf: ['driver', 'drev', 'drivit'], gloss: 'driva företag, göra affärer', note: 'Många familjer har ett eget litet företag: en butik, ett kafé, ett matställe.' }],
+    ['thi', 'skriva prov', { p: 3, vf: ['skriver', 'skrev', 'skrivit'], gloss: 'skriva prov, tenta', note: 'thi đại học: inträdesprovet till universitetet, en stor sak för familjen.' }],
+    ['tốt nghiệp', 'ta examen', { p: 3, kind: 'done', vf: ['tar', 'tog', 'tagit'] }],
+  ]),
+  ...G('work', 'adj', null, [
+    ['thất nghiệp', 'arbetslös', { p: 3, note: 'thất är att förlora, nghiệp yrke.' }],
+  ]),
+  ...G('work', 'phrase', null, fixed([
+    ['làm nghề gì?', 'vad jobbar du med?', { p: 1, note: `De frågar: ${cap(`${A.me} làm nghề gì?`)} Svara: ${cap(`${A.me} làm kỹ sư`)}, jag är ingenjör.` }],
+  ])),
 ];

@@ -15,9 +15,11 @@ import { turkishWords } from './turkish.js';
 // Northern words with a different Southern word (the South says ly, muỗng, chén, heo, bắp,
 // thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây; đó, nha, chụp hình, vậy hả; chiên,
 // đậu hũ, chả lụa, bột ngọt, dưa leo, xà bông, máy lạnh, thắp nhang, đám hỏi, lì xì; ngàn, dơ,
-// trễ, nhà thuốc). sắn stays out: in the South củ sắn is jicama, and bột sắn dây is said
-// everywhere. ốm must never be here: in the South it means thin (the North's gầy), while the
-// North uses it for ill (the South's bệnh).
+// trễ, nhà thuốc; quẹo, kẹt xe, bóp kèn, mắc, khuyến mãi, áo thun, kính mát, phô mai).
+// sắn stays out: in the South củ sắn is jicama, and bột sắn dây is said everywhere. ốm must
+// never be here: in the South it means thin (the North's gầy), while the North uses it for ill
+// (the South's bệnh). đắt is here because the South says mắc; it lives on in the South only in
+// set phrases such as đắt hàng (selling well), which no word uses.
 // They may appear only in a word's `north` and in notes. Later content tasks add the cases
 // they meet.
 const NORTH_ONLY = [
@@ -26,6 +28,7 @@ const NORTH_ONLY = [
   'rán', 'đậu phụ', 'giò lụa', 'mì chính', 'dưa chuột', 'xà phòng', 'điều hòa', 'thắp hương',
   'ăn hỏi', 'tiền mừng tuổi',
   'nghìn', 'bẩn', 'muộn', 'hiệu thuốc',
+  'rẽ', 'tắc đường', 'bấm còi', 'đắt', 'khuyến mại', 'áo phông', 'kính râm', 'pho mát',
 ];
 // Never said to an older relative.
 const ELDER_FORBIDDEN = ['tôi', 'bạn', 'tao', 'mày'];
@@ -87,8 +90,9 @@ const LETTERS = new Set([...'bcdđghklmnpqrstvx', ...[...'aăâeêioôơuưy'].f
 const NOT_A_LETTER = /[\s\d.,!?…:;'"()\-–_/%]/u;
 const foreign = (s) => [...s].filter((c) => !LETTERS.has(c.toLocaleLowerCase('vi')) && !NOT_A_LETTER.test(c));
 // Loanwords everyone in Vietnam says and spells this way, though they need f, j, w or z.
-// Each one is listed here on purpose; anything else with those letters is a mistake.
-const LOANWORDS = ['wifi'];
+// Each one is listed here on purpose; anything else with those letters is a mistake. Zalo is
+// the app the families call and write in.
+const LOANWORDS = ['wifi', 'Zalo'];
 const withoutLoanwords = (s) => String(s).replace(new RegExp(`(?<![\\p{L}])(?:${LOANWORDS.join('|')})(?![\\p{L}])`, 'giu'), ' ');
 const foreignIn = (s) => foreign(withoutLoanwords(s));
 
@@ -99,8 +103,9 @@ test('the letter check knows Vietnamese from Swedish and Turkish', () => {
 });
 
 test('the letter check lets the listed loanwords through, and nothing else', () => {
-  assert.deepEqual(foreignIn('Mật khẩu wifi là gì ạ? Có Wifi không?'), []);
-  assert.deepEqual(foreignIn('Con xài Zalo.'), ['Z'], 'Zalo is not listed');
+  assert.deepEqual(foreignIn('Mật khẩu wifi là gì ạ? Có Wifi không? Có Zalo không?'), []);
+  assert.deepEqual(foreignIn('Một, hai, ba, zô!'), ['z'], 'zô is not listed: the South writes dô');
+  assert.deepEqual(foreignIn('Con xài Facebook.'), ['F'], 'Facebook is not listed');
   assert.deepEqual(foreignIn('wifiz'), ['w', 'f', 'z'], 'only the whole word');
 });
 
@@ -248,8 +253,9 @@ test('no two words share a Swedish label', () => {
 
 // Ids are topic:vi, so the same spelling in two topics makes two cards with the same front.
 // Only real homonyms may do that: the numbers and the birth-order names (ba is also pappa,
-// năm also a year), không (not; zero), cổ (hon; neck) and thơm (pineapple; fragrant).
-const HOMONYMS = ['ba', 'hai', 'tư', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'không', 'cổ', 'thơm'];
+// năm also a year), không (not; zero), cổ (hon; neck), thơm (pineapple; fragrant) and đường
+// (sugar at the table; the road in travel).
+const HOMONYMS = ['ba', 'hai', 'tư', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'không', 'cổ', 'thơm', 'đường'];
 
 test('a Vietnamese spelling belongs to one topic, apart from the listed homonyms', () => {
   const topics = new Map();
@@ -379,16 +385,21 @@ const MIN_WORDS = {
   food: 70, drinks: 30, meal: 40, home: 60, occasions: 45,
   // Task 9: at least 230 together
   describe: 60, body: 45, feelings: 25, time: 60, numbers: 33, weather: 27,
+  // Task 10: at least 230 together
+  travel: 55, market: 45, countryside: 42, sweden: 40, work: 42,
 };
 const BATCHES = [
   { task: 7, topics: ['phrases', 'family', 'people', 'basics', 'actions'], min: 250 },
   { task: 8, topics: ['food', 'drinks', 'meal', 'home', 'occasions'], min: 240 },
   { task: 9, topics: ['describe', 'body', 'feelings', 'time', 'numbers', 'weather'], min: 230 },
+  { task: 10, topics: ['travel', 'market', 'countryside', 'sweden', 'work'], min: 230 },
 ];
 // After Task 7: 314 in its five topics + 16 seed words elsewhere = 330.
 // After Task 8: about 590 (the 11 seed words of food, drinks and meal are now part of Task 8).
 // After Task 9: 884 (298 in its six topics, including the 4 seed words of describe).
-const MIN_TOTAL = 860;
+// After Task 10: about 1 130 (the five topics, including the seed word Thụy Điển). The spec
+// asks for at least 950.
+const MIN_TOTAL = 1100;
 
 const countIn = (cat) => WORDS.filter((w) => w.cat === cat).length;
 
@@ -579,6 +590,94 @@ test('spot checks: describing words, the body, time and numbers', () => {
   // Classifiers.
   assert.equal(viForm(word('body:muỗi'), 'mot'), 'một con muỗi');
   assert.equal(viForm(word('weather:dù'), 'cl'), 'cây dù');
+});
+
+test('getting around, the market, the countryside, Sweden and work: the words a visit needs', () => {
+  const need = {
+    travel: [
+      'xe', 'xe máy', 'xe ôm', 'Grab', 'xe buýt', 'taxi', 'xe hơi', 'máy bay', 'sân bay', 'bến xe', 'đường', 'quẹo',
+      'quẹo trái', 'quẹo phải', 'đi thẳng', 'dừng ở đây', 'nón bảo hiểm', 'nón', 'kẹt xe', 'vé', 'hộ chiếu', 'địa chỉ',
+      'bao xa?', 'Sài Gòn',
+    ],
+    market: [
+      'tiền', 'đồng', 'bao nhiêu tiền?', 'mắc', 'rẻ', 'mắc quá!', 'bớt', 'bớt chút được không?', 'trả giá', 'giá', 'chợ',
+      'siêu thị', 'tiệm', 'tiền mặt', 'tiền lẻ', 'đổi tiền', 'ngân hàng', 'chục ngàn', 'trăm ngàn',
+    ],
+    countryside: ['quê', 'dưới quê', 'miền Tây', 'sông', 'ruộng', 'lúa', 'ghe', 'cầu', 'chợ nổi', 'làng', 'gà', 'heo', 'chó', 'vịt'],
+    sweden: [
+      'Thụy Điển', 'Việt Nam', 'tuyết', 'mùa đông', 'mùa hè', 'tối', 'sáng', 'âm', 'bay', 'lương', 'thuế', 'bên đó',
+      'tiếng Việt', 'tiếng Thụy Điển', 'Zalo',
+    ],
+    work: ['công việc', 'làm nghề gì?', 'đi làm', 'nghề', 'công ty', 'kỹ sư', 'giáo viên', 'y tá', 'sinh viên', 'trường', 'đại học'],
+  };
+  const missing = Object.entries(need).flatMap(([cat, list]) => list.filter((vi) => !viIn(cat).has(vi)).map((vi) => `${cat}:${vi}`));
+  assert.deepEqual(missing, []);
+  // The cold in Sweden is describe:lạnh, and the doctor body:bác sĩ: no second spelling.
+  assert.ok(viIn('describe').has('lạnh') && !viIn('sweden').has('lạnh'));
+  assert.ok(viIn('body').has('bác sĩ') && !viIn('work').has('bác sĩ'));
+});
+
+test('spot checks: getting around, money, the countryside, Sweden and jobs', () => {
+  // The patterns there are already.
+  assert.deepEqual(render('want', 0, 0, 'travel:đi du lịch'), ['Con muốn đi du lịch.', 'Jag vill resa.']);
+  assert.deepEqual(render('want', 0, 2, 'countryside:câu cá'), ['Cô chú muốn câu cá không ạ?', 'Vill ni fiska?']);
+  assert.deepEqual(render('eaten', 2, 0, 'market:đổi tiền'), ['Con đổi tiền chưa?', 'Har du växlat pengar?']);
+  assert.deepEqual(render('eaten', 2, 1, 'travel:đổ xăng'), ['Dạ, con đổ xăng rồi ạ.', 'Ja, jag har tankat.']);
+  assert.deepEqual(render('like', 0, 0, 'sweden:cá hồi'), ['Con thích cá hồi.', 'Jag tycker om lax.']);
+  // What a later pattern will say with the new kinds.
+  const say = (vi, sv, id) => {
+    const r = fill({ vi, sv }, word(id));
+    return [r.vi, r.sv];
+  };
+  // A profession takes no article in Swedish: the bare {w}.
+  const jobs = WORDS.filter((w) => fits('noun:job', w));
+  assert.ok(jobs.length >= 20, `${jobs.length} jobs`);
+  assert.deepEqual(jobs.filter((w) => w.m || w.prop || /^(en|ett) /.test(w.sv)).map((w) => w.id), []);
+  assert.deepEqual(say(`${A.me} làm {w}.`, 'Jag är {w}.', 'work:kỹ sư'), ['Con làm kỹ sư.', 'Jag är ingenjör.']);
+  assert.deepEqual(say(`${A.me} làm {w}.`, 'Jag jobbar som {w}.', 'work:giáo viên'), ['Con làm giáo viên.', 'Jag jobbar som lärare.']);
+  assert.deepEqual(say(`${A.me} là {w}.`, 'Jag är {w}.', 'body:bác sĩ'), ['Con là bác sĩ.', 'Jag är läkare.']);
+  assert.deepEqual(say(`${A.me} là {w}.`, 'Jag är {w}.', 'countryside:nông dân'), ['Con là nông dân.', 'Jag är bonde.']);
+  for (const id of ['work:sinh viên', 'work:học sinh']) {
+    assert.ok(!fits('noun:job', word(id)), `${id}: a student says Con là sinh viên, never Con làm sinh viên`);
+  }
+  assert.ok(!wordsFor('want').includes(word('countryside:tắm sông')), 'nobody asks the elders "Cô chú muốn tắm sông không ạ?"');
+  // What you travel by is bare too; places, countries and cities.
+  assert.deepEqual(say(`${A.me} đi {w}.`, 'Jag åker {w}.', 'travel:xe buýt'), ['Con đi xe buýt.', 'Jag åker buss.']);
+  assert.deepEqual(say(`${A.me} đi {w}.`, 'Jag åker {w}.', 'travel:xe máy'), ['Con đi xe máy.', 'Jag åker moped.']);
+  assert.deepEqual(say(`${A.me} đi {w}.`, 'Jag åker {w}.', 'travel:Grab'), ['Con đi Grab.', 'Jag åker Grab.']);
+  assert.deepEqual(say('{w} ở đâu ạ?', 'Var är {w:def}?', 'travel:sân bay'), ['Sân bay ở đâu ạ?', 'Var är flygplatsen?']);
+  assert.deepEqual(say(`${A.me} ở {w}.`, 'Jag bor i {w}.', 'sweden:Thụy Điển'), ['Con ở Thụy Điển.', 'Jag bor i Sverige.']);
+  assert.deepEqual(say(`quê ${A.me} ở {w}.`, 'Min familj kommer från {w}.', 'countryside:miền Tây'), ['Quê con ở miền Tây.', 'Min familj kommer från Mekongdeltat.']);
+  assert.deepEqual(['at', 'to'].map((f) => svForm(word('market:chợ'), f)), ['på marknaden', 'till marknaden']);
+  assert.equal(svForm(word('market:cây ATM'), 'at'), 'vid bankomaten');
+  assert.equal(svForm(word('work:đại học'), 'at'), 'på universitetet');
+  // Swedish forms the engine would get wrong.
+  const pl = { 'travel:xe máy': 'mopeder', 'travel:sân bay': 'flygplatser', 'market:chợ': 'marknader', 'market:bóp': 'plånböcker',
+    'countryside:cầu': 'broar', 'countryside:làng': 'byar', 'countryside:đảo': 'öar', 'countryside:thành phố': 'städer',
+    'countryside:nông dân': 'bönder', 'countryside:mèo': 'katter', 'sweden:mùa hè': 'somrar', 'work:cảnh sát': 'poliser',
+    'work:thợ điện': 'elektriker', 'work:học sinh': 'elever' };
+  assert.deepEqual(Object.keys(pl).map((id) => svForm(word(id), 'pl')), Object.values(pl));
+  assert.deepEqual(['def', 'pl', 'pld'].map((f) => svForm(word('market:đồng'), f)), ['dongen', 'dong', 'dongen']);
+  assert.deepEqual(['t', 'a', 'komp'].map((f) => svForm(word('market:mắc'), f)), ['dyrt', 'dyra', 'dyrare']);
+  assert.deepEqual(['t', 'a'].map((f) => svForm(word('sweden:tối'), f)), ['mörkt', 'mörka']);
+  assert.equal(svForm(word('sweden:lệch múi giờ'), 'def'), 'jetlaggen');
+  // The South and the North.
+  const norths = { 'market:mắc': 'đắt', 'travel:quẹo': 'rẽ', 'travel:kẹt xe': 'tắc đường', 'travel:bóp kèn': 'bấm còi',
+    'travel:xe hơi': 'ô tô', 'travel:xe lửa': 'tàu hỏa', 'travel:nón': 'mũ', 'travel:nón bảo hiểm': 'mũ bảo hiểm',
+    'market:khuyến mãi': 'khuyến mại', 'market:áo thun': 'áo phông', 'market:kính mát': 'kính râm', 'market:bóp': 'ví',
+    'countryside:heo': 'lợn', 'countryside:ghe': 'thuyền', 'sweden:phô mai': 'pho mát' };
+  assert.deepEqual(Object.keys(norths).map((id) => word(id).north), Object.values(norths));
+  // đường is the road here and the sugar at the table; each note says so.
+  assert.match(word('travel:đường').note, /socker/);
+  assert.match(word('meal:đường').note, /väg/);
+  // Classifiers: vehicles take chiếc, rivers and animals con, bridges cây.
+  assert.equal(viForm(word('travel:xe máy'), 'mot'), 'một chiếc xe máy');
+  assert.equal(viForm(word('countryside:sông'), 'cl'), 'con sông');
+  assert.equal(viForm(word('countryside:cầu'), 'cl'), 'cây cầu');
+  assert.equal(viForm(word('countryside:gà'), 'mot'), 'một con gà');
+  // Money in thousands, and the slang.
+  assert.match(word('market:chục ngàn').note, /năm chục/);
+  assert.match(word('market:xị').gloss, /100 000/);
 });
 
 test('the seed covers the visit: at least 8 topics and the first six patterns', () => {
