@@ -5,8 +5,10 @@
 //       nouns   food, drink, table (things on the table, and what you ask for at a meal:
 //               chén, nước mắm, nước đá), elder (older relatives you greet: Con chào dì ạ),
 //               parent (ba, má), kin (the other relatives and the in-laws: anh, em, con, cháu,
-//               vợ), person (people outside the family), country (countries and parts of the
-//               world: Con ở Thụy Điển, Jag bor i Sverige), city (cities and regions in
+//               vợ), sib (brothers, sisters, sons and daughters, counted with their classifier:
+//               Con có một đứa em gái, Jag har en lillasyster), person (people outside the
+//               family), country (countries and parts of the world: Con ở Thụy Điển, Jag bor
+//               i Sverige), city (cities and regions in
 //               Vietnam: Sài Gòn, miền Tây), place (rooms and places in and around the house:
 //               nhà vệ sinh, nhà bếp), thing (what a guest may ask for or look for in the
 //               house: khăn tắm, mền, quạt), town (places in town and in the country you go to
@@ -20,10 +22,14 @@
 //               month, daytime (buổi sáng …), period (ngày, tuần, tháng, năm), unit (what time
 //               is counted in: phút)
 //       verbs   act (everyday things you want to do or offer: ăn, ngủ, đi), done (what you may
-//               have done already: ăn, tắm, dậy)
+//               have done already: ăn, tắm, dậy), go (where you are off to: Con đi chợ nha, Nu
+//               ska jag handla), chore (housework a guest offers to do: Để con rửa chén cho, Låt
+//               mig diska), hobby (what you like doing: Con thích câu cá, Jag tycker om att fiska)
 //       adjs    taste (food), weather (also light and dark: sáng, tối), feel (how someone feels
-//               or is right now: mệt, vui, bận), trait (people's looks and character: cao, trẻ,
-//               hiền), desc (things, places and prices: lớn, mới, sạch, mắc), color
+//               or is right now, also hungry, full or drunk: mệt, vui, bận, đói bụng; Con mệt
+//               quá, Jag är så trött), health (bệnh, khỏe: never "Jag är så frisk"), trait
+//               (people's looks and character: cao, trẻ, hiền), desc (things, places and prices:
+//               lớn, mới, sạch, mắc), color
 //       advs    time (when: hôm nay); past (hôm qua) or future (ngày mai) says which way
 //       other   num (the numbers)
 //       Kinds no pattern uses yet go with their own example or a note.
@@ -118,7 +124,7 @@ export const WORDS = [
     ['được rồi', 'okej', { p: 1, gloss: 'okej, det blir bra' }],
     ['không biết', 'jag vet inte', { p: 1, note: `Till äldre: Dạ, ${A.me} không biết ạ.` }],
     ['chờ một chút', 'vänta lite', { p: 2, note: 'Också chờ chút xíu. đợi betyder detsamma som chờ.' }],
-    ['chúc ngủ ngon', 'god natt', { p: 1, note: `Till äldre: ${cap(`${A.me} chúc ${A.you} ngủ ngon ạ`)}.` }],
+    ['chúc ngủ ngon', 'god natt', { p: 1, note: `Mest i skrift och till jämnåriga. Till äldre säger man i söder hellre att man går och lägger sig: ${cap(`${A.me} đi ngủ nha ${A.you}`)}. Till din flickvän: Ngủ ngon nha em.` }],
     ['chúc mừng năm mới', 'gott nytt år', { p: 1, note: `Hälsningen till Tết, det vietnamesiska nyåret. Till äldre önskar man också god hälsa: ${cap(`${A.me} chúc ${A.you} năm mới mạnh khỏe ạ`)}.` }],
     ['xin chào', 'hej', { p: 2, gloss: 'hej (formellt)', note: `Formellt, som i en lärobok. Till släktingar säger du ${cap(`${A.me} chào ${A.you} ạ`)}.` }],
     ['ừ', 'ja', { p: 2, gloss: 'ja (till yngre)', note: 'Så svarar äldre dig, och så svarar du din flickvän eller yngre kusiner. Till äldre säger du alltid dạ.' }],
@@ -132,7 +138,7 @@ export const WORDS = [
     ['vậy hả?', 'jaså?', { p: 2, north: 'thế à?', note: 'Söderns sätt att visa att du lyssnar.' }],
     ['thiệt hả?', 'verkligen?', { p: 2, north: 'thật à?', note: 'thiệt är söderns uttal av thật, sant. Också thật hả?' }],
     ['trời ơi!', 'herregud!', { p: 2, gloss: 'herregud!, oj då!', note: 'Hörs hela tiden, av glädje som av förtret.' }],
-    ['giỏi quá!', 'vad duktig!', { p: 2, note: `Det säger de när du pratar vietnamesiska. Svara blygsamt: Dạ, ${A.me} nói chưa giỏi ạ.` }],
+    ['giỏi quá!', 'vad duktig!', { p: 2, note: `Det säger de när du pratar vietnamesiska. Svara blygsamt: Dạ, ${A.me} mới học thôi ạ.` }],
     ['đẹp quá!', 'vad vackert!', { p: 2 }],
     ['dễ thương quá!', 'vad gulligt!', { p: 2, gloss: 'vad gulligt!, vad söt!', note: 'dễ thương, gullig och söt, är ett av söderns favoritord, om barn som om vuxna.' }],
     ['vui quá!', 'vad roligt!', { p: 2 }],
@@ -182,12 +188,12 @@ export const WORDS = [
     ['con', 'barn', ett({ p: 1, gloss: 'barn (ens eget)', cl: 'đứa', note: `Ens eget barn. Barn räknas med đứa: hai đứa con, två barn. Med äldre kallar du dig själv ${A.me}, som deras barn.` })],
     ['cháu', 'barnbarn', ett({ p: 1, gloss: 'barnbarn, syskonbarn', cl: 'đứa', note: 'Barnbarn och syskonbarn. Med hennes ông och bà kan du kalla dig cháu.' })],
     ['anh chị em', 'syskon', ett({ p: 1, note: `En vanlig fråga: ${cap(`${A.me} có mấy anh chị em?`)} Hur många syskon har du?` })],
-    ['anh trai', 'storebror', en({ p: 2, cl: 'người', def: 'storebrodern', pl: 'storebröder', pld: 'storebröderna', note: 'trai är man: en bror, inte en kusin.' })],
-    ['chị gái', 'storasyster', en({ p: 2, cl: 'người', note: 'gái är kvinna: en syster, inte en kusin.' })],
-    ['em trai', 'lillebror', en({ p: 2, cl: 'đứa', def: 'lillebrodern', pl: 'lillebröder', pld: 'lillebröderna', note: 'Yngre bror.' })],
-    ['em gái', 'lillasyster', en({ p: 2, cl: 'đứa', note: 'Yngre syster.' })],
-    ['con trai', 'son', en({ p: 2, cl: 'đứa', pl: 'söner', pld: 'sönerna', note: 'Son. Också pojke eller kille i allmänhet.' })],
-    ['con gái', 'dotter', en({ p: 2, cl: 'đứa', pl: 'döttrar', pld: 'döttrarna', note: 'Dotter. Också flicka eller tjej i allmänhet.' })],
+    ['anh trai', 'storebror', en({ p: 2, kind: 'kin|sib', cl: 'người', def: 'storebrodern', pl: 'storebröder', pld: 'storebröderna', note: 'trai är man: en bror, inte en kusin.' })],
+    ['chị gái', 'storasyster', en({ p: 2, kind: 'kin|sib', cl: 'người', note: 'gái är kvinna: en syster, inte en kusin.' })],
+    ['em trai', 'lillebror', en({ p: 2, kind: 'kin|sib', cl: 'đứa', def: 'lillebrodern', pl: 'lillebröder', pld: 'lillebröderna', note: 'Yngre bror.' })],
+    ['em gái', 'lillasyster', en({ p: 2, kind: 'kin|sib', cl: 'đứa', note: 'Yngre syster.' })],
+    ['con trai', 'son', en({ p: 2, kind: 'kin|sib', cl: 'đứa', pl: 'söner', pld: 'sönerna', note: 'Son. Också pojke eller kille i allmänhet.' })],
+    ['con gái', 'dotter', en({ p: 2, kind: 'kin|sib', cl: 'đứa', pl: 'döttrar', pld: 'döttrarna', note: 'Dotter. Också flicka eller tjej i allmänhet.' })],
     ['anh em họ', 'kusin', en({ p: 2, cl: 'người', pl: 'kusiner', pld: 'kusinerna', note: 'Bland kusiner räknas ofta föräldrarnas ordning, inte åldern: barnet till din förälders äldre syskon är anh eller chị, även om det är yngre än du. Många familjer går ändå efter ålder.' })],
     ['vợ', 'fru', en({ p: 2, gloss: 'fru, hustru', cl: 'người', pl: 'fruar', pld: 'fruarna', note: 'lấy vợ: gifta sig (om mannen).' })],
     ['chồng', 'make', en({ p: 2, gloss: 'man, make', cl: 'người', note: 'lấy chồng: gifta sig (om kvinnan).' })],
@@ -366,20 +372,20 @@ export const WORDS = [
     ['ngủ', 'sova', { p: 1, kind: 'act', vf: ['sover', 'sov', 'sovit'] }],
     ['dậy', 'vakna', { p: 1, kind: 'done', vg: 1, gloss: 'vakna, gå upp' }],
     ['tắm', 'duscha', { p: 1, kind: 'act|done', vg: 1, gloss: 'duscha, bada', note: 'tắm är att tvätta sig, i dusch eller bad. I värmen duschar man ofta flera gånger om dagen.' }],
-    ['đi', 'gå', { p: 1, kind: 'act', vf: ['går', 'gick', 'gått'], gloss: 'gå, åka', note: 'Sist i en mening är đi en uppmaning: Ăn đi! Ät nu!' }],
+    ['đi', 'gå', { p: 1, kind: 'act|go', vf: ['går', 'gick', 'gått'], gloss: 'gå, åka', note: 'Sist i en mening är đi en uppmaning: Ăn đi! Ät nu!' }],
     ['nói chuyện', 'prata', { p: 1, kind: 'act', vg: 1, gloss: 'prata, småprata' }],
     ['nói', 'säga', { p: 1, vf: ['säger', 'sa', 'sagt'], gloss: 'säga, tala', nc: 1, ex: [cap(`${A.me} nói tiếng Việt được một chút.`), 'Jag kan tala lite vietnamesiska.'] }],
     ['hiểu', 'förstå', { p: 1, vf: ['förstår', 'förstod', 'förstått'], nc: 1, ex: [cap(`dạ, ${A.me} hiểu rồi ạ.`), 'Ja, nu förstår jag.'] }],
     ['thích', 'tycka om', { p: 1, vg: 2, obj: 'det', nc: 1, ex: [cap(`${A.me} thích lắm.`), 'Jag tycker mycket om det.'] }],
     ['muốn', 'vilja', { p: 1, vf: ['vill', 'ville', 'velat'], nc: 1, ex: [cap(`${A.me} muốn đi ngủ.`), 'Jag vill gå och lägga mig.'] }],
-    ['về', 'åka hem', { p: 1, kind: 'act', vg: 2, gloss: 'åka hem, komma hem', note: `Hem, dit man hör till: về nhà, hem; về quê, till hembyn. När du går: ${cap(`${A.me} về ạ`)}.` }],
+    ['về', 'åka hem', { p: 1, kind: 'act|go', vg: 2, gloss: 'åka hem, komma hem', note: `Hem, dit man hör till: về nhà, hem; về quê, till hembyn. När du går: ${cap(`${A.me} về ạ`)}.` }],
     ['tới', 'komma', { p: 2, vf: ['kommer', 'kom', 'kommit'], gloss: 'komma (fram)', note: 'Söderns vanliga ord; đến betyder detsamma. Också till: từ sáng tới tối, från morgon till kväll.' }],
     ['vô', 'gå in', { p: 2, vf: ['går', 'gick', 'gått'], gloss: 'gå in, komma in', north: 'vào', note: 'Söderns uttal av vào. Vô nhà đi! Kom in!' }],
     ['ngồi', 'sitta', { p: 1, kind: 'act', vf: ['sitter', 'satt', 'suttit'], note: 'Ngồi đi! Sätt dig! Vô nhà ngồi chơi: kom in och sitt en stund.' }],
     ['nghỉ', 'vila', { p: 1, kind: 'act', vg: 1, gloss: 'vila, ta ledigt', note: 'nghỉ một chút, vila en stund; nghỉ làm, vara ledig från jobbet.' }],
     ['chờ', 'vänta', { p: 2, vg: 1, note: 'Söderns vanliga ord; đợi betyder detsamma. Chờ chút! Vänta lite!' }],
     ['đi ngủ', 'lägga sig', { p: 1, vf: ['lägger', 'la', 'lagt'], gloss: 'gå och lägga sig', nc: 1, ex: [cap(`${A.me} đi ngủ đây ạ.`), 'Nu går jag och lägger mig.'] }],
-    ['đi vệ sinh', 'gå på toaletten', { p: 1, kind: 'done', vf: ['går', 'gick', 'gått'], note: `Artigt vid bordet: ${cap(`${A.me} xin phép đi vệ sinh ạ`)}. Toaletten heter nhà vệ sinh.` }],
+    ['đi vệ sinh', 'gå på toaletten', { p: 1, kind: 'done|go', vf: ['går', 'gick', 'gått'], note: `Artigt vid bordet: ${cap(`${A.me} xin phép đi vệ sinh ạ`)}. Toaletten heter nhà vệ sinh.` }],
     ['làm', 'göra', { p: 1, vf: ['gör', 'gjorde', 'gjort'], gloss: 'göra, arbeta', nc: 1, note: `Làm gì? Vad gör du? Om jobbet: ${cap(`${A.me} làm ở …`)}, jag jobbar på …` }],
     ['gặp', 'träffa', { p: 2, vg: 1, gloss: 'träffa, möta', nc: 1, ex: [cap(`${A.me} rất vui được gặp ${A.you} ạ.`), 'Jag är så glad att få träffa er.'] }],
     ['thăm', 'hälsa på', { p: 1, vg: 1, gloss: 'hälsa på, besöka', ex: [cap(`${A.me} qua Việt Nam thăm gia đình.`), 'Jag reser till Vietnam och hälsar på familjen.'] }],
@@ -398,18 +404,18 @@ export const WORDS = [
     ['chào', 'hälsa', { p: 1, vg: 1, gloss: 'hälsa, säga hej', note: `Hälsa på de äldre när du kommer och när du går: ${cap(`${A.me} chào ${A.you} ạ`)}. Barn får höra: chào ông bà đi!` }],
     ['hỏi', 'fråga', { p: 2, vg: 1, ex: [cap(`cho ${A.me} hỏi chút ạ.`), 'Får jag fråga en sak?'] }],
     ['giúp', 'hjälpa', { p: 1, vg: 2, note: `Erbjud dig: ${cap(`để ${A.me} giúp`)}! Låt mig hjälpa till! I söder också phụ.` }],
-    ['rửa chén', 'diska', { p: 1, vg: 1, north: 'rửa bát', ex: [cap(`để ${A.me} rửa chén cho.`), 'Låt mig diska.'] }],
-    ['chụp hình', 'ta kort', { p: 1, kind: 'act', vf: ['tar', 'tog', 'tagit'], gloss: 'ta kort, fotografera', north: 'chụp ảnh' }],
+    ['rửa chén', 'diska', { p: 1, kind: 'chore', vg: 1, north: 'rửa bát', ex: [cap(`để ${A.me} rửa chén cho.`), 'Låt mig diska.'] }],
+    ['chụp hình', 'ta kort', { p: 1, kind: 'act|hobby', vf: ['tar', 'tog', 'tagit'], gloss: 'ta kort, fotografera', north: 'chụp ảnh' }],
     ['thử', 'prova', { p: 1, kind: 'act', vg: 1, gloss: 'prova, smaka', note: 'Efter verbet: ăn thử, smaka; mặc thử, prova kläder. Ăn thử đi! Smaka!' }],
     ['ngủ trưa', 'sova middag', { p: 2, kind: 'act|done', vf: ['sover', 'sov', 'sovit'], note: 'Efter lunch vilar nästan alla en stund i värmen.' }],
-    ['đi dạo', 'ta en promenad', { p: 2, kind: 'act', vf: ['tar', 'tog', 'tagit'] }],
-    ['đi bộ', 'gå till fots', { p: 2, kind: 'act', vf: ['går', 'gick', 'gått'] }],
-    ['đi chơi', 'hitta på något', { p: 2, kind: 'act', vg: 1, gloss: 'gå ut, hitta på något', note: 'Att gå ut för nöjes skull: en utflykt, ett besök, en kaffe. Đi chơi đâu? Vart ska ni?' }],
-    ['đi chợ', 'handla', { p: 2, kind: 'act', vg: 1, gloss: 'handla (mat), gå till marknaden', note: 'På marknaden, chợ, handlar man mat, ofta tidigt på morgonen.' }],
+    ['đi dạo', 'ta en promenad', { p: 2, kind: 'act|go|hobby', vf: ['tar', 'tog', 'tagit'] }],
+    ['đi bộ', 'gå till fots', { p: 2, kind: 'act|hobby', vf: ['går', 'gick', 'gått'] }],
+    ['đi chơi', 'hitta på något', { p: 2, kind: 'act|go', vg: 1, gloss: 'gå ut, hitta på något', note: 'Att gå ut för nöjes skull: en utflykt, ett besök, en kaffe. Đi chơi đâu? Vart ska ni?' }],
+    ['đi chợ', 'handla', { p: 2, kind: 'act|go', vg: 1, gloss: 'handla (mat), gå till marknaden', note: 'På marknaden, chợ, handlar man mat, ofta tidigt på morgonen.' }],
     ['đánh răng', 'borsta tänderna', { p: 2, kind: 'done', vg: 1 }],
     ['rửa tay', 'tvätta händerna', { p: 2, kind: 'done', vg: 1 }],
     ['thay đồ', 'byta om', { p: 2, kind: 'done', vg: 2, note: 'đồ är kläder i söder.' }],
-    ['giặt đồ', 'tvätta kläderna', { p: 2, kind: 'done', vg: 1, gloss: 'tvätta (kläder)' }],
+    ['giặt đồ', 'tvätta kläderna', { p: 2, kind: 'done|chore', vg: 1, gloss: 'tvätta (kläder)' }],
     ['gọi điện', 'ringa', { p: 2, kind: 'done', vg: 2, note: 'gọi điện cho má: ringa mamma.' }],
     ['qua', 'komma över', { p: 2, vf: ['kommer', 'kom', 'kommit'], gloss: 'komma över, åka över', north: 'sang', note: `I söder: qua nhà, komma hem till någon; ${cap(`${A.me} qua Việt Nam`)}, jag reser till Vietnam.` }],
     ['ra', 'gå ut', { p: 2, vf: ['går', 'gick', 'gått'], gloss: 'gå ut, komma ut', note: 'ra ngoài, gå ut; ra chợ, gå bort till marknaden.' }],
@@ -421,8 +427,8 @@ export const WORDS = [
     ['đưa', 'räcka', { p: 2, vg: 2, gloss: 'räcka, ge; följa', nc: 1, note: 'Räck saker till äldre med båda händerna. đưa đi: följa eller skjutsa någon.' }],
     ['chở', 'skjutsa', { p: 2, vg: 1, gloss: 'skjutsa (på moped)', note: 'Oftast på moped: chở bà đi chợ, skjutsa mormor till marknaden.' }],
     ['mặc', 'ha på sig', { p: 2, vf: ['har', 'hade', 'haft'], gloss: 'ha på sig, ta på sig', note: 'mặc đồ, klä på sig; mặc thử, prova kläder.' }],
-    ['nấu ăn', 'laga mat', { p: 2, vg: 1, note: 'nấu är koka: nấu cơm, koka ris.' }],
-    ['dọn dẹp', 'städa', { p: 2, vg: 1, note: 'dọn cơm, duka fram maten; dọn dẹp, städa.' }],
+    ['nấu ăn', 'laga mat', { p: 2, kind: 'chore|hobby', vg: 1, note: 'nấu är koka: nấu cơm, koka ris.' }],
+    ['dọn dẹp', 'städa', { p: 2, kind: 'chore', vg: 1, note: 'dọn cơm, duka fram maten; dọn dẹp, städa.' }],
     ['phụ', 'hjälpa till', { p: 2, vg: 2, gloss: 'hjälpa till (söder)', note: `Söderns vardagliga ord: ${cap(`để ${A.me} phụ`)}, låt mig hjälpa till.` }],
     ['mở', 'öppna', { p: 2, vg: 1, gloss: 'öppna; sätta på', note: 'Också sätta på: mở đèn, tänd lampan; mở quạt, sätt på fläkten. I norr säger man bật.' }],
     ['đóng', 'stänga', { p: 2, vg: 2, note: 'đóng cửa: stäng dörren.' }],
@@ -433,7 +439,7 @@ export const WORDS = [
     ['mang', 'ta med', { p: 2, vf: ['tar', 'tog', 'tagit'], gloss: 'ta med, bära', note: 'mang theo: ta med sig. I söder också đem.' }],
     ['kêu', 'ropa', { p: 2, vg: 1, gloss: 'ropa på, kalla på; beställa', north: 'gọi', note: 'Söderns gọi: Má kêu kìa! Mamma ropar på dig. kêu món: beställa mat.' }],
     ['nhìn', 'titta', { p: 2, vg: 1, note: 'Nhìn kìa! Titta där!' }],
-    ['đọc', 'läsa', { p: 2, vg: 2, note: 'đọc sách: läsa en bok.' }],
+    ['đọc', 'läsa', { p: 2, kind: 'hobby', vg: 2, note: 'đọc sách: läsa en bok.' }],
     ['viết', 'skriva', { p: 2, vf: ['skriver', 'skrev', 'skrivit'], note: `Viết giùm ${A.me} được không ạ? Kan ${A.youSv} skriva det åt mig? giùm är söderns ord för åt någon.` }],
     ['dạy', 'lära', { p: 2, vg: 2, gloss: 'lära (någon), undervisa', note: `Dạy ${A.me} nói … được không ạ? Kan ${A.youSv} lära mig att säga …?` }],
     ['nhớ', 'minnas', { p: 2, vf: ['minns', 'mindes', 'mints'], gloss: 'minnas; sakna', note: 'Både minnas och sakna: nhớ nhà, längta hem.' }],
@@ -444,7 +450,7 @@ export const WORDS = [
     ['cười', 'skratta', { p: 2, vg: 1, gloss: 'skratta, le', note: 'Man ler och skrattar också när man är generad, inte bara när något är roligt.' }],
     ['chơi', 'leka', { p: 2, vg: 2, gloss: 'leka, spela', note: 'chơi với con nít, leka med barnen; chơi bài, spela kort.' }],
     ['nhậu', 'dricka ihop', { p: 2, vf: ['dricker', 'drack', 'druckit'], gloss: 'dricka öl ihop (med tilltugg)', nc: 1, note: 'Männen i familjen bjuder gärna in dig: öl med is och smårätter. Man skålar ofta: Một, hai, ba, dô!' }],
-    ['hát', 'sjunga', { p: 2, vf: ['sjunger', 'sjöng', 'sjungit'], note: 'På fester blir det ofta karaoke: Hát một bài đi! Sjung en sång!' }],
+    ['hát', 'sjunga', { p: 2, kind: 'hobby', vf: ['sjunger', 'sjöng', 'sjungit'], note: 'På fester blir det ofta karaoke: Hát một bài đi! Sjung en sång!' }],
     ['bắt đầu', 'börja', { p: 2, vg: 1, note: 'bắt đầu học: börja plugga.' }],
     ['xong', 'bli klar', { p: 2, vf: ['blir', 'blev', 'blivit'], gloss: 'bli klar; klar', note: 'Xong chưa? Är du klar? Xong rồi! Klart!' }],
     ['tìm', 'leta', { p: 2, vg: 1, gloss: 'leta efter, söka', note: 'Tìm gì vậy? Vad letar du efter?' }],
@@ -527,9 +533,12 @@ export const WORDS = [
     ['giỏi', 'duktig', { p: 2, note: 'Giỏi quá! Vad duktig! nói tiếng Việt giỏi: prata vietnamesiska bra.' }],
     ['vui tính', 'trevlig', { p: 3, gloss: 'trevlig, glad av sig', note: 'Om den som skämtar och skrattar gärna: chú Ba vui tính lắm.' }],
   ]),
-  // feel: how someone is right now (Con bận: Jag är upptagen).
-  ...G('describe', 'adj', 'feel', [
+  // feel: how someone is right now (Con bận: Jag är upptagen). rảnh has no kind: "Jag är så
+  // ledig" says something else in Swedish.
+  ...G('describe', 'adj', null, [
     ['rảnh', 'ledig', { p: 2, gloss: 'ledig, har tid', note: 'Rảnh không? Har du tid? Ngày mai rảnh: i morgon är jag ledig.' }],
+  ]),
+  ...G('describe', 'adj', 'feel', [
     ['bận', 'upptagen', { p: 2, t: 'upptaget', komp: ['mer upptagen', 'mest upptagen'], gloss: 'upptagen, har mycket att göra', note: 'Bận lắm: har mycket att göra.' }],
   ]),
   ...G('describe', 'noun', null, [
@@ -687,8 +696,8 @@ export const WORDS = [
     ['chai', 'flaska', en({ p: 3, cl: 'cái', note: 'Också klassordet: một chai bia, en flaska öl.' })],
   ]),
   ...G('drinks', 'adj', null, [
-    ['khát nước', 'törstig', { p: 1, note: `${cap(`${A.me} khát nước quá`)}: jag är så törstig.` }],
-    ['say', 'full', { p: 2, gloss: 'full (berusad)', note: 'Say rồi! Jag är full! Säg det i tid när männen vill skåla igen.' }],
+    ['khát nước', 'törstig', { p: 1, kind: 'feel', note: `${cap(`${A.me} khát nước quá`)}: jag är så törstig.` }],
+    ['say', 'full', { p: 2, kind: 'feel', gloss: 'full (berusad)', note: 'Say rồi! Jag är full! Säg det i tid när männen vill skåla igen.' }],
   ]),
   ...G('drinks', 'phrase', null, fixed([
     ['ít đường', 'lite socker', { p: 2, gloss: 'lite socker, tack', note: 'Drycker söts mycket. Utan socker: không đường.' }],
@@ -737,7 +746,7 @@ export const WORDS = [
     ['gắp', 'plocka', { p: 2, vg: 1, gloss: 'ta mat med ätpinnarna', nc: 1, note: `De äldre lägger mat i din skål med sina pinnar: Bà gắp cho ${A.me}. Det är omtanke; gör likadant för dem.` }],
     ['chấm', 'doppa', { p: 2, vg: 1, note: 'chấm nước mắm: doppa i fisksåsen.' }],
     ['cụng ly', 'skåla', { p: 2, vg: 1, note: 'Stöt glasen och säg: một, hai, ba, dô! Mot en äldre håller du glaset med båda händerna, lite lägre än deras.' }],
-    ['dọn cơm', 'duka fram', { p: 2, vg: 1, gloss: 'duka fram maten', ex: ['Dọn cơm ăn đi!', 'Duka fram maten, så äter vi!'] }],
+    ['dọn cơm', 'duka fram', { p: 2, kind: 'chore', vg: 1, gloss: 'duka fram maten', ex: ['Dọn cơm ăn đi!', 'Duka fram maten, så äter vi!'] }],
     ['gọi món', 'beställa', { p: 2, vg: 2, gloss: 'beställa (mat)', note: 'I söder också kêu món.' }],
     ['ăn chay', 'äta vegetariskt', { p: 3, kind: 'act', vf: ['äter', 'åt', 'ätit'], note: 'Många buddhistiska familjer äter vegetariskt den första och den femtonde dagen i månmånaden.' }],
     ['nướng', 'grilla', { p: 3, vg: 1, note: 'thịt nướng: grillat kött.' }],
@@ -745,8 +754,8 @@ export const WORDS = [
     ['luộc', 'koka', { p: 3, vg: 1, note: 'rau luộc, kokta grönsaker; hột gà luộc, kokt ägg.' }],
   ]),
   ...G('meal', 'adj', null, [
-    ['no', 'mätt', { p: 1, note: `No chưa? Är du mätt? Svaret: Dạ, ${A.me} no rồi ạ.` }],
-    ['đói bụng', 'hungrig', { p: 1, note: `${cap(`${A.me} đói bụng rồi`)}: nu är jag hungrig. Söderns sätt; đói räcker också.` }],
+    ['no', 'mätt', { p: 1, kind: 'feel', note: `No chưa? Är du mätt? Svaret: Dạ, ${A.me} no rồi ạ.` }],
+    ['đói bụng', 'hungrig', { p: 1, kind: 'feel', note: `${cap(`${A.me} đói bụng rồi`)}: nu är jag hungrig. Söderns sätt; đói räcker också.` }],
   ]),
   ...G('meal', 'phrase', null, fixed([
     ['ăn thêm đi', 'ta lite till!', { p: 2, note: `Det säger värden gång på gång. Ta lite till, så syns det att det smakar, eller tacka: Dạ, ${A.me} no rồi ạ.` }],
@@ -774,7 +783,7 @@ export const WORDS = [
   ...G('home', 'noun', 'thing', [
     ['quạt', 'fläkt', en({ p: 1, cl: 'cái', note: 'mở quạt: sätt på fläkten.' })],
     ['khăn tắm', 'badhandduk', en({ p: 1, cl: 'cái', ex: [cap(`cho ${A.me} xin cái khăn tắm ạ.`), 'Kan jag få en badhandduk?'] })],
-    ['máy lạnh', 'luftkonditionering', en({ p: 2, gloss: 'AC, luftkonditionering', north: 'điều hòa', note: 'Söderns ord; i norr điều hòa. mở máy lạnh: sätt på AC:n.' })],
+    ['máy lạnh', 'luftkonditionering', en({ p: 2, gen: 1, gloss: 'AC, luftkonditionering', north: 'điều hòa', note: 'Söderns ord; i norr điều hòa. mở máy lạnh: sätt på AC:n.' })],
     ['mùng', 'myggnät', ett({ p: 2, cl: 'cái', north: 'màn', note: 'Söderns ord; i norr màn. giăng mùng: sätta upp myggnätet. mùng betyder också månadens första dagar: mùng một.' })],
     ['mền', 'filt', en({ p: 2, cl: 'cái', north: 'chăn', note: 'Söderns ord; i norr chăn. Med AC:n på kan nätterna bli kalla.' })],
     ['gối', 'kudde', en({ p: 2, cl: 'cái', note: 'gối ôm: en lång kudde att hålla om när man sover.' })],
@@ -824,10 +833,10 @@ export const WORDS = [
     ['ở lại', 'stanna', { p: 2, kind: 'act', vg: 1, note: 'Ở lại chơi! Stanna lite till!' }],
     ['sạc', 'ladda', { p: 2, vg: 1, gloss: 'ladda (telefonen)', ex: [cap(`${A.me} sạc điện thoại được không ạ?`), 'Får jag ladda telefonen?'] }],
     ['khóa cửa', 'låsa dörren', { p: 3, kind: 'done', vg: 2 }],
-    ['giăng mùng', 'sätta upp myggnätet', { p: 3, kind: 'done', vf: ['sätter', 'satte', 'satt'] }],
-    ['phơi đồ', 'hänga tvätten', { p: 3, kind: 'done', vg: 2, note: 'Tvätten torkar i solen, på gården eller på taket.' }],
-    ['quét nhà', 'sopa golvet', { p: 3, kind: 'done', vg: 1 }],
-    ['lau nhà', 'torka golvet', { p: 3, kind: 'done', vg: 1 }],
+    ['giăng mùng', 'sätta upp myggnätet', { p: 3, kind: 'done|chore', vf: ['sätter', 'satte', 'satt'] }],
+    ['phơi đồ', 'hänga tvätten', { p: 3, kind: 'done|chore', vg: 2, note: 'Tvätten torkar i solen, på gården eller på taket.' }],
+    ['quét nhà', 'sopa golvet', { p: 3, kind: 'done|chore', vg: 1 }],
+    ['lau nhà', 'torka golvet', { p: 3, kind: 'done|chore', vg: 1 }],
   ]),
   ...G('home', 'adv', null, [
     ['ở nhà', 'hemma', { p: 2, note: 'Ba có ở nhà không? Är pappa hemma?' }],
@@ -907,12 +916,12 @@ export const WORDS = [
     ['mắt', 'öga', ett({ p: 2, cl: 'con', pl: 'ögon', pld: 'ögonen', note: 'I söder ofta con mắt, med con som för djuren: hai con mắt, två ögon.' })],
     ['tai', 'öra', ett({ p: 2, pl: 'öron', pld: 'öronen', note: 'đau tai: ont i örat.' })],
     ['mũi', 'näsa', en({ p: 2, note: 'sổ mũi: snuva. mũi cao, en hög näsa, är en komplimang som västerlänningar ofta får.' })],
-    ['cổ họng', 'strupe', en({ p: 2, gloss: 'hals (insidan)', note: 'đau họng eller đau cổ họng: ont i halsen. Isen och AC:n ger ont i halsen, säger de äldre.' })],
+    ['cổ họng', 'hals', en({ p: 2, gloss: 'hals (insidan)', note: 'đau họng eller đau cổ họng: ont i halsen. Isen och AC:n ger ont i halsen, säger de äldre.' })],
     ['tay', 'hand', en({ p: 2, gloss: 'hand, arm', pl: 'händer', pld: 'händerna', note: 'Både hand och arm. Ge och ta emot med hai tay, båda händerna, när det gäller äldre.' })],
     ['chân', 'ben', ett({ p: 2, gloss: 'ben, fot', note: 'Både ben och fot; foten är bàn chân. đau chân: ont i benen eller fötterna.' })],
     ['bao tử', 'magsäck', en({ p: 2, north: 'dạ dày', note: 'Söderns ord; i norr dạ dày. đau bao tử: ont i magsäcken.' })],
     ['miệng', 'mun', en({ p: 3, def: 'munnen', pl: 'munnar', pld: 'munnarna', note: 'chúc ngon miệng: smaklig måltid.' })],
-    ['cổ', 'hals', en({ p: 3, gloss: 'hals (utsidan)', note: 'Halsen utanpå; inne i halsen är cổ họng. Samma stavning som cổ, hon (cô ấy).' })],
+    ['cổ', 'nacke', en({ p: 3, gloss: 'nacke, hals (utsidan)', note: 'Halsen utanpå och nacken; đau cổ: ont i nacken. Ont i halsen, inne i halsen, är đau cổ họng. Samma stavning som cổ, hon (cô ấy).' })],
     ['vai', 'axel', en({ p: 3, note: 'Axlar och knän ska vara täckta i templet.' })],
     ['lưng', 'rygg', en({ p: 3, note: 'đau lưng: ont i ryggen.' })],
     ['ngón tay', 'finger', ett({ p: 3, def: 'fingret', pl: 'fingrar', pld: 'fingrarna', note: 'Peka inte på människor; vinka hit någon med handflatan nedåt.' })],
@@ -946,9 +955,12 @@ export const WORDS = [
     ['sốt xuất huyết', 'denguefeber', en({ p: 3, m: 1, note: 'Sprids av myggor, mest under regnperioden. Hög feber och värk: gå till läkaren.' })],
     ['dị ứng', 'allergi', en({ p: 3, pl: 'allergier', note: `${cap(`${A.me} bị dị ứng tôm`)}: jag är allergisk mot räkor.` })],
   ]),
-  ...G('body', 'adj', 'feel', [
+  // health: sick or well. Not feel: "Con khỏe quá" is no Vietnamese and "Jag är så frisk" no Swedish.
+  ...G('body', 'adj', 'health', [
     ['bệnh', 'sjuk', { p: 1, gloss: 'sjuk; sjukdom', north: 'ốm', note: `${cap(`${A.me} bị bệnh`)}: jag är sjuk. Söderns ord; i norr ốm, som i söder betyder smal.` }],
     ['khỏe', 'frisk', { p: 1, gloss: 'frisk, pigg', note: `Khỏe không? Hur mår du? Svaret: Dạ, ${A.me} khỏe ạ. khỏe betyder också stark.` }],
+  ]),
+  ...G('body', 'adj', 'feel', [
     ['chóng mặt', 'yr', { p: 2, note: 'Av värmen, eller när man reser sig för fort.' }],
   ]),
   ...G('body', 'adj', null, [
@@ -988,9 +1000,10 @@ export const WORDS = [
     ['bực mình', 'irriterad', { p: 3, komp: ['mer irriterad', 'mest irriterad'], note: 'Också bara bực: Bực quá! Vad irriterande!' }],
     ['thất vọng', 'besviken', { p: 3, t: 'besviket', komp: ['mer besviken', 'mest besviken'], note: 'thất vọng về: besviken på.' }],
     ['ghen', 'svartsjuk', { p: 3, note: 'ghen tị: avundsjuk.' }],
-    ['sướng', 'skön', { p: 3, gloss: 'skönt, härligt', note: 'Sướng quá! Vad skönt! Om en dusch i värmen eller en hängmatta i skuggan.' }],
   ]),
+  // sướng has no kind: Swedish says "det är skönt", never "jag är skön".
   ...G('feelings', 'adj', null, [
+    ['sướng', 'skön', { p: 3, gloss: 'skönt, härligt', note: 'Sướng quá! Vad skönt! Om en dusch i värmen eller en hängmatta i skuggan.' }],
     ['tội nghiệp', 'stackars', { p: 2, t: 'stackars', a: 'stackars', gloss: 'stackars, synd om', note: 'Tội nghiệp quá! Stackars! Hörs hela tiden i söder, om barn, djur och den som har det svårt.' }],
   ]),
   ...G('feelings', 'verb', null, [
@@ -1269,7 +1282,7 @@ export const WORDS = [
     ['quẹo', 'svänga', { p: 2, vg: 2, north: 'rẽ', note: 'Söderns ord; i norr rẽ. quẹo trái, sväng vänster; quẹo phải, sväng höger.' }],
     ['chạy xe', 'köra', { p: 2, vg: 2, gloss: 'köra (moped)', note: `I söder är chạy att köra: chạy xe máy. De frågar: ${cap(`${A.me} biết chạy xe máy không?`)} Kan du köra moped?` }],
     ['lái xe', 'köra bil', { p: 3, vg: 2, note: 'lái är att styra: lái xe hơi, köra bil. Om moped säger man i söder chạy xe.' }],
-    ['đi du lịch', 'resa', { p: 2, kind: 'act', vg: 2, gloss: 'resa (på semester)', note: 'du lịch är turism: khách du lịch, turist.' }],
+    ['đi du lịch', 'resa', { p: 2, kind: 'act|go|hobby', vg: 2, gloss: 'resa (på semester)', note: 'du lịch är turism: khách du lịch, turist.' }],
     ['đặt', 'boka', { p: 2, vg: 1, gloss: 'boka, beställa', note: 'đặt xe: beställa en bil, till exempel i Grab; đặt phòng: boka rum; đặt bàn: boka bord.' }],
     ['lạc đường', 'gå vilse', { p: 2, vf: ['går', 'gick', 'gått'], ex: [cap(`${A.me} bị lạc đường rồi.`), 'Jag har gått vilse.'], note: 'Också đi lạc.' }],
     ['băng qua đường', 'gå över gatan', { p: 2, vf: ['går', 'gick', 'gått'], note: 'Gå lugnt och i jämn takt, och stanna inte tvärt: mopederna räknar med att du fortsätter och kör runt dig.' }],
@@ -1278,7 +1291,7 @@ export const WORDS = [
     ['bóp kèn', 'tuta', { p: 3, vg: 1, north: 'bấm còi', note: 'Söderns ord; i norr bấm còi. Man tutar för att säga att man kommer, inte av ilska.' }],
   ]),
   ...G('travel', 'adj', null, [
-    ['say xe', 'åksjuk', { p: 3, note: `${cap(`${A.me} bị say xe`)}: jag blir åksjuk. Vägen upp till Đà Lạt är kurvig.` }],
+    ['say xe', 'åksjuk', { p: 3, kind: 'feel', note: `${cap(`${A.me} bị say xe`)}: jag blir åksjuk. Vägen upp till Đà Lạt är kurvig.` }],
   ]),
   ...G('travel', 'adv', null, [
     ['bên trái', 'till vänster', { p: 2, note: 'bên är sida. trái är vänster, och också klassordet för frukt: trái xoài.' }],
@@ -1348,7 +1361,7 @@ export const WORDS = [
     ['rút tiền', 'ta ut pengar', { p: 3, kind: 'done', vf: ['tar', 'tog', 'tagit'], note: 'rút tiền ở cây ATM: ta ut pengar på bankomaten.' }],
     ['thối tiền', 'ge tillbaka', { p: 3, vf: ['ger', 'gav', 'gett'], gloss: 'ge tillbaka växel', north: 'trả tiền thừa', note: 'Söderns ord. Akta: thối betyder också stinka.' }],
     ['chém', 'skinna', { p: 3, vg: 1, gloss: 'skinna (ta överpris)', note: 'Slang: bị chém, bli skinnad. chém betyder egentligen hugga.' }],
-    ['đi mua sắm', 'shoppa', { p: 3, kind: 'act', vg: 1, note: 'mua sắm: handla kläder och saker. Mat handlar man på marknaden: đi chợ.' }],
+    ['đi mua sắm', 'shoppa', { p: 3, kind: 'act|go|hobby', vg: 1, note: 'mua sắm: handla kläder och saker. Mat handlar man på marknaden: đi chợ.' }],
   ]),
   ...G('market', 'other', null, [
     ['chục ngàn', 'tiotusen', { p: 2, gloss: '10 000 · tiotusen', note: 'I priser faller ngàn ofta bort: năm chục, 50 000 đồng; hai chục, 20 000.' }],
@@ -1415,11 +1428,11 @@ export const WORDS = [
   ...G('countryside', 'noun', 'job', [
     ['nông dân', 'bonde', en({ p: 3, pl: 'bönder', pld: 'bönderna', note: 'De flesta på landet i deltat odlar ris eller frukt.' })],
   ]),
-  ...G('countryside', 'verb', 'act', [
+  ...G('countryside', 'verb', 'act|hobby', [
     ['câu cá', 'fiska', { p: 2, vg: 1, note: 'Med spö, i kanalen eller i dammen bakom huset.' }],
     ['bơi', 'simma', { p: 2, vg: 1, note: 'Biết bơi không? Kan du simma?' }],
   ]),
-  // tắm sông is nothing to offer the elders (the want pattern asks them), so it has no kind.
+  // tắm sông is no everyday act to want or offer, so it has no kind.
   ...G('countryside', 'verb', null, [
     ['tắm sông', 'bada i floden', { p: 3, vg: 1, note: 'Barnen på landet badar i floden; vattnet är brunt av slam.' }],
     ['trồng', 'odla', { p: 2, vg: 1, gloss: 'odla, plantera', note: 'trồng lúa: odla ris; trồng cây: plantera träd.' }],
@@ -1494,7 +1507,7 @@ export const WORDS = [
     ['sinh ra', 'födas', { p: 2, vf: ['föds', 'föddes', 'fötts'], gloss: 'födas, vara född', nc: 1, ex: [cap(`${A.me} sinh ra ở Thụy Điển.`), 'Jag är född i Sverige.'] }],
     ['gọi video', 'ringa videosamtal', { p: 2, vg: 2, note: 'Så håller familjerna kontakten mellan Sverige och Vietnam, oftast på Zalo.' }],
     ['lớn lên', 'växa upp', { p: 3, vf: ['växer', 'växte', 'vuxit'], note: `${cap(`${A.me} lớn lên ở …`)}: jag växte upp i …` }],
-    ['trượt tuyết', 'åka skidor', { p: 3, kind: 'act', vf: ['åker', 'åkte', 'åkt'], note: 'trượt är att glida.' }],
+    ['trượt tuyết', 'åka skidor', { p: 3, kind: 'act|hobby', vf: ['åker', 'åkte', 'åkt'], note: 'trượt är att glida.' }],
     ['nhắn tin', 'skicka meddelande', { p: 3, vg: 1, gloss: 'skicka meddelande, sms:a', note: 'tin nhắn: meddelandet.' }],
     ['ly dị', 'skilja sig', { p: 3, vf: ['skiljer', 'skilde', 'skilt'], note: 'Skilsmässor är vanligare i Sverige; gäller det din familj kan du säga det rakt och lugnt.' }],
     ['sống chung', 'bo ihop', { p: 3, vg: 3, gloss: 'bo ihop (som sambo)', note: 'Att bo ihop utan att gifta sig är vanligt i Sverige, men ovanligt för de äldre i Vietnam.' }],
@@ -1549,7 +1562,7 @@ export const WORDS = [
     ['lớp', 'klass', en({ p: 3, pl: 'klasser', pld: 'klasserna', note: 'Barnen får frågan: học lớp mấy? Vilken klass går du i?' })],
   ]),
   ...G('work', 'verb', null, [
-    ['đi làm', 'gå till jobbet', { p: 1, vf: ['går', 'gick', 'gått'], gloss: 'gå till jobbet, jobba', ex: [cap(`mai ${A.me} phải đi làm.`), 'I morgon måste jag jobba.'] }],
+    ['đi làm', 'gå till jobbet', { p: 1, kind: 'go', vf: ['går', 'gick', 'gått'], gloss: 'gå till jobbet, jobba', ex: [cap(`mai ${A.me} phải đi làm.`), 'I morgon måste jag jobba.'] }],
     ['làm việc', 'arbeta', { p: 2, vg: 1, note: `Ofta bara làm: ${cap(`${A.me} làm ở đâu?`)} Var jobbar du?` }],
     ['đi học', 'gå i skolan', { p: 2, vf: ['går', 'gick', 'gått'], gloss: 'gå i skolan, plugga', note: `En vanlig fråga: ${cap(`${A.me} đi học hay đi làm?`)} Pluggar du eller jobbar du?` }],
     ['nghỉ hưu', 'gå i pension', { p: 3, vf: ['går', 'gick', 'gått'], note: `Om dina föräldrar: ba má ${A.me} nghỉ hưu rồi, mina föräldrar är pensionärer. Också về hưu.` }],
