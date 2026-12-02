@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BOK } from '../data/bok.js';
+import { ADDRESS as A } from '../data/address.js';
 import { englishWords, allStrings } from './english.js';
 import { turkishWords } from './turkish.js';
-import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, syllableHits, foreignIn } from './vietnamese.js';
+import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, syllables, syllableHits, foreignIn } from './vietnamese.js';
 
 // The grammar book: Swedish pages with Southern Vietnamese examples. The pages in order, one
 // row per chapter; the alphabet page comes first. Task 14 adds the rows for chapters 5–7 here,
@@ -87,7 +88,8 @@ test('every grammar page has one tip, in 120–250 words', () => {
 const COVERAGE = {
   tones: ['ngang', 'huyền', 'sắc', 'hỏi', 'ngã', 'nặng'],
   vowels: ['ă', 'â', 'ê', 'ô', 'ơ', 'ư'],
-  consonants: ['d', 'gi', 'v', 'j', 'tr', 'ch', 's', 'x', 'nh', 'ng', 'ngh', 'ph', 'th', 'kh', 'qu'],
+  // fors: the Southern s as data/alfabet.js describes it.
+  consonants: ['d', 'gi', 'v', 'j', 'tr', 'ch', 's', 'x', 'nh', 'ng', 'ngh', 'ph', 'th', 'kh', 'qu', 'fors'],
   southnorth: ['-n', '-ng', '-t', '-c', 'telefonens röst'],
   wordorder: ['nhà lớn', 'hôm qua'],
   noendings: ['ăn', 'rồi'],
@@ -142,9 +144,44 @@ test('no example uses a Northern-only word', () => {
   assert.deepEqual(bad, []);
 });
 
-// An example is said to an older relative unless its Swedish ends by saying who else hears it.
-const NOT_TO_ELDERS = ['(till en främling)', '(bland jämnåriga)', '(till din flickvän)', '(till ett barn)', '(till en yngre)'];
+// An example is said to an older relative unless its Swedish ends by saying otherwise: who else
+// hears it, or that an older relative says it to him.
+const BY_ELDERS = ['(en äldre frågar dig)', '(en äldre säger till dig)'];
+const NOT_TO_ELDERS = ['(till en främling)', '(bland jämnåriga)', '(till din flickvän)', '(till ett barn)', '(till barnen)', '(till en yngre)', ...BY_ELDERS];
 const toElders = ([, sv]) => !NOT_TO_ELDERS.some((m) => sv.endsWith(m));
+
+// An older relative's line to him: it ends by calling him A.me, after a closing little word or a
+// comma (Vô nhà đi con! Không sao đâu, con.), or it asks about him, A.me as "you", without ạ.
+// His own questions to the elders always end in ạ. A.me last after anything else is him as
+// "me" (ba má con, cao hơn con).
+const startsWith = (syl, seq) => seq.every((x, j) => syl[j] === x);
+const CLOSING = ['đi', 'nha', 'nghen', 'nè', 'ơi', 'không', 'chưa', 'hả', 'vậy', 'đâu', 'thôi'];
+const toHim = (vi) => {
+  const syl = syllables(vi);
+  const me = syllables(A.me);
+  const lastIsMe = startsWith(syl.slice(-me.length), me);
+  const afterComma = vi.includes(',') ? syllables(vi.slice(vi.lastIndexOf(',') + 1)) : [];
+  const callsHim = lastIsMe && (CLOSING.includes(syl.at(-me.length - 1)) || afterComma.join(' ') === me.join(' '));
+  const asksHim = vi.trim().endsWith('?') && syllableHits(vi, [A.me]).length > 0 && !syllableHits(vi, ['ạ', 'dạ']).length;
+  return callsHim || asksHim;
+};
+// A line to a group of children starts by naming them.
+const KIDS = ['mấy đứa', 'các con', 'các cháu'];
+const toKids = (vi) => KIDS.some((k) => startsWith(syllables(vi), syllables(k)));
+
+test("an older relative's line to him, or to the children, says so in the Swedish", () => {
+  assert.ok(toHim(`${A.me} ăn cơm chưa?`) && toHim(`Vô nhà đi ${A.me}!`), 'an elder asks him, an elder calls him');
+  assert.ok(toHim(`Không sao đâu, ${A.me}.`) && toHim(`Ngon không ${A.me}?`), 'an elder calls him after a comma or a question');
+  assert.ok(!toHim(`${A.me} ngồi đây được không ạ?`) && !toHim(`${A.me} là con út.`) && !toHim(`Dạ, ${A.me} đây!`), 'his own lines');
+  assert.ok(!toHim(`Đây là ba má ${A.me}.`) && !toHim(`Anh Hai cao hơn ${A.me}.`), 'him as "me" at the end');
+  assert.ok(toKids('Mấy đứa ăn cơm chưa?') && !toKids('Mấy giờ rồi?'));
+  const bad = grammar.flatMap((s) =>
+    examplesOf(s)
+      .filter(([vi, sv]) => (toHim(vi.replaceAll('*', '')) && !BY_ELDERS.some((m) => sv.endsWith(m))) || (toKids(vi) && !sv.endsWith('(till barnen)')))
+      .map(([vi, sv]) => `${s.id}: ${vi} = ${sv}`),
+  );
+  assert.deepEqual(bad, []);
+});
 
 test('no example to an older relative uses tôi, bạn, tao or mày', () => {
   assert.ok(toElders(['Con chào cô ạ.', 'Hej!']) && !toElders(['Tôi là người Thụy Điển.', 'Jag är svensk. (till en främling)']));

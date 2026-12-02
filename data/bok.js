@@ -8,7 +8,9 @@
 //
 // Every example is said to an older relative of her parents' generation unless its Swedish
 // ends by saying who else hears it: (till en främling), (bland jämnåriga), (till din flickvän),
-// (till ett barn), (till en yngre). The default forms of address come from data/address.js
+// (till ett barn), (till barnen), (till en yngre). An older relative's line to him ends with
+// (en äldre frågar dig) or (en äldre säger till dig): Con ăn cơm chưa?, where con is "du".
+// tests/bok.test.js keeps these lists. The default forms of address come from data/address.js
 // (A.me, A.you …), as in the words and patterns, so the book's model sentences change with
 // them. The Tilltal chapter explains the address words themselves, so its prose and tables
 // name them.
@@ -36,7 +38,7 @@ export const BOK = [
     chapter: SOUNDS,
     icon: '🎵',
     title: 'Tonerna',
-    sub: 'Sex tecken, fem toner i söder',
+    sub: 'Fem tecken, sex toner – fem i söder',
     blocks: [
       { p: 'Varje stavelse skrivs för sig och har sin egen ton: *cà phê* har två. Tonen hör till ordet lika mycket som bokstäverna. Ett annat tecken ger ett annat ord: *ma*, *mà* och *má* är tre olika ord. Tecknet står på vokalen, och utan tecken är tonen jämn.' },
       {
@@ -112,7 +114,7 @@ export const BOK = [
             ['r', 'ett mjukt r, utan rullning', '*rồi*'],
             ['ch', 't och j på en gång', '*chợ*'],
             ['tr', 'rt i kort, eller som ch', '*trà*'],
-            ['s, x', 's', '*sông*, *xe*'],
+            ['s, x', 's (s ibland som rs i fors)', '*sông*, *xe*'],
             ['nh', 'nj i Sonja', '*nhà*'],
             ['ng, ngh', 'ng i sång, också först', '*ngon*, *nghe*'],
             ['ph', 'f', '*phở*'],
@@ -126,7 +128,7 @@ export const BOK = [
       { p: 'Före i, e och ê skriver man gh i stället för g och ngh i stället för ng, och k i stället för c (också före y). I norr låter d, gi och r som ett surrande s, och tr som ch: mer om det på sidan *Söder och norr*.' },
       {
         ex: [
-          ['Vô nhà đi con!', 'Kom in!'],
+          [`Vô nhà đi ${A.me}!`, 'Kom in! (en äldre säger till dig)'],
           ['Trời nóng quá!', 'Det är så varmt!'],
           ['Không sao đâu.', 'Det gör inget.'],
           [cap(`${A.me} thích phở.`), 'Jag tycker om nudelsoppa.'],
@@ -148,7 +150,7 @@ export const BOK = [
           'Tonerna: i söder låter *hỏi* och *ngã* likadant, så där finns fem toner. I norr finns sex.',
           'Först i ordet: *d*, *gi* och ofta *v* låter som j i söder. I norr låter *d*, *gi* och *r* som ett surrande s.',
           'Sist i ordet: *-n* och *-ng* låter likadant i söder, oftast som ng. Likaså *-t* och *-c*, oftast som k. Bara efter i och ê hörs n och t. I norr hålls de isär.',
-          'Orden: söder säger *ba*, *má* och *nha*, norr *bố*, *mẹ* och *nhé*.',
+          'Orden: i söder säger man *ba*, *má* och *nha*, i norr *bố*, *mẹ* och *nhé*.',
         ],
       },
       {
@@ -202,7 +204,7 @@ export const BOK = [
     title: 'Inga ändelser',
     sub: 'Ett ord har en enda form',
     blocks: [
-      { p: 'Ett vietnamesiskt ord ändras aldrig. Det finns inga ändelser för plural, för bestämd form eller för tid, och verbet är detsamma vem som än gör något.' },
+      { p: 'Ett vietnamesiskt ord böjs aldrig. Det finns inga ändelser för plural, för bestämd form eller för tid, och verbet är detsamma vem som än gör något.' },
       {
         table: {
           head: ['Svenska', 'Vietnamesiska'],
@@ -295,8 +297,8 @@ export const BOK = [
       {
         ex: [
           [cap(`${A.me} ăn cơm chưa?`), 'Har du ätit? (en äldre frågar dig)'],
-          [cap(`${A.youF} ăn cơm chưa ạ?`), 'Har du ätit? (till en kvinna)'],
-          ['Ông bà khỏe không ạ?', 'Hur mår ni, farmor och farfar?'],
+          [cap(`${A.youF} ăn cơm chưa ạ?`), 'Har du ätit? (till en äldre kvinna)'],
+          ['Ông bà khỏe không ạ?', 'Hur mår ni, farfar och farmor?'],
           ['Em chào anh Hai ạ.', 'Hej, Hai! (till en äldre kusin)'],
         ],
       },
@@ -318,7 +320,7 @@ export const BOK = [
           [cap(`${A.me} chào ${A.you} ạ.`), 'Hej! (till äldre)'],
           [cap(`${A.me} mời ${A.you} ăn cơm ạ.`), 'Varsågoda och ät!'],
           [cap(`${A.you} chờ ${A.me} một chút ạ.`), 'Vänta lite på mig.'],
-          [cap(`dạ, ${A.me} cám ơn ${A.youF} ạ.`), 'Tack! (till en kvinna)'],
+          [cap(`dạ, ${A.me} cám ơn ${A.youF} ạ.`), 'Tack! (till en äldre kvinna)'],
         ],
       },
       { tip: `Hälsa på var och en när du kommer och när du går, den äldsta först: *${cap(`${A.me} chào ông bà ạ`)}*, och sedan de andra.` },
@@ -494,7 +496,7 @@ export const BOK = [
       { p: 'Hur många frågar du med *mấy* om små tal och med *bao nhiêu* om stora, som pengar.' },
       {
         ex: [
-          [cap(`${A.me} có mấy anh chị em?`), 'Hur många syskon har du?'],
+          [cap(`${A.me} có mấy anh chị em?`), 'Hur många syskon har du? (en äldre frågar dig)'],
           [cap(`dạ, ${A.me} ba mươi tuổi.`), 'Jag är trettio år.'],
           ['Cái này bao nhiêu tiền?', 'Hur mycket kostar den här?'],
           ['Hai mươi lăm ngàn.', 'Tjugofemtusen (đồng).'],
@@ -523,7 +525,7 @@ export const BOK = [
         ex: [
           ['Những món này ngon quá!', 'De här rätterna är så goda!'],
           [cap(`${A.me} chỉ ở lại mấy ngày thôi.`), 'Jag stannar bara några dagar.'],
-          ['Mấy đứa ăn cơm chưa?', 'Har ni ätit, ungar?'],
+          ['Mấy đứa ăn cơm chưa?', 'Har ni ätit, ungar? (till barnen)'],
           ['Ở chợ có nhiều trái cây lắm.', 'På marknaden finns det massor av frukt.'],
         ],
       },
@@ -621,7 +623,7 @@ export const BOK = [
     title: 'Jämförelser',
     sub: 'hơn, nhất och bằng',
     blocks: [
-      { p: 'Tre småord efter det beskrivande ordet räcker för att jämföra. Ordet själv ändras aldrig, inte ens där svenskan är oregelbunden: *tốt hơn* är bättre och *tốt nhất* bäst.' },
+      { p: 'Tre småord efter det beskrivande ordet räcker för att jämföra. Ordet själv böjs aldrig, inte ens där svenskan är oregelbunden: *tốt hơn* är bättre och *tốt nhất* bäst.' },
       {
         table: {
           head: ['Småord', 'Betyder', 'Exempel'],
