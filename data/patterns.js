@@ -1088,7 +1088,7 @@ const TIME = [
       {
         vi: 'Sắp Tết rồi', sv: 'Snart är det Tết',
         note: 'sắp går också före ett substantiv eller ett väderord: det kommer snart.',
-        ex: [['Sắp Tết rồi!', 'Snart är det Tết!'], ['Sắp mưa rồi.', 'Det blir snart regn.']],
+        ex: [['Sắp Tết rồi!', 'Snart är det Tết!'], ['Sắp mưa rồi.', 'Det börjar snart regna.']],
         t: [],
       },
       {
@@ -1132,7 +1132,7 @@ const TIME = [
         t: [[`{w} ${A.me} gặp chú Ba.`, '{w} träffade jag farbror Ba.']],
       },
       {
-        vi: cap(`hôm qua ${A.me} ___`), sv: 'I går ___ jag', slot: 'verb:plan',
+        vi: cap(`hôm qua ${A.me} ___`), sv: 'I går ___ jag', slot: 'verb:went',
         note: `Frågan du får: ${cap(`hôm qua ${A.me} làm gì?`)} Vad gjorde du i går?`,
         ex: [[cap(`hôm qua ${A.me} làm gì?`), 'Vad gjorde du i går?'], [`Dạ, hôm qua ${A.me} đi chơi với Lan ạ.`, 'I går var jag ute med Lan.']],
         t: [[`hôm qua ${A.me} {w}.`, 'I går {w:past+jag}.']],
@@ -1203,7 +1203,7 @@ const TIME = [
     ],
   },
   {
-    id: 'must', vi: cap(`${A.me} phải ___`), sv: 'Jag måste ___', slot: 'verb:done',
+    id: 'must', vi: cap(`${A.me} phải ___`), sv: 'Jag måste ___', slot: 'verb:must',
     variants: [
       {
         vi: cap(`${A.me} phải ___`), sv: 'Jag måste ___',
@@ -1219,7 +1219,7 @@ const TIME = [
       },
       {
         vi: 'Dạ, không cần đâu ạ', sv: 'Nej tack, det behövs inte',
-        note: 'Inte måste heter không cần: det behövs inte. không phải betyder något annat: det stämmer inte.',
+        note: `không phải före ett verb: behöver inte (Mai ${A.me} không phải đi làm, i morgon behöver jag inte jobba). Som svar: nej, det stämmer inte. Att tacka nej till hjälp: không cần đâu.`,
         ex: [[cap(`để ${A.youF} chở ${A.me} đi.`), 'Jag skjutsar dig.'], [`Dạ, không cần đâu ạ, ${A.me} đi Grab được rồi.`, 'Det behövs inte, jag kan ta en Grab.']],
         t: [],
       },
@@ -1241,9 +1241,9 @@ const TIME = [
         t: [],
       },
       {
-        vi: 'Không nên uống nước máy', sv: 'Man ska inte dricka kranvatten',
-        note: 'không nên: man ska inte, det är bäst att låta bli. Råd du får av de äldre.',
-        ex: [['Không nên uống nước máy.', 'Man ska inte dricka kranvatten.'], ['Không nên ra nắng buổi trưa.', 'Man ska inte gå ut i solen mitt på dagen.']],
+        vi: 'Mình không nên uống nước máy, phải không ạ?', sv: 'Man ska inte dricka kranvatten, eller hur?',
+        note: 'không nên: man ska inte, det är bäst att låta bli. Fråga de äldre; de ger gärna råd.',
+        ex: [['Mình không nên uống nước máy, phải không ạ?', 'Man ska inte dricka kranvatten, eller hur?'], ['Ừ, không nên uống nước máy.', 'Nej, drick inte kranvatten.'], ['Không nên ra nắng buổi trưa.', 'Man ska inte gå ut i solen mitt på dagen.']],
         t: [],
       },
     ],
@@ -1338,19 +1338,19 @@ const TIME = [
 
 const QUESTIONS = [
   {
-    id: 'isthere', vi: 'Có ___ không?', sv: 'Finns det ___?', slot: 'noun:food|drink|water|table|thing',
+    id: 'isthere', vi: 'Có ___ không ạ?', sv: 'Finns det ___?', slot: 'noun:food|drink|water|table|thing',
     variants: [
       {
-        vi: 'Có ___ không?', sv: 'Finns det ___?',
-        note: 'có … không runt ordet gör en ja- eller nej-fråga. Svara có (ja) eller không (nej), gärna med dạ först.',
-        ex: [['Có nước đá không?', 'Finns det is?'], ['Dạ, có.', 'Ja, det finns.']],
-        t: [['có {w} không?', 'Finns det {w:gen}?'], ['ở đây có {w} không?', 'Finns det {w:gen} här?']],
+        vi: 'Có ___ không ạ?', sv: 'Finns det ___?',
+        note: 'có … không runt ordet gör en ja- eller nej-fråga; till de äldre med ạ sist. Vid ett gatukök eller till jämnåriga räcker Có … không? Svara có (ja) eller không (nej), gärna med dạ först.',
+        ex: [['Có nước đá không ạ?', 'Finns det is?'], ['Dạ, có.', 'Ja, det finns.'], ['Chị ơi, có nước đá không?', 'Ursäkta, finns det is?']],
+        t: [['có {w} không ạ?', 'Finns det {w:gen}?'], ['ở đây có {w} không ạ?', 'Finns det {w:gen} här?']],
       },
       {
-        vi: 'Có ___ không?', sv: 'Är det ___?', slot: 'adj:taste',
-        note: 'Med ett beskrivande ord: är det …? I söder hörs ofta bara … không?',
-        ex: [['Có cay không?', 'Är det starkt?'], [`Ngon không ${A.me}?`, 'Är det gott?']],
-        t: [['có {w} không?', 'Är det {w:t}?'], ['có {w} lắm không?', 'Är det väldigt {w:t}?']],
+        vi: 'Có ___ không ạ?', sv: 'Är det ___?', slot: 'adj:taste',
+        note: 'Med ett beskrivande ord: är det …? Bland jämnåriga hörs ofta bara … không?',
+        ex: [['Có cay không ạ?', 'Är det starkt?'], [`Ngon không ${A.me}?`, 'Är det gott?']],
+        t: [['có {w} không ạ?', 'Är det {w:t}?'], ['có {w} lắm không ạ?', 'Är det väldigt {w:t}?']],
       },
     ],
   },
@@ -1422,7 +1422,7 @@ const QUESTIONS = [
         t: [],
       },
       {
-        vi: cap(`dạ, ${A.me} là bạn trai của Lan`), sv: 'Jag är Lans pojkvän',
+        vi: cap(`dạ, ${A.me} là bạn trai của Lan ạ`), sv: 'Jag är Lans pojkvän',
         note: `Svaret när någon som inte känner dig frågar: ${cap(`${A.me} là ai vậy?`)} Vem är du?`,
         ex: [[cap(`${A.me} là ai vậy?`), 'Vem är du?'], [`Dạ, ${A.me} là bạn trai của Lan ạ.`, 'Jag är Lans pojkvän.']],
         t: [],
@@ -1668,7 +1668,7 @@ const CONNECTORS = [
         t: [['cái này {w} nhất.', 'Den här är {w:superl}.']],
       },
       {
-        vi: cap(`${A.me} thích ___ nhất`), sv: 'Jag tycker bäst om ___', slot: 'noun:food|drink',
+        vi: cap(`${A.me} thích ___ nhất`), sv: 'Jag tycker bäst om ___', slot: 'noun:best',
         note: 'thích … nhất: tycka bäst om.',
         ex: [[cap(`${A.me} thích món gì nhất?`), 'Vilken rätt tycker du bäst om?'], [`Dạ, ${A.me} thích bánh xèo nhất.`, 'Jag tycker bäst om krispiga pannkakor.']],
         t: [[`${A.me} thích {w} nhất.`, 'Jag tycker bäst om {w:gen}.']],
@@ -1682,7 +1682,7 @@ const CONNECTORS = [
     ],
   },
   {
-    id: 'and', vi: cap(`${A.me} với Lan đi chợ`), sv: 'Lan och jag ska till marknaden', slot: ELDERS,
+    id: 'and', vi: cap(`${A.me} với Lan đi chợ`), sv: 'Lan och jag ska till marknaden', slot: 'noun:elder',
     variants: [
       {
         vi: cap(`${A.me} với ___ đi chợ`), sv: '___ och jag ska till marknaden',
@@ -1838,14 +1838,14 @@ export const PATTERNS = [
 // "Most useful" order: what he needs first on a visit to her family. The spec's visit list
 // comes first, with the gift right after the greeting (he gives it as he arrives), then what a
 // guest in a Southern family needs (with the first days' questions and answers from verbs and
-// time and questions among them), then the rest of verbs and time and questions, and last the
-// connectors, which build longer sentences.
+// time, questions and connectors among them: Mấy giờ mình đi ạ?, Con cũng vậy ạ), then the rest
+// of verbs and time and questions, and last the connectors, which build longer sentences.
 export const ORDER = [
   'greet', 'gift', 'eaten', 'invite', 'howareyou', 'thanks', 'delicious', 'understand', 'aboutme', 'job', 'want', 'like', 'isthere', 'price',
-  'full', 'can', 'whatever', 'bye', 'toilet', 'where', 'may', 'sleep', 'call', 'doing', 'feel', 'name', 'age', 'married', 'when',
-  'speak', 'what', 'how', 'compliment', 'help', 'permission', 'must', 'sick', 'weather', 'need', 'noteat', 'siblings', 'introduce',
-  'who', 'right', 'wish', 'sorry', 'goto', 'buy', 'stay', 'wait', 'sweden', 'been', 'keepintouch', 'love',
-  'will', 'past', 'just', 'already', 'soon', 'clock', 'days', 'months', 'why', 'which', 'howlong', 'know', 'should', 'maybe',
-  'because', 'but', 'more', 'most', 'and', 'or', 'if', 'whenclause', 'also', 'before',
+  'full', 'can', 'whatever', 'bye', 'toilet', 'where', 'may', 'sleep', 'call', 'doing', 'feel', 'also', 'name', 'age', 'married',
+  'when', 'clock', 'speak', 'what', 'how', 'compliment', 'help', 'permission', 'must', 'sick', 'weather', 'need', 'noteat',
+  'siblings', 'introduce', 'who', 'right', 'wish', 'sorry', 'goto', 'buy', 'stay', 'wait', 'sweden', 'been', 'keepintouch', 'love',
+  'will', 'past', 'just', 'already', 'soon', 'days', 'months', 'why', 'which', 'howlong', 'know', 'should', 'maybe',
+  'because', 'but', 'more', 'most', 'and', 'or', 'if', 'whenclause', 'before',
 ];
 PATTERNS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

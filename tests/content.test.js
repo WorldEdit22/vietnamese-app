@@ -461,8 +461,8 @@ test('spot checks: food, drinks, the table and the house in sentences', () => {
   assert.deepEqual(render('want', 2, 1, 'drinks:bia'), ['Cô chú muốn uống bia không ạ?', 'Vill ni ha öl?']);
   assert.deepEqual(render('like', 0, 0, 'food:bánh xèo'), ['Con thích bánh xèo.', 'Jag tycker om krispiga pannkakor.']);
   assert.deepEqual(render('like', 0, 0, 'food:thơm'), ['Con thích thơm.', 'Jag tycker om ananas.']);
-  assert.deepEqual(render('isthere', 0, 0, 'meal:ly'), ['Có ly không?', 'Finns det glas?']);
-  assert.deepEqual(render('isthere', 0, 0, 'drinks:nước đá'), ['Có nước đá không?', 'Finns det is?']);
+  assert.deepEqual(render('isthere', 0, 0, 'meal:ly'), ['Có ly không ạ?', 'Finns det glas?']);
+  assert.deepEqual(render('isthere', 0, 0, 'drinks:nước đá'), ['Có nước đá không ạ?', 'Finns det is?']);
   // Big fruit is eaten by the piece (miếng); the whole fruit is in the note.
   for (const id of ['food:dưa hấu', 'food:sầu riêng', 'food:mít', 'food:thơm', 'food:bưởi', 'food:đu đủ', 'food:chanh']) {
     const w = word(id);
@@ -525,10 +525,10 @@ test('describing, the body, feelings, time, numbers and the weather: the words a
 });
 
 test('spot checks: describing words, the body, time and numbers', () => {
-  // Taste words fit "Có ___ không?"; the patterns' medicine and getting well fit "___ chưa?".
-  assert.deepEqual(render('isthere', 1, 0, 'describe:mặn'), ['Có mặn không?', 'Är det salt?']);
-  assert.deepEqual(render('isthere', 1, 0, 'describe:lạt'), ['Có lạt không?', 'Är det smaklöst?']);
-  assert.deepEqual(render('isthere', 1, 1, 'describe:lạnh'), ['Có lạnh lắm không?', 'Är det väldigt kallt?']);
+  // Taste words fit "Có ___ không ạ?"; the patterns' medicine and getting well fit "___ chưa?".
+  assert.deepEqual(render('isthere', 1, 0, 'describe:mặn'), ['Có mặn không ạ?', 'Är det salt?']);
+  assert.deepEqual(render('isthere', 1, 0, 'describe:lạt'), ['Có lạt không ạ?', 'Är det smaklöst?']);
+  assert.deepEqual(render('isthere', 1, 1, 'describe:lạnh'), ['Có lạnh lắm không ạ?', 'Är det väldigt kallt?']);
   assert.ok(!wordsFor('isthere').includes(word('describe:dở')), 'nobody asks the cook "is it bad?"');
   assert.deepEqual(render('eaten', 2, 0, 'body:uống thuốc'), ['Con uống thuốc chưa?', 'Har du tagit medicin?']);
   assert.deepEqual(render('eaten', 2, 1, 'body:hết bệnh'), ['Dạ, con hết bệnh rồi ạ.', 'Ja, jag har blivit frisk.']);
@@ -698,8 +698,8 @@ test('spot checks: sentences and their Swedish meanings', () => {
   assert.deepEqual(render('greet', 2, 0, 'family:dì'), ['Con chào dì ạ.', 'Hej, moster!']);
   assert.deepEqual(render('eaten', 2, 0, 'actions:tắm'), ['Con tắm chưa?', 'Har du duschat?']);
   assert.deepEqual(render('eaten', 2, 1, 'actions:ăn'), ['Dạ, con ăn rồi ạ.', 'Ja, jag har ätit.']);
-  assert.deepEqual(render('eaten', 2, 0, 'actions:dậy'), ['Con dậy chưa?', 'Har du vaknat?']);
-  assert.deepEqual(render('eaten', 2, 1, 'actions:dậy'), ['Dạ, con dậy rồi ạ.', 'Ja, jag har vaknat.']);
+  assert.deepEqual(render('eaten', 2, 0, 'actions:dậy'), ['Con dậy chưa?', 'Har du gått upp?']);
+  assert.deepEqual(render('eaten', 2, 1, 'actions:dậy'), ['Dạ, con dậy rồi ạ.', 'Ja, jag har gått upp.']);
   assert.ok(!wordsFor('eaten').includes(word('actions:ngủ')), 'Con ngủ chưa? asks "are you in bed yet", not "have you slept"');
   // An everyday act is offered to his girlfriend; the elders are invited with mời instead.
   assert.deepEqual(render('love', 3, 0, 'actions:ngủ'), ['Em muốn ngủ không?', 'Vill du sova?']);
@@ -719,9 +719,9 @@ test('spot checks: sentences and their Swedish meanings', () => {
   assert.deepEqual(render('want', 3, 0, 'meal:đũa'), ['Cho con xin đôi đũa ạ.', 'Kan jag få ett par ätpinnar?']);
   assert.deepEqual(render('like', 0, 0, 'drinks:cà phê'), ['Con thích cà phê.', 'Jag tycker om kaffe.']);
   assert.deepEqual(render('like', 0, 1, 'food:xoài'), ['Con không thích xoài.', 'Jag tycker inte om mango.']);
-  assert.deepEqual(render('isthere', 0, 0, 'meal:đũa'), ['Có đũa không?', 'Finns det ätpinnar?']);
-  assert.deepEqual(render('isthere', 1, 0, 'describe:ngọt'), ['Có ngọt không?', 'Är det sött?']);
-  assert.deepEqual(render('isthere', 1, 0, 'describe:ngon'), ['Có ngon không?', 'Är det gott?']);
+  assert.deepEqual(render('isthere', 0, 0, 'meal:đũa'), ['Có đũa không ạ?', 'Finns det ätpinnar?']);
+  assert.deepEqual(render('isthere', 1, 0, 'describe:ngọt'), ['Có ngọt không ạ?', 'Är det sött?']);
+  assert.deepEqual(render('isthere', 1, 0, 'describe:ngon'), ['Có ngon không ạ?', 'Är det gott?']);
 });
 
 test('spot checks: relatives, everyday verbs and what they mean in Swedish', () => {
@@ -841,7 +841,7 @@ test("the first patterns are the spec's visit list, and each one says what the s
     capVi(`${A.me} chào ${A.you} ạ`), capVi(`${A.me} chào ông bà ạ`), 'Ăn cơm chưa?', '___ chưa?', capVi(`${A.me} mời ${A.you} ăn cơm`),
     capVi(`${A.you} khỏe không ạ?`), capVi(`${A.me} cám ơn ${A.you} ạ`), 'Ngon quá!', capVi(`${A.me} không hiểu`),
     capVi(`${A.you} nói chậm chậm được không ạ?`), capVi(`${A.me} ở Thụy Điển`), capVi(`${A.me} làm ___`), capVi(`${A.me} muốn ___`),
-    capVi(`${A.me} thích ___`), 'Có ___ không?', 'Bao nhiêu tiền?',
+    capVi(`${A.me} thích ___`), 'Có ___ không ạ?', 'Bao nhiêu tiền?',
   ];
   assert.deepEqual(need.filter((vi) => !shown(vi)), []);
   // As the spec writes them, with today's forms of address.
@@ -979,8 +979,8 @@ test('spot checks: everyday needs', () => {
   assert.deepEqual(render('noteat', 0, 0, 'food:thịt bò'), ['Con không ăn thịt bò.', 'Jag äter inte nötkött.']);
   assert.deepEqual(render('noteat', 1, 0, 'drinks:bia'), ['Con không uống bia.', 'Jag dricker inte öl.']);
   // The house: "Có … không?" takes the things a guest asks for too.
-  assert.deepEqual(render('isthere', 0, 1, 'home:máy lạnh'), ['Ở đây có máy lạnh không?', 'Finns det luftkonditionering här?']);
-  assert.deepEqual(render('isthere', 0, 0, 'home:khăn tắm'), ['Có khăn tắm không?', 'Finns det badhanddukar?']);
+  assert.deepEqual(render('isthere', 0, 1, 'home:máy lạnh'), ['Ở đây có máy lạnh không ạ?', 'Finns det luftkonditionering här?']);
+  assert.deepEqual(render('isthere', 0, 0, 'home:khăn tắm'), ['Có khăn tắm không ạ?', 'Finns det badhanddukar?']);
 });
 
 // The Vietnamese of every sentence a pattern's templates make.
@@ -1000,7 +1000,7 @@ test('nothing against her country, and plain water only where water reads right'
   for (const vi of ['Nước sôi ngon quá!', 'Nước lọc ngon quá!']) assert.ok(!filledVi('delicious').includes(vi), vi);
   assert.ok(!filledVi('invite').includes(capVi(`${A.me} mời ${A.you} uống nước sôi.`)), 'mời … uống nước sôi');
   assert.deepEqual(render('want', 2, 0, 'drinks:nước lọc'), ['Con muốn uống nước lọc.', 'Jag vill dricka vanligt vatten.']);
-  assert.deepEqual(render('isthere', 0, 0, 'drinks:nước sôi'), ['Có nước sôi không?', 'Finns det kokt vatten?']);
+  assert.deepEqual(render('isthere', 0, 0, 'drinks:nước sôi'), ['Có nước sôi không ạ?', 'Finns det kokt vatten?']);
 });
 
 // A practice card drills the headline (SV → VI): it must be what he says, not what he is asked.
@@ -1043,11 +1043,12 @@ test('verbs and time, questions and connectors: each in its group, what a guest 
   const wrong = Object.entries(BATCH12).flatMap(([g, ids]) => ids.filter((id) => PATTERNS.find((p) => p.id === id)?.group !== g).map((id) => `${g}:${id}`));
   assert.deepEqual(wrong, []);
   // The first days' needs (Con ăn cay được, gì cũng được, … ở đâu ạ?, Con … được không ạ?, Dạ,
-  // con đang tắm ạ, the answer to Chừng nào con về?) come among the family and everyday patterns.
-  assert.deepEqual(['can', 'whatever', 'where', 'may', 'doing', 'when'].filter((id) => ORDER.indexOf(id) >= 30), []);
-  // The connectors build longer sentences: they come after every family and everyday pattern.
+  // con đang tắm ạ, Con cũng vậy ạ, the answer to Chừng nào con về?, Mấy giờ mình đi ạ?) come
+  // among the family and everyday patterns.
+  assert.deepEqual(['can', 'whatever', 'where', 'may', 'doing', 'also', 'when', 'clock'].filter((id) => ORDER.indexOf(id) >= 31), []);
+  // The connectors that build longer sentences come after every family and everyday pattern.
   const lastVisit = Math.max(...PATTERNS.filter((p) => p.group === 'family' || p.group === 'everyday').map((p) => ORDER.indexOf(p.id)));
-  assert.deepEqual(BATCH12.connectors.filter((id) => ORDER.indexOf(id) < lastVisit), []);
+  assert.deepEqual(['because', 'but', 'and', 'or', 'if', 'whenclause', 'before'].filter((id) => ORDER.indexOf(id) < lastVisit), []);
 });
 
 // The plan's list for Task 12. The main words head a pattern of their group (the grammar book
@@ -1077,7 +1078,7 @@ test('spot checks: verbs and time', () => {
   assert.deepEqual(render('doing', 0, 0, 'actions:tắm'), ['Dạ, con đang tắm ạ.', 'Jag håller på att duscha.']);
   assert.deepEqual(render('doing', 1, 0, 'actions:rửa chén'), ['Dạ, Lan đang rửa chén ạ.', 'Lan diskar just nu.']);
   assert.deepEqual(render('will', 0, 0, 'actions:đi chợ'), ['Con sẽ đi chợ.', 'Jag ska handla.']);
-  assert.deepEqual(render('just', 0, 0, 'actions:dậy'), ['Con mới dậy.', 'Jag har just vaknat.']);
+  assert.deepEqual(render('just', 0, 0, 'actions:dậy'), ['Con mới dậy.', 'Jag har just gått upp.']);
   assert.deepEqual(render('just', 1, 0, 'actions:ăn'), ['Con vừa ăn xong.', 'Jag har precis ätit.']);
   assert.deepEqual(render('soon', 0, 0, 'travel:đi du lịch'), ['Con sắp đi du lịch rồi.', 'Jag ska snart resa.']);
   assert.deepEqual(render('soon', 1, 0, 'travel:sân bay'), ['Sắp tới sân bay rồi.', 'Snart är vi på flygplatsen.']);
@@ -1087,8 +1088,8 @@ test('spot checks: verbs and time', () => {
   // Time words instead of tenses: the Swedish verb comes second (I går träffade jag …).
   assert.deepEqual(render('past', 0, 0, 'time:hôm qua'), ['Hôm qua con gặp chú Ba.', 'I går träffade jag farbror Ba.']);
   assert.deepEqual(render('past', 0, 0, 'time:năm ngoái'), ['Năm ngoái con gặp chú Ba.', 'I fjol träffade jag farbror Ba.']);
-  assert.deepEqual(render('past', 1, 0, 'countryside:câu cá'), ['Hôm qua con câu cá.', 'I går fiskade jag.']);
-  assert.deepEqual(render('past', 1, 0, 'actions:đi chơi'), ['Hôm qua con đi chơi.', 'I går hittade jag på något.']);
+  assert.deepEqual(render('past', 1, 0, 'countryside:đi câu cá'), ['Hôm qua con đi câu cá.', 'I går fiskade jag.']);
+  assert.deepEqual(render('past', 1, 0, 'actions:đi dạo'), ['Hôm qua con đi dạo.', 'I går tog jag en promenad.']);
   assert.deepEqual(render('will', 1, 0, 'time:tuần sau'), ['Tuần sau con qua thăm cô chú.', 'Nästa vecka kommer jag och hälsar på er.']);
   assert.deepEqual(render('will', 1, 0, 'time:lát nữa'), ['Lát nữa con qua thăm cô chú.', 'Om en stund kommer jag och hälsar på er.']);
   assert.deepEqual(render('maybe', 1, 0, 'time:sang năm'), ['Sang năm có thể con qua nữa.', 'Jag kanske kommer tillbaka nästa år.']);
@@ -1102,7 +1103,14 @@ test('spot checks: verbs and time', () => {
   // The modal verbs: phải, nên, được, biết, có thể.
   assert.deepEqual(render('must', 0, 0, 'home:cởi giày'), ['Con phải cởi giày.', 'Jag måste ta av skorna.']);
   assert.deepEqual(render('should', 0, 0, 'actions:đi chơi'), ['Mình nên đi chơi.', 'Vi borde hitta på något.']);
-  assert.deepEqual(render('should', 0, 1, 'countryside:câu cá'), ['Mình có nên câu cá không ạ?', 'Borde vi fiska?']);
+  assert.deepEqual(render('should', 0, 1, 'countryside:đi câu cá'), ['Mình có nên đi câu cá không ạ?', 'Borde vi fiska?']);
+  // không phải before a verb is "don't have to"; không cần đâu turns down help.
+  assert.match(pattern('must').variants[2].note, /không phải före ett verb: behöver inte/);
+  assert.ok(pattern('must').variants[2].note.includes(`Mai ${A.me} không phải đi làm`));
+  assert.doesNotMatch(pattern('must').variants[2].note, /betyder något annat/);
+  // The advice he gets, said as he would say it to the elders.
+  assert.deepEqual([pattern('should').variants[2].vi, pattern('should').variants[2].sv], ['Mình không nên uống nước máy, phải không ạ?', 'Man ska inte dricka kranvatten, eller hur?']);
+  assert.ok(pattern('soon').variants[2].ex.some(([vi, sv]) => vi === 'Sắp mưa rồi.' && sv === 'Det börjar snart regna.'));
   // được after the verb, không … được before and after it. No template: "Ja, jag kan dricka
   // smoothie" answers nobody's question.
   assert.deepEqual(pattern('can').variants.map((v) => [v.vi, v.sv]), [
@@ -1110,9 +1118,9 @@ test('spot checks: verbs and time', () => {
   ]);
   assert.deepEqual(render('know', 0, 0, 'countryside:bơi'), ['Con biết bơi.', 'Jag kan simma.']);
   assert.deepEqual(render('know', 0, 1, 'sweden:trượt tuyết'), ['Con không biết trượt tuyết.', 'Jag kan inte åka skidor.']);
-  assert.deepEqual(render('know', 0, 0, 'travel:chạy xe'), ['Con biết chạy xe.', 'Jag kan köra.']);
+  assert.deepEqual(render('know', 0, 0, 'travel:chạy xe'), ['Con biết chạy xe.', 'Jag kan köra moped.']);
   assert.deepEqual(render('may', 0, 0, 'home:ngủ lại'), ['Con ngủ lại được không ạ?', 'Får jag sova över?']);
-  assert.deepEqual(render('may', 0, 0, 'actions:đi vệ sinh'), ['Con đi vệ sinh được không ạ?', 'Får jag gå på toaletten?']);
+  assert.deepEqual(render('may', 0, 0, 'actions:chụp hình'), ['Con chụp hình được không ạ?', 'Får jag ta kort?']);
 });
 
 test('spot checks: questions and connectors', () => {
@@ -1124,6 +1132,7 @@ test('spot checks: questions and connectors', () => {
   assert.deepEqual(render('what', 1, 0, 'food:bánh mì'), ['Cái này có phải là bánh mì không ạ?', 'Är det här en baguette?']);
   assert.deepEqual(render('what', 1, 0, 'food:rau'), ['Cái này có phải là rau không ạ?', 'Är det här grönsaker?']);
   assert.deepEqual(render('who', 0, 0, 'family:dì'), ['Dì của Lan là ai vậy ạ?', 'Vem är Lans moster?']);
+  assert.equal(pattern('who').variants[2].vi, capVi(`dạ, ${A.me} là bạn trai của Lan ạ`));
   assert.deepEqual(render('right', 0, 0, 'family:bà ngoại'), ['Đây là bà ngoại của Lan, phải không ạ?', 'Det här är Lans mormor, eller hur?']);
   assert.deepEqual(render('why', 1, 0, 'describe:ngon'), ['Dạ, con thấy ngon lắm ạ.', 'Jag tycker att det är väldigt gott.']);
   // The way, not the vehicle: "Hur tar man sig till parkeringen?" asks nothing.
@@ -1148,9 +1157,10 @@ test('spot checks: questions and connectors', () => {
   assert.deepEqual(render('and', 0, 0, 'family:dì'), ['Con với dì đi chợ.', 'Moster och jag ska till marknaden.']);
   assert.deepEqual(render('but', 0, 0, 'actions:đi dạo'), ['Con muốn đi dạo, nhưng con mệt quá.', 'Jag vill ta en promenad, men jag är så trött.']);
   assert.deepEqual(render('or', 0, 0, 'actions:đi chợ'), ['Mình đi chợ hay ở nhà ạ?', 'Ska vi handla eller stanna hemma?']);
+  assert.deepEqual(render('or', 0, 0, 'countryside:đi bơi'), ['Mình đi bơi hay ở nhà ạ?', 'Ska vi bada eller stanna hemma?']);
   assert.deepEqual(render('or', 1, 0, 'time:thứ bảy'), ['Con về ngày mai hoặc thứ bảy.', 'Jag åker hem i morgon eller på lördag.']);
   assert.deepEqual(render('because', 1, 0, 'actions:đi chợ'), ['Vì trời mưa nên mình không đi chợ được.', 'Eftersom det regnar kan vi inte handla.']);
-  assert.deepEqual(render('if', 0, 0, 'countryside:câu cá'), ['Nếu trời không mưa thì mình câu cá nha.', 'Om det inte regnar kan vi fiska.']);
+  assert.deepEqual(render('if', 0, 0, 'countryside:đi câu cá'), ['Nếu trời không mưa thì mình đi câu cá nha.', 'Om det inte regnar kan vi fiska.']);
   assert.deepEqual(render('if', 1, 0, 'actions:đi chơi'), ['Nếu cô chú rảnh thì mình đi chơi nha.', 'Om ni har tid kan vi hitta på något.']);
   assert.deepEqual(render('whenclause', 0, 0, 'meal:ăn sáng'), ['Khi ăn sáng xong, mình đi.', 'När vi har ätit frukost går vi.']);
   assert.deepEqual(render('also', 1, 0, 'actions:chụp hình'), ['Con cũng chụp hình.', 'Jag tar kort också.']);
@@ -1161,11 +1171,26 @@ test('the slots of verbs and time, questions and connectors take only the words 
   const none = (id, ids) => ids.filter((x) => wordsFor(id).includes(word(x)));
   // Comparison: no "mer rätt", "fullare av folk", "underbarare".
   for (const id of ['more', 'most', 'which']) assert.deepEqual(none(id, ['describe:đúng', 'describe:sai', 'describe:đông', 'describe:tuyệt vời', 'describe:bình thường', 'describe:mập']), [], id);
+  // A thing is dài (längre), never cao ("Den här är längre"); dễ and nhẹ would both say "lättare".
+  for (const id of ['more', 'most', 'which']) assert.deepEqual(none(id, ['describe:cao', 'describe:thấp', 'describe:dễ']), [], id);
+  assert.ok(wordsFor('more').includes(word('describe:nhẹ')) && wordsFor('more').includes(word('describe:dài')));
   assert.equal(svForm(word('describe:nặng'), 'komp'), 'tyngre');
-  // Plans are outings: never "Con sẽ đi vệ sinh" or "Vi borde gå till jobbet".
-  for (const id of ['will', 'soon', 'should', 'maybe', 'but', 'or', 'because', 'if']) assert.deepEqual(none(id, ['actions:đi vệ sinh', 'actions:đi', 'work:đi làm', 'actions:ngồi']), [], id);
-  // Asking leave: never "Får jag åka skidor?" or "Får jag shoppa?".
-  assert.deepEqual(none('may', ['sweden:trượt tuyết', 'market:đi mua sắm', 'actions:ngồi', 'actions:nói chuyện', 'actions:đi chơi']), []);
+  // Plans are outings: never "Con sẽ đi vệ sinh" or "Vi borde gå till jobbet"; an outing is
+  // đi câu cá, đi bơi ("Mình bơi hay ở nhà ạ?" is no suggestion).
+  for (const id of ['will', 'soon', 'should', 'maybe', 'but', 'or', 'because', 'if']) {
+    assert.deepEqual(none(id, ['actions:đi vệ sinh', 'actions:đi', 'work:đi làm', 'actions:ngồi', 'countryside:câu cá', 'countryside:bơi']), [], id);
+  }
+  // What he did yesterday: never "I går hittade jag på något" or "I går reste jag".
+  assert.deepEqual(none('past', ['actions:đi chơi', 'travel:đi du lịch']), []);
+  // He has to take his medicine, never "Con phải hết bệnh" or "Con phải tốt nghiệp".
+  assert.deepEqual(none('must', ['body:hết bệnh', 'work:tốt nghiệp']), []);
+  // His favourite food is never spirits or instant noodles.
+  assert.deepEqual(none('most', ['drinks:rượu', 'drinks:rượu đế', 'drinks:rượu vang', 'food:mì gói']), []);
+  // Before the wedding her parents are not ba and má.
+  assert.deepEqual(none('and', ['family:ba', 'family:má']), []);
+  // Asking leave: never "Får jag åka skidor?" or "Får jag shoppa?"; going home and the toilet
+  // are said with xin phép (permission), never "Con về được không ạ?" like a child at school.
+  assert.deepEqual(none('may', ['sweden:trượt tuyết', 'market:đi mua sắm', 'actions:ngồi', 'actions:nói chuyện', 'actions:đi chơi', 'actions:về', 'actions:đi vệ sinh']), []);
   // biết is a skill: never "Con biết đi dạo".
   assert.deepEqual(none('know', ['actions:đi dạo', 'actions:đi bộ', 'travel:đi du lịch', 'market:đi mua sắm']), []);
   // đang is what he is busy with when someone calls: never "Jag håller på att gå".
@@ -1179,7 +1204,7 @@ test('the slots of verbs and time, questions and connectors take only the words 
 // His own questions to the elders end politely in ạ (or are the polite Dạ? for "pardon?").
 test('in verbs and time, questions and connectors, every question he asks the elders ends politely', () => {
   const bad = [];
-  for (const p of PATTERNS.filter((x) => BATCH12[x.group] && x.id !== 'isthere')) {
+  for (const p of PATTERNS.filter((x) => BATCH12[x.group])) {
     for (const v of p.variants.filter(toElders)) {
       for (const s of [v.vi, ...v.t.map((t) => t[0])]) {
         if (s.trim().endsWith('?') && !syllableHits(s, ['ạ', 'dạ']).length) bad.push(`${p.id}: ${s}`);
@@ -1187,6 +1212,8 @@ test('in verbs and time, questions and connectors, every question he asks the el
     }
   }
   assert.deepEqual(bad, []);
+  // At a stall or with a cousin the bare Có … không? is enough; the note says so.
+  assert.match(pattern('isthere').variants[0].note, /Có … không\?/);
   // And each pattern that has a way of saying it to his girlfriend or a cousin says so with `to`.
   const to = (id) => pattern(id).variants.map((v) => v.to || 'elder');
   for (const id of ['doing', 'or', 'because', 'if', 'also']) assert.ok(to(id).includes('partner'), id);
