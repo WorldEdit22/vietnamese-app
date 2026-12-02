@@ -986,6 +986,356 @@ const EVERYDAY = [
   },
 ];
 
+// Verbs and time. A Vietnamese verb never changes: time words (hôm qua, ngày mai) and the small
+// words before the verb (đã, đang, sẽ, mới, sắp) say when. The modal verbs phải, nên, biết and
+// có thể come before the verb, được after it.
+const TIME = [
+  {
+    id: 'already', vi: cap(`${A.me} đã ___ rồi`), sv: 'Jag har redan ___', slot: 'verb:done',
+    variants: [
+      {
+        vi: cap(`${A.me} đã ___ rồi`), sv: 'Jag har redan ___',
+        note: `đã före verbet: det har hänt; rồi sist: redan, klart. Verbet ändras aldrig. I tal räcker ofta rồi ensamt: ${cap(`${A.me} ăn rồi`)}.`,
+        ex: [[cap(`${A.me} ăn sáng chưa?`), 'Har du ätit frukost?'], [`Dạ, ${A.me} đã ăn sáng rồi ạ.`, 'Ja, jag har redan ätit frukost.'], [cap(`${A.me} đã gọi cho ba má rồi.`), 'Jag har redan ringt mina föräldrar.']],
+        t: [[`${A.me} đã {w} rồi.`, 'Jag har redan {w:sup}.']],
+      },
+      {
+        vi: 'Trễ rồi', sv: 'Det är sent',
+        note: 'rồi efter ett beskrivande ord eller ett verb: nu har det blivit så.',
+        ex: [['Trễ rồi!', 'Det är sent!'], ['Tới rồi!', 'Nu är vi framme!'], [cap(`${A.me} đói bụng rồi.`), 'Nu är jag hungrig.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'been', vi: cap(`${A.me} đi ___ rồi`), sv: 'Jag har varit i ___', slot: 'noun:city',
+    variants: [
+      {
+        vi: cap(`${A.me} đi ___ rồi`), sv: 'Jag har varit i ___',
+        note: `Släkten frågar gärna var du har varit: ${cap(`${A.me} đi Đà Lạt chưa?`)} Svara med rồi (ja, redan) eller chưa (inte än).`,
+        ex: [[cap(`${A.me} đi Đà Lạt chưa?`), 'Har du varit i Da Lat?'], [`Dạ, ${A.me} đi rồi ạ.`, 'Ja, det har jag.'], [`Dạ, ${A.me} chưa đi ạ.`, 'Nej, inte än.']],
+        t: [[`${A.me} đi {w} rồi.`, 'Jag har varit {w:at}.'], [`${A.me} chưa đi {w}.`, 'Jag har inte varit {w:at} än.']],
+      },
+      {
+        vi: cap(`${A.me} qua Việt Nam ba lần rồi`), sv: 'Jag har varit i Vietnam tre gånger',
+        note: 'qua: komma över, från ett annat land. lần: gång. mấy frågar efter ett litet tal.',
+        ex: [[cap(`${A.me} qua Việt Nam mấy lần rồi?`), 'Hur många gånger har du varit i Vietnam?'], [`Dạ, ${A.me} qua đây ba lần rồi ạ.`, 'Jag har varit här tre gånger.'], ['Dạ, lần đầu tiên ạ.', 'Det är första gången.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'doing', vi: cap(`${A.me} đang ___`), sv: 'Jag håller på att ___', slot: 'verb:busy',
+    variants: [
+      {
+        vi: cap(`${A.me} đang ___`), sv: 'Jag håller på att ___',
+        note: 'đang före verbet: håller på, just nu. Ropar någon äldre på dig och du inte kan komma, svarar du dạ och säger vad du gör.',
+        ex: [[`Dạ, ${A.me} đang tắm ạ!`, 'Jag duschar!'], [cap(`${A.me} đang học tiếng Việt.`), 'Jag håller på att lära mig vietnamesiska.'], ['Trời đang mưa.', 'Det regnar just nu.']],
+        t: [[`dạ, ${A.me} đang {w} ạ.`, 'Jag håller på att {w}.']],
+      },
+      {
+        vi: 'Lan đang ___', sv: 'Lan ___ just nu',
+        note: 'När de frågar efter någon. ông och bà är här Lans farfar och farmor.',
+        ex: [[`Lan đâu rồi ${A.me}?`, 'Var är Lan?'], ['Dạ, Lan đang tắm ạ.', 'Lan duschar.'], ['Ông đang ngủ trưa.', 'Farfar sover middag.']],
+        t: [['dạ, Lan đang {w} ạ.', 'Lan {w:pres} just nu.']],
+      },
+      {
+        vi: cap(`${A.youF} đang làm gì vậy ạ?`), sv: 'Vad håller du på med?',
+        note: 'Fråga, och erbjud dig att hjälpa till.',
+        ex: [[cap(`${A.youF} đang làm gì vậy ạ?`), 'Vad håller du på med?'], [cap(`${A.youF} đang nấu cơm.`), 'Jag lagar mat.'], [cap(`để ${A.me} phụ ${A.youF}.`), 'Låt mig hjälpa dig.']],
+        t: [],
+      },
+      {
+        vi: 'Em đang làm gì đó?', sv: 'Vad gör du, älskling?', to: 'partner',
+        note: 'Till din flickvän, i telefon eller i ett meddelande. đó sist gör frågan mjuk.',
+        ex: [['Em đang làm gì đó?', 'Vad gör du, älskling?'], ['Anh đang ăn cơm.', 'Jag äter.'], ['Em đang ở đâu?', 'Var är du?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'will', vi: cap(`${A.me} sẽ ___`), sv: 'Jag ska ___', slot: 'verb:plan',
+    variants: [
+      {
+        vi: cap(`${A.me} sẽ ___`), sv: 'Jag ska ___',
+        note: 'sẽ före verbet: det ska hända. Står ett tidsord i meningen faller sẽ ofta bort.',
+        ex: [[cap(`${A.me} sẽ học tiếng Việt nhiều hơn.`), 'Jag ska plugga mer vietnamesiska.'], [cap(`sang năm ${A.me} sẽ qua nữa ạ.`), 'Nästa år kommer jag tillbaka.']],
+        t: [[`${A.me} sẽ {w}.`, 'Jag ska {w}.']],
+      },
+      {
+        vi: cap(`ngày mai ${A.me} qua thăm ${A.you}`), sv: 'I morgon kommer jag och hälsar på er', slot: 'adv:future',
+        note: 'Tidsordet först, som på svenska; verbet ändras inte. qua thăm: komma och hälsa på.',
+        ex: [[cap(`ngày mai ${A.me} qua thăm ${A.you} ạ.`), 'I morgon kommer jag och hälsar på er.'], [cap(`tối nay ${A.me} gọi cho ba má.`), 'I kväll ringer jag mina föräldrar.']],
+        t: [[`{w} ${A.me} qua thăm ${A.you}.`, '{w} kommer jag och hälsar på er.']],
+      },
+    ],
+  },
+  {
+    id: 'soon', vi: cap(`${A.me} sắp về Thụy Điển rồi`), sv: 'Snart åker jag hem till Sverige', slot: 'verb:plan',
+    variants: [
+      {
+        vi: cap(`${A.me} sắp về Thụy Điển rồi`), sv: 'Snart åker jag hem till Sverige',
+        note: 'sắp före verbet: snart, strax; rồi sist hör ofta till. về: åka hem.',
+        ex: [[cap(`${A.me} sắp về Thụy Điển rồi.`), 'Snart åker jag hem till Sverige.'], [cap(`${A.me} sắp đi chợ với Lan rồi.`), 'Jag ska snart till marknaden med Lan.']],
+        t: [[`${A.me} sắp {w} rồi.`, 'Jag ska snart {w}.']],
+      },
+      {
+        vi: 'Sắp tới rồi!', sv: 'Snart framme!', slot: 'noun:town',
+        note: 'I bilen eller på mopeden. tới: komma fram.',
+        ex: [['Sắp tới rồi!', 'Snart framme!'], ['Sắp tới nhà rồi.', 'Snart är vi hemma.']],
+        t: [['sắp tới {w} rồi.', 'Snart är vi {w:at}.']],
+      },
+      {
+        vi: 'Sắp Tết rồi', sv: 'Snart är det Tết',
+        note: 'sắp går också före ett substantiv eller ett väderord: det kommer snart.',
+        ex: [['Sắp Tết rồi!', 'Snart är det Tết!'], ['Sắp mưa rồi.', 'Det blir snart regn.']],
+        t: [],
+      },
+      {
+        vi: 'Sắp tới chưa anh?', sv: 'Är vi snart framme?', to: 'peer',
+        note: 'Till föraren på xe ôm eller Grab: han är anh, du är em.',
+        ex: [['Sắp tới chưa anh?', 'Är vi snart framme?'], ['Sắp tới rồi em.', 'Snart framme.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'just', vi: cap(`${A.me} mới ___`), sv: 'Jag har just ___', slot: 'verb:done',
+    variants: [
+      {
+        vi: cap(`${A.me} mới ___`), sv: 'Jag har just ___',
+        note: 'mới före verbet: nyss, just. I söder vanligare än vừa.',
+        ex: [[cap(`${A.me} mới dậy.`), 'Jag har just vaknat.'], [cap(`${A.me} mới ăn cơm xong.`), 'Jag har just ätit.']],
+        t: [[`${A.me} mới {w}.`, 'Jag har just {w:sup}.']],
+      },
+      {
+        vi: cap(`${A.me} vừa ___ xong`), sv: 'Jag har precis ___', slot: 'verb:busy',
+        note: 'vừa före verbet: precis; xong sist: klar. vừa mới betyder detsamma.',
+        ex: [[cap(`${A.me} vừa ăn xong.`), 'Jag har precis ätit.'], [cap(`${A.me} vừa tắm xong.`), 'Jag har precis duschat.']],
+        t: [[`${A.me} vừa {w} xong.`, 'Jag har precis {w:sup}.']],
+      },
+      {
+        vi: cap(`${A.me} mới tới`), sv: 'Jag har just kommit',
+        note: `Med ett tidsord betyder mới först, så sent som: ${cap(`${A.me} mới tới hôm qua`)}, jag kom först i går.`,
+        ex: [[cap(`${A.me} mới tới hả?`), 'Har du just kommit?'], [`Dạ, ${A.me} mới tới ạ.`, 'Ja, jag har just kommit.'], [cap(`${A.me} mới tới hôm qua.`), 'Jag kom först i går.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'past', vi: cap(`hôm qua ${A.me} gặp chú Ba`), sv: 'I går träffade jag farbror Ba', slot: 'adv:past',
+    variants: [
+      {
+        vi: cap(`hôm qua ${A.me} gặp chú Ba`), sv: 'I går träffade jag farbror Ba',
+        note: 'Vietnamesiskan har inga tempus: tidsordet visar att det har hänt, och verbet ändras inte. Med ett tidsord behövs inget đã.',
+        ex: [[cap(`hôm qua ${A.me} gặp chú Ba.`), 'I går träffade jag farbror Ba.'], [cap(`sáng nay ${A.me} đi chợ với Lan.`), 'I morse var jag på marknaden med Lan.'], [cap(`năm ngoái ${A.me} qua Việt Nam.`), 'I fjol var jag i Vietnam.']],
+        t: [[`{w} ${A.me} gặp chú Ba.`, '{w} träffade jag farbror Ba.']],
+      },
+      {
+        vi: cap(`hôm qua ${A.me} ___`), sv: 'I går ___ jag', slot: 'verb:plan',
+        note: `Frågan du får: ${cap(`hôm qua ${A.me} làm gì?`)} Vad gjorde du i går?`,
+        ex: [[cap(`hôm qua ${A.me} làm gì?`), 'Vad gjorde du i går?'], [`Dạ, hôm qua ${A.me} đi chơi với Lan ạ.`, 'I går var jag ute med Lan.']],
+        t: [[`hôm qua ${A.me} {w}.`, 'I går {w:past+jag}.']],
+      },
+    ],
+  },
+  {
+    id: 'days', vi: 'Hôm nay thứ hai', sv: 'I dag är det måndag', slot: 'noun:day',
+    variants: [
+      {
+        vi: 'Hôm nay ___', sv: 'I dag är det ___',
+        note: 'Veckodagarna har nummer från söndagen: thứ hai, den andra, är måndag. Frågan: Hôm nay thứ mấy? Vilken dag är det i dag?',
+        ex: [['Hôm nay thứ mấy?', 'Vilken dag är det i dag?'], ['Hôm nay thứ hai.', 'I dag är det måndag.'], ['Mai chủ nhật.', 'I morgon är det söndag.']],
+        t: [['hôm nay {w}.', 'I dag är det {w}.']],
+      },
+      {
+        vi: cap(`thứ bảy ${A.me} rảnh`), sv: 'På lördag är jag ledig',
+        note: 'Dagen först, utan något på: thứ bảy, på lördag. thứ bảy này: nu på lördag; thứ bảy tuần sau: lördag nästa vecka.',
+        ex: [[cap(`thứ bảy ${A.me} rảnh.`), 'På lördag är jag ledig.'], [cap(`thứ bảy này ${A.me} đi Vũng Tàu với Lan.`), 'Nu på lördag åker jag till Vung Tau med Lan.']],
+        t: [[`{w} ${A.me} rảnh.`, '{w:at} är jag ledig.'], [`{w} ${A.me} về Thụy Điển.`, '{w:at} åker jag hem till Sverige.']],
+      },
+    ],
+  },
+  {
+    id: 'months', vi: cap(`${A.me} sinh tháng năm`), sv: 'Jag är född i maj', slot: 'noun:month',
+    variants: [
+      {
+        vi: cap(`${A.me} sinh ___`), sv: 'Jag är född i ___',
+        note: 'Månaderna har nummer: tháng một, januari; tháng hai, februari. tháng före talet är en månad i kalendern, efter talet en tid: hai tháng, två månader.',
+        ex: [[cap(`${A.me} sinh tháng mấy?`), 'Vilken månad är du född?'], [`Dạ, ${A.me} sinh tháng năm ạ.`, 'Jag är född i maj.']],
+        t: [[`${A.me} sinh {w}.`, 'Jag är född {w:at}.']],
+      },
+      {
+        vi: cap(`tháng tư năm sau ${A.me} qua nữa`), sv: 'I april nästa år kommer jag tillbaka',
+        note: 'qua nữa: komma hit igen. Säg det när du åker; det gläder släkten.',
+        ex: [[cap(`tháng tư năm sau ${A.me} qua nữa ạ.`), 'I april nästa år kommer jag tillbaka.'], [cap(`tháng mười hai ${A.me} được nghỉ.`), 'I december är jag ledig.']],
+        t: [[`{w} năm sau ${A.me} qua nữa ạ.`, '{w:at} nästa år kommer jag tillbaka.']],
+      },
+      {
+        vi: 'Mùa mưa từ tháng năm tới tháng mười một', sv: 'Regnperioden varar från maj till november',
+        note: 'I söder finns två årstider: mùa mưa, regnperioden, och mùa khô, torrperioden. từ … tới: från … till.',
+        ex: [['Mùa mưa từ tháng năm tới tháng mười một.', 'Regnperioden varar från maj till november.'], ['Tháng tư nóng lắm.', 'I april är det väldigt varmt.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'clock', vi: 'Mấy giờ mình đi ạ?', sv: 'Hur dags åker vi?',
+    variants: [
+      {
+        vi: 'Mấy giờ mình đi ạ?', sv: 'Hur dags åker vi?',
+        note: 'mấy giờ: hur dags, vilken tid. mình: vi, du och jag och familjen.',
+        ex: [['Mấy giờ mình đi ạ?', 'Hur dags åker vi?'], ['Bảy giờ sáng mai.', 'Klockan sju i morgon bitti.'], ['Mấy giờ mình ăn cơm ạ?', 'Hur dags äter vi?']],
+        t: [],
+      },
+      {
+        vi: 'Mấy giờ rồi ạ?', sv: 'Vad är klockan?',
+        note: 'Svaret har rồi sist: hai giờ rồi, klockan är två. rưỡi: halv; hai giờ rưỡi är halv tre.',
+        ex: [['Mấy giờ rồi ạ?', 'Vad är klockan?'], ['Hai giờ rưỡi rồi.', 'Den är halv tre.']],
+        t: [],
+      },
+      {
+        vi: cap(`${A.me} dậy lúc sáu giờ`), sv: 'Jag går upp klockan sex',
+        note: 'lúc före klockslaget: klockan, vid. sáng, chiều eller tối efter: sáu giờ sáng, klockan sex på morgonen.',
+        ex: [[cap(`${A.me} dậy lúc sáu giờ sáng.`), 'Jag går upp klockan sex på morgonen.'], ['Lúc ba giờ chiều mình đi nha.', 'Vi åker klockan tre i eftermiddag.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'must', vi: cap(`${A.me} phải ___`), sv: 'Jag måste ___', slot: 'verb:done',
+    variants: [
+      {
+        vi: cap(`${A.me} phải ___`), sv: 'Jag måste ___',
+        note: 'phải före verbet: måste.',
+        ex: [[cap(`${A.me} phải uống thuốc.`), 'Jag måste ta medicin.'], [cap(`mai ${A.me} phải đổi tiền.`), 'I morgon måste jag växla pengar.']],
+        t: [[`${A.me} phải {w}.`, 'Jag måste {w}.']],
+      },
+      {
+        vi: cap(`${A.me} phải đi rồi ạ`), sv: 'Nu måste jag gå',
+        note: 'När du måste gå: be om ursäkt och tacka.',
+        ex: [[`Trễ rồi, ${A.me} phải về ạ.`, 'Det är sent, jag måste åka hem.'], [cap(`mai ${A.me} phải dậy sớm.`), 'I morgon måste jag gå upp tidigt.']],
+        t: [],
+      },
+      {
+        vi: 'Dạ, không cần đâu ạ', sv: 'Nej tack, det behövs inte',
+        note: 'Inte måste heter không cần: det behövs inte. không phải betyder något annat: det stämmer inte.',
+        ex: [[cap(`để ${A.youF} chở ${A.me} đi.`), 'Jag skjutsar dig.'], [`Dạ, không cần đâu ạ, ${A.me} đi Grab được rồi.`, 'Det behövs inte, jag kan ta en Grab.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'should', vi: 'Mình nên ___', sv: 'Vi borde ___', slot: 'verb:plan',
+    variants: [
+      {
+        vi: 'Mình nên ___', sv: 'Vi borde ___',
+        note: 'nên före verbet: borde. mình: vi, du och jag. Till de äldre blir det ett förslag; fråga gärna med có nên … không ạ?',
+        ex: [['Mình nên đi sớm.', 'Vi borde åka tidigt.'], ['Mình có nên mang áo mưa không ạ?', 'Borde vi ta med regnjackor?']],
+        t: [['mình nên {w}.', 'Vi borde {w}.'], ['mình có nên {w} không ạ?', 'Borde vi {w}?']],
+      },
+      {
+        vi: cap(`${A.me} nên mua gì làm quà ạ?`), sv: 'Vad borde jag köpa som present?',
+        note: 'Fråga de äldre om råd; det uppskattas.',
+        ex: [[cap(`${A.me} nên mua gì làm quà ạ?`), 'Vad borde jag köpa som present?'], [cap(`${A.me} nên mang theo áo mưa.`), 'Du borde ta med en regnjacka.']],
+        t: [],
+      },
+      {
+        vi: 'Không nên uống nước máy', sv: 'Man ska inte dricka kranvatten',
+        note: 'không nên: man ska inte, det är bäst att låta bli. Råd du får av de äldre.',
+        ex: [['Không nên uống nước máy.', 'Man ska inte dricka kranvatten.'], ['Không nên ra nắng buổi trưa.', 'Man ska inte gå ut i solen mitt på dagen.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'can', vi: cap(`${A.me} ăn cay được`), sv: 'Jag tål stark mat',
+    variants: [
+      {
+        vi: cap(`${A.me} ăn cay được`), sv: 'Jag tål stark mat',
+        note: `được efter verbet: kan, klarar. Frågan kommer vid första måltiden: ${cap(`${A.me} ăn cay được không?`)}`,
+        ex: [[cap(`${A.me} ăn cay được không?`), 'Tål du stark mat?'], [`Dạ, ${A.me} ăn cay được ạ.`, 'Ja, jag tål stark mat.'], [cap(`${A.me} ăn sầu riêng được không?`), 'Kan du äta durian?']],
+        t: [],
+      },
+      {
+        vi: cap(`${A.me} uống được một chút`), sv: 'Jag dricker lite grann',
+        note: 'Vid bordet frågar männen gärna om du dricker. Svara vänligt; ít thôi: bara lite.',
+        ex: [[cap(`${A.me} uống bia được không?`), 'Dricker du öl?'], [`Dạ, ${A.me} uống được một chút ạ.`, 'Ja, lite grann.']],
+        t: [],
+      },
+      {
+        vi: cap(`${A.me} ngủ không được`), sv: 'Jag kan inte sova',
+        note: 'Inte kunna: không được efter verbet, eller không före och được sist.',
+        ex: [[cap(`tối qua ${A.me} ngủ không được.`), 'I natt kunde jag inte sova.'], [cap(`${A.me} không ăn mắm được.`), 'Jag klarar inte fermenterad fisk.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'know', vi: cap(`${A.me} biết ___`), sv: 'Jag kan ___', slot: 'verb:skill',
+    variants: [
+      {
+        vi: cap(`${A.me} biết ___`), sv: 'Jag kan ___',
+        note: `biết före verbet: kunna, ha lärt sig. Frågan du får: ${cap(`${A.me} biết chạy xe máy không?`)} Kan du köra moped?`,
+        ex: [[cap(`${A.me} biết chạy xe máy không?`), 'Kan du köra moped?'], [`Dạ, ${A.me} biết ạ.`, 'Ja, det kan jag.'], [cap(`${A.me} biết nấu phở.`), 'Jag kan laga nudelsoppa.']],
+        t: [[`${A.me} biết {w}.`, 'Jag kan {w}.'], [`${A.me} không biết {w}.`, 'Jag kan inte {w}.']],
+      },
+      {
+        vi: `Dạ, ${A.me} không biết ạ`, sv: 'Det vet jag inte',
+        note: 'biết betyder också veta. Till de äldre: dạ först och ạ sist.',
+        ex: [[cap(`${A.me} biết Lan ở đâu không?`), 'Vet du var Lan är?'], [`Dạ, ${A.me} không biết ạ.`, 'Det vet jag inte.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'may', vi: cap(`${A.me} ___ được không ạ?`), sv: 'Får jag ___?', slot: 'verb:may',
+    variants: [
+      {
+        vi: cap(`${A.me} ___ được không ạ?`), sv: 'Får jag ___?',
+        note: 'được không sist: går det, får jag? Det artiga sättet att be om lov hos släkten.',
+        ex: [[cap(`${A.me} chụp hình được không ạ?`), 'Får jag ta ett kort?'], ['Được, được!', 'Javisst!']],
+        t: [[`${A.me} {w} được không ạ?`, 'Får jag {w}?']],
+      },
+      {
+        vi: cap(`${A.me} ngồi đây được không ạ?`), sv: 'Får jag sitta här?',
+        note: 'đây: här. Vid bordet sitter de äldsta först; vänta tills någon visar dig en plats.',
+        ex: [[cap(`${A.me} ngồi đây được không ạ?`), 'Får jag sitta här?'], [cap(`được, ${A.me} ngồi đi.`), 'Javisst, sätt dig.']],
+        t: [],
+      },
+      {
+        vi: cap(`cho ${A.me} hỏi chút ạ`), sv: 'Får jag fråga en sak?',
+        note: `cho: låta. Med cho ${A.me} … ber du artigt om något.`,
+        ex: [[cap(`cho ${A.me} hỏi chút ạ, chợ ở đâu?`), 'Får jag fråga, var ligger marknaden?'], [cap(`cho ${A.me} coi với ạ.`), 'Får jag se?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'maybe', vi: 'Chiều nay có thể mưa', sv: 'Det kanske regnar i eftermiddag',
+    variants: [
+      {
+        vi: 'Chiều nay có thể mưa', sv: 'Det kanske regnar i eftermiddag',
+        note: 'có thể: kanske, det kan hända. I söder säger man också chắc: chiều nay chắc mưa.',
+        ex: [['Chiều nay có thể mưa.', 'Det kanske regnar i eftermiddag.'], [cap(`có thể tối nay ${A.me} về trễ.`), 'Jag kanske kommer hem sent i kväll.']],
+        t: [],
+      },
+      {
+        vi: cap(`sang năm có thể ${A.me} qua nữa`), sv: 'Jag kanske kommer tillbaka nästa år', slot: 'adv:future',
+        note: 'có thể kan stå först eller före verbet.',
+        ex: [[cap(`sang năm có thể ${A.me} qua nữa.`), 'Jag kanske kommer tillbaka nästa år.']],
+        t: [[`{w} có thể ${A.me} qua nữa.`, 'Jag kanske kommer tillbaka {w}.']],
+      },
+      {
+        vi: 'Có thể mai mình ___', sv: 'Vi kanske ___ i morgon', slot: 'verb:plan',
+        note: 'mai: i morgon, kort för ngày mai.',
+        ex: [['Có thể mai mình đi câu cá.', 'Vi kanske fiskar i morgon.']],
+        t: [['có thể mai mình {w}.', 'Vi kanske {w:pres} i morgon.']],
+      },
+    ],
+  },
+];
+
 const QUESTIONS = [
   {
     id: 'isthere', vi: 'Có ___ không?', sv: 'Finns det ___?', slot: 'noun:food|drink|water|table|thing',
@@ -1004,21 +1354,498 @@ const QUESTIONS = [
       },
     ],
   },
+  {
+    id: 'where', vi: '___ ở đâu ạ?', sv: 'Var är ___?', slot: 'noun:place|town',
+    variants: [
+      {
+        vi: '___ ở đâu ạ?', sv: 'Var är ___?',
+        note: 'ở đâu sist: var. Platsen kommer först.',
+        ex: [['Nhà tắm ở đâu ạ?', 'Var är badrummet?'], ['Chìa khóa để ở đâu ạ?', 'Var ligger nyckeln?']],
+        t: [['{w} ở đâu ạ?', 'Var är {w:def}?']],
+      },
+      {
+        vi: 'Anh ơi, cho em hỏi, ___ ở đâu vậy?', sv: 'Ursäkta, var ligger ___?', to: 'peer', slot: 'noun:town',
+        note: 'Till en främling på gatan: anh eller chị, och du är em. cho em hỏi: får jag fråga.',
+        ex: [['Anh ơi, cho em hỏi, chợ ở đâu vậy?', 'Ursäkta, var ligger marknaden?'], ['Đi thẳng rồi quẹo trái.', 'Gå rakt fram och sväng sedan vänster.']],
+        t: [['anh ơi, cho em hỏi, {w} ở đâu vậy?', 'Ursäkta, var ligger {w:def}?']],
+      },
+      {
+        vi: 'Mình đi đâu vậy ạ?', sv: 'Vart ska vi?',
+        note: `Fråga när familjen tar med dig någonstans. Själv får du ofta höra ${cap(`${A.me} đi đâu đó?`)} Vart ska du? Det är mest en hälsning; svara kort: Dạ, ${A.me} đi chợ ạ.`,
+        ex: [['Mình đi đâu vậy ạ?', 'Vart ska vi?'], ['Mình đi ăn đám cưới.', 'Vi ska på bröllop.'], [cap(`${A.me} đi đâu đó?`), 'Vart ska du?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'what', vi: 'Cái này là gì ạ?', sv: 'Vad är det här?', slot: 'noun:food',
+    variants: [
+      {
+        vi: 'Cái này là gì ạ?', sv: 'Vad är det här?',
+        note: 'gì sist: vad. Peka och fråga, vid bordet och på marknaden.',
+        ex: [['Cái này là gì ạ?', 'Vad är det här?'], ['Cái này là trái chôm chôm.', 'Det här är en rambutan.'], ['Cái đó là gì vậy ạ?', 'Vad är det där?']],
+        t: [],
+      },
+      {
+        vi: 'Cái này có phải là ___ không ạ?', sv: 'Är det här ___?',
+        note: 'có phải là … không: är det …? Svaret: dạ phải, ja; không phải, nej.',
+        ex: [['Cái này có phải là thịt bò không ạ?', 'Är det här nötkött?'], ['Không phải, thịt heo đó.', 'Nej, det är fläskkött.']],
+        t: [['cái này có phải là {w} không ạ?', 'Är det här {w:en}?']],
+      },
+      {
+        vi: cap(`${A.youF} nấu món gì vậy ạ?`), sv: 'Vad lagar du för mat?',
+        note: 'món: rätt. vậy sist gör frågan mjukare.',
+        ex: [[cap(`${A.youF} nấu món gì vậy ạ?`), 'Vad lagar du för mat?'], ['Canh chua với cá kho.', 'Syrlig soppa och bräserad fisk.']],
+        t: [],
+      },
+      {
+        vi: 'Dạ?', sv: 'Förlåt, vad sa du?',
+        note: 'Hörde du inte vad en äldre sa, fråga Dạ? med stigande ton. Säg aldrig Gì? till de äldre; det låter oartigt.',
+        ex: [[`Dạ? ${cap(A.youF)} nói gì ạ?`, 'Förlåt, vad sa du?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'who', vi: 'Đây là ai vậy ạ?', sv: 'Vem är det här?', slot: 'noun:elder',
+    variants: [
+      {
+        vi: 'Đây là ai vậy ạ?', sv: 'Vem är det här?',
+        note: 'ai: vem. Bra när ni tittar på bilder, eller vid husaltaret.',
+        ex: [['Đây là ai vậy ạ?', 'Vem är det här?'], ['Đây là ông nội của Lan.', 'Det här är Lans farfar.']],
+        t: [['{w} của Lan là ai vậy ạ?', 'Vem är Lans {w}?']],
+      },
+      {
+        vi: 'Ai gọi vậy ạ?', sv: 'Vem ringde?',
+        note: 'ai kan stå först, som vem på svenska.',
+        ex: [['Ai gọi vậy ạ?', 'Vem ringde?'], ['Ai làm bánh này vậy ạ?', 'Vem har bakat den här kakan?']],
+        t: [],
+      },
+      {
+        vi: cap(`dạ, ${A.me} là bạn trai của Lan`), sv: 'Jag är Lans pojkvän',
+        note: `Svaret när någon som inte känner dig frågar: ${cap(`${A.me} là ai vậy?`)} Vem är du?`,
+        ex: [[cap(`${A.me} là ai vậy?`), 'Vem är du?'], [`Dạ, ${A.me} là bạn trai của Lan ạ.`, 'Jag är Lans pojkvän.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'which', vi: 'Cái nào rẻ hơn ạ?', sv: 'Vilken är billigare?', slot: 'adj:comp',
+    variants: [
+      {
+        vi: 'Cái nào ___ hơn ạ?', sv: 'Vilken är ___-are?',
+        note: 'nào efter ordet: vilken. cái nào: vilken av dem. Med cũng: alla.',
+        ex: [['Cái nào rẻ hơn ạ?', 'Vilken är billigare?'], ['Cái nào cũng đẹp.', 'Alla är fina.']],
+        t: [['cái nào {w} hơn ạ?', 'Vilken är {w:komp}?'], ['cái nào {w} nhất ạ?', 'Vilken är {w:superl}?']],
+      },
+      {
+        vi: 'Món nào ngon nhất ạ?', sv: 'Vilken rätt är godast?',
+        note: 'Fråga på restaurangen eller hemma; svaret blir ofta en hel lista.',
+        ex: [['Ở đây món nào ngon nhất ạ?', 'Vilken rätt är godast här?'], ['Món nào cũng ngon!', 'Allt är gott!']],
+        t: [],
+      },
+      {
+        vi: 'Bên nào ạ?', sv: 'Åt vilket håll?',
+        note: 'bên: sida, håll. bên trái: till vänster; bên phải: till höger.',
+        ex: [['Nhà vệ sinh bên nào ạ?', 'Åt vilket håll är toaletten?'], ['Bên trái.', 'Till vänster.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'why', vi: 'Sao vậy ạ?', sv: 'Varför då?', slot: 'adj:tasty',
+    variants: [
+      {
+        vi: 'Sao vậy ạ?', sv: 'Varför då?',
+        note: 'sao eller tại sao: varför. Sao vậy betyder också vad är det? Svaret börjar ofta med tại, för att.',
+        ex: [['Tại sao vậy ạ?', 'Varför då?'], [cap(`sao ${A.me} không ngủ?`), 'Varför sover du inte?'], ['Dạ, tại nóng quá ạ.', 'För att det är så varmt.']],
+        t: [],
+      },
+      {
+        vi: cap(`dạ, ${A.me} thấy ___ lắm ạ`), sv: 'Jag tycker att det är väldigt ___',
+        note: `sao betyder också hur. Frågan: ${cap(`${A.me} thấy sao?`)} Vad tycker du? thấy: se, tycka.`,
+        ex: [[cap(`${A.me} thấy món này sao?`), 'Vad tycker du om den här rätten?'], [`Dạ, ${A.me} thấy ngon lắm ạ.`, 'Jag tycker att den är jättegod.'], [cap(`${A.me} thấy Việt Nam sao?`), 'Vad tycker du om Vietnam?']],
+        t: [[`dạ, ${A.me} thấy {w} lắm ạ.`, 'Jag tycker att det är väldigt {w:t}.']],
+      },
+    ],
+  },
+  {
+    id: 'how', vi: 'Cái này ăn sao ạ?', sv: 'Hur äter man det här?', slot: 'noun:town',
+    variants: [
+      {
+        vi: 'Cái này ăn sao ạ?', sv: 'Hur äter man det här?',
+        note: 'sao efter verbet: hur. Många rätter rullas in i sallad och doppas i en sås; fråga hellre än gissa.',
+        ex: [['Cái này ăn sao ạ?', 'Hur äter man det här?'], [`Cuốn với rau rồi chấm nước mắm nha ${A.me}.`, 'Rulla in det i salladen och doppa i fisksåsen.']],
+        t: [],
+      },
+      {
+        vi: 'Cái này xài sao ạ?', sv: 'Hur fungerar det här?',
+        note: 'xài: använda (söder). Om duschen, fläkten eller AC:n.',
+        ex: [['Cái này xài sao ạ?', 'Hur fungerar det här?'], ['Cái này mở sao ạ?', 'Hur öppnar man det här?']],
+        t: [],
+      },
+      {
+        vi: 'Tới ___ đi đường nào ạ?', sv: 'Hur hittar man till ___?',
+        note: 'đi đường nào: vilken väg. Med bằng gì, med vad, frågar du efter fordonet: Đi tới chợ nổi bằng gì ạ?',
+        ex: [['Tới chợ đi đường nào ạ?', 'Hur hittar man till marknaden?'], ['Đi tới chợ nổi bằng gì ạ?', 'Hur tar man sig till den flytande marknaden?'], ['Đi ghe.', 'Med båt.']],
+        t: [['tới {w} đi đường nào ạ?', 'Hur hittar man {w:to}?']],
+      },
+    ],
+  },
+  {
+    id: 'howlong', vi: 'Mất bao lâu ạ?', sv: 'Hur lång tid tar det?', slot: 'noun:town',
+    variants: [
+      {
+        vi: 'Từ đây tới ___ mất bao lâu ạ?', sv: 'Hur lång tid tar det härifrån till ___?',
+        note: 'bao lâu: hur länge. mất: ta (tid). Svaret: mất khoảng …, det tar ungefär …',
+        ex: [['Mất bao lâu ạ?', 'Hur lång tid tar det?'], ['Mất khoảng ba mươi phút.', 'Ungefär en halvtimme.']],
+        t: [['từ đây tới {w} mất bao lâu ạ?', 'Hur lång tid tar det härifrån {w:to}?']],
+      },
+      {
+        vi: 'Mất mấy ___ ạ?', sv: 'Hur många ___ tar det?', slot: 'noun:unit',
+        note: 'mấy före ordet: hur många, om små tal.',
+        ex: [['Mất mấy tiếng ạ?', 'Hur många timmar tar det?'], ['Mất hai tiếng.', 'Två timmar.']],
+        t: [['mất mấy {w} ạ?', 'Hur många {w:pl} tar det?']],
+      },
+      {
+        vi: cap(`${A.you} chờ ${A.me} lâu không ạ?`), sv: `Har ${A.youSv} väntat länge på mig?`,
+        note: 'lâu: länge. Säg det när du kommer sent, och be om ursäkt.',
+        ex: [[cap(`${A.you} chờ ${A.me} lâu không ạ?`), `Har ${A.youSv} väntat länge på mig?`], [cap(`không lâu đâu ${A.me}.`), 'Nej, inte länge.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'when', vi: cap(`dạ, tuần sau ${A.me} về ạ`), sv: 'Jag åker hem nästa vecka', slot: 'adv:future',
+    variants: [
+      {
+        vi: cap(`dạ, tuần sau ${A.me} về ạ`), sv: 'Jag åker hem nästa vecka',
+        note: `Svaret när de frågar: ${cap(`chừng nào ${A.me} về Thụy Điển?`)} När åker du hem till Sverige? chừng nào frågar om det som kommer (söder), hồi nào om det som har hänt; khi nào går för båda.`,
+        ex: [[cap(`chừng nào ${A.me} về Thụy Điển?`), 'När åker du hem till Sverige?'], [`Dạ, tuần sau ${A.me} về ạ.`, 'Jag åker hem nästa vecka.']],
+        t: [[`dạ, {w} ${A.me} về ạ.`, 'Jag åker hem {w}.']],
+      },
+      {
+        vi: cap(`dạ, ${A.me} mới qua hôm qua ạ`), sv: 'Jag kom hit i går', slot: 'adv:past',
+        note: `Svaret när de frågar: ${cap(`${A.me} qua hồi nào?`)} När kom du hit? mới: först, så sent som.`,
+        ex: [[cap(`${A.me} qua hồi nào?`), 'När kom du hit?'], [`Dạ, ${A.me} mới qua hôm qua ạ.`, 'Jag kom hit i går.']],
+        t: [[`dạ, ${A.me} mới qua {w} ạ.`, 'Jag kom hit {w}.']],
+      },
+      {
+        vi: 'Chừng nào mình đi ạ?', sv: 'När åker vi?',
+        note: 'Din egen fråga till de äldre. Khi nào mình đi? betyder detsamma.',
+        ex: [['Chừng nào mình đi ạ?', 'När åker vi?'], ['Khi nào mình ăn cơm ạ?', 'När äter vi?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'whatever', vi: 'Dạ, gì cũng được ạ', sv: 'Vad som helst går bra',
+    variants: [
+      {
+        vi: 'Dạ, gì cũng được ạ', sv: 'Vad som helst går bra',
+        note: 'Ett frågeord med cũng được: vad som helst, vart som helst, när som helst. Så svarar en gäst som inte vill vara till besvär.',
+        ex: [[cap(`${A.me} muốn ăn gì?`), 'Vad vill du äta?'], [`Dạ, ${A.me} ăn gì cũng được ạ.`, 'Jag äter gärna vad som helst.']],
+        t: [],
+      },
+      {
+        vi: 'Dạ, đi đâu cũng được ạ', sv: 'Vart som helst går bra',
+        note: 'đâu: var, vart.',
+        ex: [['Mai mình đi đâu chơi?', 'Vart ska vi åka i morgon?'], ['Dạ, đi đâu cũng được ạ.', 'Vart som helst går bra.']],
+        t: [],
+      },
+      {
+        vi: 'Dạ, lúc nào cũng được ạ', sv: 'När som helst går bra',
+        note: 'lúc nào: när. Också khi nào cũng được.',
+        ex: [['Mấy giờ mình đi?', 'Hur dags åker vi?'], ['Dạ, lúc nào cũng được ạ.', 'När som helst går bra.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'right', vi: cap(`${A.youF} là má của Lan, phải không ạ?`), sv: 'Du är Lans mamma, eller hur?', slot: ELDERS,
+    variants: [
+      {
+        vi: cap(`${A.youF} là má của Lan, phải không ạ?`), sv: 'Du är Lans mamma, eller hur?',
+        note: 'phải không sist: eller hur, stämmer det? Bra när du vill kolla att du har förstått rätt.',
+        ex: [[cap(`${A.youF} là má của Lan, phải không ạ?`), 'Du är Lans mamma, eller hur?'], ['Ừ, đúng rồi.', 'Ja, det stämmer.']],
+        t: [['đây là {w} của Lan, phải không ạ?', 'Det här är Lans {w}, eller hur?']],
+      },
+      {
+        vi: 'Dạ, phải ạ', sv: 'Ja, det stämmer',
+        note: 'Svaret på en fråga med phải không: dạ phải, ja; dạ không phải, nej, det stämmer inte.',
+        ex: [[cap(`${A.me} là bạn trai của Lan, phải không?`), 'Är du Lans pojkvän?'], ['Dạ, phải ạ.', 'Ja, det stämmer.'], ['Dạ, không phải ạ.', 'Nej, det stämmer inte.']],
+        t: [],
+      },
+    ],
+  },
+];
+
+// Connectors tie two parts of a sentence together, often in pairs (vì … nên, nếu … thì), and
+// comparison links two things (hơn, nhất, bằng: -are än, -ast, lika … som).
+const CONNECTORS = [
+  {
+    id: 'because', vi: cap(`vì kẹt xe nên ${A.me} tới trễ`), sv: 'Eftersom det var mycket trafik kom jag sent', slot: 'verb:plan',
+    variants: [
+      {
+        vi: cap(`vì kẹt xe nên ${A.me} tới trễ`), sv: 'Eftersom det var mycket trafik kom jag sent',
+        note: 'vì … nên: eftersom … så. Orsaken först, följden efter nên. I söder säger man oftast tại: tại kẹt xe.',
+        ex: [[cap(`${A.me} xin lỗi, vì kẹt xe nên ${A.me} tới trễ ạ.`), 'Förlåt, det var mycket trafik, så jag kom sent.'], [cap(`vì trời mưa nên ${A.me} ở nhà.`), 'Eftersom det regnar stannar jag hemma.']],
+        t: [],
+      },
+      {
+        vi: 'Vì trời mưa nên mình không ___ được', sv: 'Eftersom det regnar kan vi inte ___',
+        note: 'không … được: kan inte.',
+        ex: [['Vì trời mưa nên mình không đi chơi được.', 'Eftersom det regnar kan vi inte gå ut.']],
+        t: [['vì trời mưa nên mình không {w} được.', 'Eftersom det regnar kan vi inte {w}.']],
+      },
+      {
+        vi: cap(`dạ, tại ${A.me} no rồi ạ`), sv: 'Det är för att jag är mätt',
+        note: 'tại: för att, därför att (söder). Så svarar du på en fråga med sao, varför.',
+        ex: [[cap(`sao ${A.me} ăn ít vậy?`), 'Varför äter du så lite?'], [`Dạ, tại ${A.me} no rồi ạ.`, 'Det är för att jag är mätt.']],
+        t: [],
+      },
+      {
+        vi: 'Anh xin lỗi, tại kẹt xe', sv: 'Förlåt, det var så mycket trafik', to: 'partner',
+        note: 'Till din flickvän, när du är sen.',
+        ex: [['Anh xin lỗi, tại kẹt xe quá.', 'Förlåt, det var så mycket trafik.'], ['Em chờ anh lâu không?', 'Har du väntat länge?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'but', vi: cap(`${A.me} muốn ở lại, nhưng ${A.me} phải về`), sv: 'Jag vill stanna, men jag måste åka hem', slot: 'verb:plan',
+    variants: [
+      {
+        vi: cap(`${A.me} muốn ___, nhưng ${A.me} mệt quá`), sv: 'Jag vill ___, men jag är så trött',
+        note: 'nhưng: men. I tal också mà eller nhưng mà.',
+        ex: [[cap(`${A.me} muốn ở lại, nhưng ${A.me} phải về ạ.`), 'Jag vill stanna, men jag måste åka hem.'], [cap(`${A.me} muốn đi, nhưng trời mưa.`), 'Jag vill gå, men det regnar.']],
+        t: [[`${A.me} muốn {w}, nhưng ${A.me} mệt quá.`, 'Jag vill {w}, men jag är så trött.']],
+      },
+      {
+        vi: cap(`${A.me} hiểu, nhưng ${A.me} nói chưa được`), sv: 'Jag förstår, men jag kan inte säga det än',
+        note: 'chưa được: inte än.',
+        ex: [[cap(`${A.me} hiểu, nhưng ${A.me} nói chưa được.`), 'Jag förstår, men jag kan inte säga det än.'], ['Tiếng Việt khó nhưng vui.', 'Vietnamesiska är svårt men roligt.']],
+        t: [],
+      },
+      {
+        vi: 'Ngon nhưng hơi cay', sv: 'Gott, men lite starkt',
+        note: 'hơi före ordet: lite. Beröm först; cay går bra att säga.',
+        ex: [['Ngon nhưng hơi cay.', 'Gott, men lite starkt.'], ['Ngon mà cay quá!', 'Gott, men så starkt!']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'more', vi: 'Cái này rẻ hơn', sv: 'Den här är billigare', slot: 'adj:comp',
+    variants: [
+      {
+        vi: 'Cái này ___ hơn', sv: 'Den här är ___-are',
+        note: 'hơn efter det beskrivande ordet: -are, mer. Det man jämför med kommer efter: hơn cái kia, än den där.',
+        ex: [['Cái này rẻ hơn.', 'Den här är billigare.'], ['Cái này mắc hơn cái kia.', 'Den här är dyrare än den där.']],
+        t: [['cái này {w} hơn.', 'Den här är {w:komp}.'], ['cái này {w} hơn cái kia.', 'Den här är {w:komp} än den där.']],
+      },
+      {
+        vi: 'Cái này ___ bằng cái kia', sv: 'Den här är lika ___ som den där',
+        note: 'bằng: lika … som.',
+        ex: [['Cái này lớn bằng cái kia.', 'Den här är lika stor som den där.'], [cap(`${A.me} cao bằng anh Hai.`), 'Jag är lika lång som Hai.']],
+        t: [['cái này {w} bằng cái kia.', 'Den här är lika {w} som den där.']],
+      },
+      {
+        vi: cap(`anh Hai cao hơn ${A.me}`), sv: 'Hai är längre än jag',
+        note: 'Om människor: säg hellre gott om andra än om dig själv.',
+        ex: [[cap(`anh Hai cao hơn ${A.me}.`), 'Hai är längre än jag.'], [`Lan nói tiếng Việt giỏi hơn ${A.me} nhiều.`, 'Lan pratar mycket bättre vietnamesiska än jag.'], [cap(`${A.me} lớn hơn Lan hai tuổi.`), 'Jag är två år äldre än Lan.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'most', vi: 'Cái này ngon nhất', sv: 'Den här är godast', slot: 'adj:comp',
+    variants: [
+      {
+        vi: 'Cái này ___ nhất', sv: 'Den här är ___-ast',
+        note: 'nhất efter det beskrivande ordet: -ast, mest.',
+        ex: [['Cái này ngon nhất.', 'Den här är godast.'], ['Bà là người lớn tuổi nhất nhà.', 'Farmor är äldst i familjen.']],
+        t: [['cái này {w} nhất.', 'Den här är {w:superl}.']],
+      },
+      {
+        vi: cap(`${A.me} thích ___ nhất`), sv: 'Jag tycker bäst om ___', slot: 'noun:food|drink',
+        note: 'thích … nhất: tycka bäst om.',
+        ex: [[cap(`${A.me} thích món gì nhất?`), 'Vilken rätt tycker du bäst om?'], [`Dạ, ${A.me} thích bánh xèo nhất.`, 'Jag tycker bäst om krispiga pannkakor.']],
+        t: [[`${A.me} thích {w} nhất.`, 'Jag tycker bäst om {w:gen}.']],
+      },
+      {
+        vi: 'Tháng tư nóng nhất', sv: 'April är den varmaste månaden',
+        note: 'I söder är april och maj varmast, före regnen.',
+        ex: [['Tháng tư nóng nhất.', 'April är den varmaste månaden.'], [cap(`ở Việt Nam, ${A.me} thích miền Tây nhất.`), 'I Vietnam tycker jag bäst om Mekongdeltat.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'and', vi: cap(`${A.me} với Lan đi chợ`), sv: 'Lan och jag ska till marknaden', slot: ELDERS,
+    variants: [
+      {
+        vi: cap(`${A.me} với ___ đi chợ`), sv: '___ och jag ska till marknaden',
+        note: 'với: och, med. I tal säger man oftast với; và är lite högtidligare och vanligt i skrift.',
+        ex: [[cap(`${A.me} với Lan đi chợ.`), 'Lan och jag ska till marknaden.'], [cap(`${A.me} đi với Lan.`), 'Jag går med Lan.']],
+        t: [[`${A.me} với {w} đi chợ.`, '{w} och jag ska till marknaden.']],
+      },
+      {
+        vi: `Ba và má ${A.me} đều khỏe`, sv: 'Både mamma och pappa mår bra',
+        note: 'và: och. đều: båda, alla.',
+        ex: [[`Dạ, ba và má ${A.me} đều khỏe ạ.`, 'Både mamma och pappa mår bra.'], [cap(`${A.me} thích phở và bánh xèo.`), 'Jag tycker om nudelsoppa och krispiga pannkakor.']],
+        t: [],
+      },
+      {
+        vi: 'Anh với em đi chơi nha', sv: 'Ska vi gå ut, du och jag?', to: 'partner',
+        note: 'Till din flickvän. nha sist gör det till ett förslag.',
+        ex: [['Anh với em đi chơi nha.', 'Ska vi gå ut, du och jag?'], ['Tối nay anh với em đi ăn nha.', 'Ska vi gå ut och äta i kväll?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'or', vi: 'Mình đi chơi hay ở nhà ạ?', sv: 'Ska vi gå ut eller stanna hemma?', slot: 'verb:plan',
+    variants: [
+      {
+        vi: 'Mình ___ hay ở nhà ạ?', sv: 'Ska vi ___ eller stanna hemma?',
+        note: 'hay: eller, i frågor. En fråga med hay behöver inget không.',
+        ex: [['Mình đi chơi hay ở nhà ạ?', 'Ska vi gå ut eller stanna hemma?'], [cap(`${A.me} ở đây hay về khách sạn?`), 'Stannar du här eller åker du till hotellet?']],
+        t: [['mình {w} hay ở nhà ạ?', 'Ska vi {w} eller stanna hemma?']],
+      },
+      {
+        vi: cap(`${A.me} về ngày mai hoặc ngày mốt`), sv: 'Jag åker hem i morgon eller i övermorgon', slot: 'noun:day',
+        note: 'hoặc: eller, i ett påstående. I tal hörs hay också här.',
+        ex: [[cap(`${A.me} về ngày mai hoặc ngày mốt.`), 'Jag åker hem i morgon eller i övermorgon.']],
+        t: [[`${A.me} về ngày mai hoặc {w}.`, 'Jag åker hem i morgon eller {w:at}.']],
+      },
+      {
+        vi: 'Dạ, trà hay cà phê cũng được ạ', sv: 'Te eller kaffe, båda går bra',
+        note: 'hay … cũng được: vilket som, båda går bra. Ett artigt svar för en gäst.',
+        ex: [[cap(`${A.me} uống trà hay cà phê?`), 'Vill du ha te eller kaffe?'], ['Dạ, trà hay cà phê cũng được ạ.', 'Te eller kaffe, båda går bra.']],
+        t: [],
+      },
+      {
+        vi: 'Em uống cà phê hay trà?', sv: 'Vill du ha kaffe eller te, älskling?', to: 'partner',
+        note: 'Till din flickvän.',
+        ex: [['Em uống cà phê hay trà?', 'Vill du ha kaffe eller te?'], ['Em muốn đi xe máy hay đi Grab?', 'Vill du åka moped eller ta en Grab?']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'if', vi: 'Nếu trời mưa thì mình ở nhà', sv: 'Om det regnar stannar vi hemma', slot: 'verb:plan',
+    variants: [
+      {
+        vi: 'Nếu trời không mưa thì mình ___ nha', sv: 'Om det inte regnar kan vi ___',
+        note: 'nếu … thì: om … så. Villkoret först, följden efter thì.',
+        ex: [['Nếu trời mưa thì mình ở nhà.', 'Om det regnar stannar vi hemma.'], ['Nếu trời không mưa thì mình đi chợ nổi nha.', 'Om det inte regnar kan vi åka till den flytande marknaden.']],
+        t: [['nếu trời không mưa thì mình {w} nha.', 'Om det inte regnar kan vi {w}.']],
+      },
+      {
+        vi: cap(`nếu ${A.you} rảnh thì mình ___ nha`), sv: `Om ${A.youSv} har tid kan vi ___`,
+        note: 'Ett vänligt förslag till de äldre. rảnh: ledig, ha tid.',
+        ex: [[cap(`nếu ${A.you} rảnh thì mình đi uống cà phê nha.`), `Om ${A.youSv} har tid kan vi gå och dricka kaffe.`]],
+        t: [[`nếu ${A.you} rảnh thì mình {w} nha.`, `Om ${A.youSv} har tid kan vi {w}.`]],
+      },
+      {
+        vi: 'Nếu em mệt thì mình về nha', sv: 'Om du är trött åker vi hem', to: 'partner',
+        note: 'Till din flickvän.',
+        ex: [['Nếu em mệt thì mình về nha.', 'Om du är trött åker vi hem.'], ['Nếu em thích thì anh mua cho em.', 'Om du vill ha den köper jag den åt dig.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'whenclause', vi: 'Khi ăn xong, mình đi', sv: 'När vi har ätit går vi', slot: 'verb:busy',
+    variants: [
+      {
+        vi: 'Khi ___ xong, mình đi', sv: 'När vi har ___ går vi',
+        note: 'khi: när. xong: klar. I tal oftare med rồi: ăn xong rồi mình đi, vi äter klart och sedan går vi.',
+        ex: [['Khi ăn xong, mình đi.', 'När vi har ätit går vi.'], ['Ăn xong rồi mình đi nha.', 'Vi äter klart, sedan går vi.']],
+        t: [['khi {w} xong, mình đi.', 'När vi har {w:sup} går vi.']],
+      },
+      {
+        vi: cap(`khi về Thụy Điển, ${A.me} sẽ nhớ ${A.you} lắm`), sv: 'När jag är hemma i Sverige kommer jag att sakna er så mycket',
+        note: 'Säg det när du tar farväl; det betyder mycket för släkten.',
+        ex: [[cap(`khi về Thụy Điển, ${A.me} sẽ nhớ ${A.you} lắm.`), 'När jag är hemma i Sverige kommer jag att sakna er så mycket.']],
+        t: [],
+      },
+      {
+        vi: cap(`lúc rảnh, ${A.me} hay đọc sách`), sv: 'När jag har tid läser jag ofta',
+        note: 'lúc: när, vid; lúc ba giờ, klockan tre. hay före verbet: ofta. Om förr säger man i söder hồi: hồi nhỏ, som liten.',
+        ex: [[cap(`lúc rảnh, ${A.me} hay đọc sách.`), 'När jag har tid läser jag ofta.'], [cap(`hồi nhỏ ${A.me} ở gần biển.`), 'Som liten bodde jag nära havet.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'also', vi: cap(`${A.me} cũng vậy ạ`), sv: 'Jag också',
+    variants: [
+      {
+        vi: cap(`${A.me} cũng vậy ạ`), sv: 'Jag också',
+        note: 'cũng före verbet: också. cũng vậy: likaså, jag också.',
+        ex: [[cap(`${A.youF} thích ăn cay lắm.`), 'Jag tycker mycket om stark mat.'], [`Dạ, ${A.me} cũng vậy ạ.`, 'Jag också.']],
+        t: [],
+      },
+      {
+        vi: cap(`${A.me} cũng ___`), sv: 'Jag ___ också', slot: 'verb:act',
+        note: 'cũng står före verbet, aldrig sist.',
+        ex: [[cap(`${A.me} cũng đi.`), 'Jag följer med.'], [cap(`${A.me} cũng thích.`), 'Jag tycker också om det.']],
+        t: [[`${A.me} cũng {w}.`, 'Jag {w:pres} också.']],
+      },
+      {
+        vi: cap(`${A.me} cũng không biết`), sv: 'Jag vet inte heller',
+        note: 'cũng không: inte heller.',
+        ex: [[cap(`${A.me} cũng không biết.`), 'Jag vet inte heller.'], [cap(`${A.me} cũng chưa ăn.`), 'Jag har inte heller ätit än.']],
+        t: [],
+      },
+      {
+        vi: 'Anh cũng yêu em', sv: 'Jag älskar dig också', to: 'partner',
+        note: 'Till din flickvän.',
+        ex: [['Em yêu anh.', 'Jag älskar dig.'], ['Anh cũng yêu em.', 'Jag älskar dig också.']],
+        t: [],
+      },
+    ],
+  },
+  {
+    id: 'before', vi: cap(`trước khi vô nhà, ${A.me} cởi giày`), sv: 'Innan jag går in tar jag av skorna',
+    variants: [
+      {
+        vi: cap(`trước khi vô nhà, ${A.me} cởi giày`), sv: 'Innan jag går in tar jag av skorna',
+        note: 'trước khi: innan. Skorna står utanför dörren, i hemmen som i templet.',
+        ex: [[cap(`trước khi vô nhà, ${A.me} cởi giày.`), 'Innan jag går in tar jag av skorna.'], [cap(`trước khi ăn, ${A.me} mời ông bà.`), 'Innan jag äter bjuder jag farmor och farfar att börja.']],
+        t: [],
+      },
+      {
+        vi: 'Sau khi ăn, mình uống trà', sv: 'Efter maten dricker vi te',
+        note: 'sau khi: efter att. I tal oftare ăn xong rồi …',
+        ex: [['Sau khi ăn, mình uống trà.', 'Efter maten dricker vi te.'], [cap(`sau khi về Thụy Điển, ${A.me} gọi cho ${A.you} nha.`), 'När jag har kommit hem till Sverige ringer jag er.']],
+        t: [],
+      },
+    ],
+  },
 ];
 
 export const PATTERNS = [
   ...FAMILY.map((p) => ({ ...p, group: 'family' })),
   ...EVERYDAY.map((p) => ({ ...p, group: 'everyday' })),
+  ...TIME.map((p) => ({ ...p, group: 'time' })),
   ...QUESTIONS.map((p) => ({ ...p, group: 'questions' })),
+  ...CONNECTORS.map((p) => ({ ...p, group: 'connectors' })),
 ];
 
 // "Most useful" order: what he needs first on a visit to her family. The spec's visit list
 // comes first, with the gift right after the greeting (he gives it as he arrives), then what a
-// guest in a Southern family needs, then the rest.
+// guest in a Southern family needs (with the first days' questions and answers from verbs and
+// time and questions among them), then the rest of verbs and time and questions, and last the
+// connectors, which build longer sentences.
 export const ORDER = [
   'greet', 'gift', 'eaten', 'invite', 'howareyou', 'thanks', 'delicious', 'understand', 'aboutme', 'job', 'want', 'like', 'isthere', 'price',
-  'full', 'bye', 'toilet', 'sleep', 'call', 'feel', 'name', 'age', 'married', 'speak', 'compliment', 'help', 'permission',
-  'sick', 'weather', 'need', 'noteat', 'siblings', 'introduce', 'wish', 'sorry', 'goto', 'buy', 'stay', 'wait',
-  'sweden', 'keepintouch', 'love',
+  'full', 'can', 'whatever', 'bye', 'toilet', 'where', 'may', 'sleep', 'call', 'doing', 'feel', 'name', 'age', 'married', 'when',
+  'speak', 'what', 'how', 'compliment', 'help', 'permission', 'must', 'sick', 'weather', 'need', 'noteat', 'siblings', 'introduce',
+  'who', 'right', 'wish', 'sorry', 'goto', 'buy', 'stay', 'wait', 'sweden', 'been', 'keepintouch', 'love',
+  'will', 'past', 'just', 'already', 'soon', 'clock', 'days', 'months', 'why', 'which', 'howlong', 'know', 'should', 'maybe',
+  'because', 'but', 'more', 'most', 'and', 'or', 'if', 'whenclause', 'also', 'before',
 ];
 PATTERNS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
