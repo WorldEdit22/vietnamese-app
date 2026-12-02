@@ -224,7 +224,7 @@ test('the translator opens', () => {
   $('#translator').close();
 });
 
-const { KITAP } = await import('../data/kitap.js');
+const { BOK } = await import('../data/bok.js');
 // A click inside the book: on a [data-act] button, and optionally also inside a [data-say] speaker.
 const clickBook = (dataset, say = null) =>
   $('#book').fire('click', { target: { closest: (s) => (s === '[data-act]' ? { dataset } : s === '[data-say]' ? say : null) } });
@@ -241,8 +241,8 @@ test('the book button opens the book on its section list', () => {
   try {
     $('#book-btn').fire('click');
     assert.ok($('#book').open);
-    assert.equal(bookRows(), KITAP.length);
-    assert.ok($('#book-body').innerHTML.includes(`data-id="${KITAP[0].id}"`) && KITAP[0].id === 'harfler', 'the alphabet is first');
+    assert.equal(bookRows(), BOK.length);
+    assert.ok($('#book-body').innerHTML.includes(`data-id="${BOK[0].id}"`) && BOK[0].id === 'letters', 'the alphabet is first');
     assert.ok($('#book-body').innerHTML.includes(`<h2>${METIN.book.title}</h2>`));
     assert.ok(clean($('#book-body').innerHTML));
   } finally {
@@ -253,7 +253,7 @@ test('the book button opens the book on its section list', () => {
 test('opening the alphabet section shows the letters and the tones', () => {
   try {
     $('#book-btn').fire('click');
-    clickBook({ act: 'open-section', id: 'harfler' });
+    clickBook({ act: 'open-section', id: 'letters' });
     const html = $('#book-body').innerHTML;
     assert.equal((html.match(/class="abc-row"/g) || []).length, 29);
     assert.equal((html.match(/class="abc-tone"/g) || []).length, 6);
@@ -274,7 +274,7 @@ const sectionHtml = (id) => {
 };
 
 test('a grammar section draws its blocks, with no pronunciation lines', () => {
-  const html = sectionHtml('sira');
+  const html = sectionHtml('wordorder');
   assert.ok(html.includes('class="gd-p"') && html.includes('class="ex"') && html.includes('class="gd-tip"'));
   assert.ok(clean(html));
   assert.ok(!html.includes('class="hint"'));
@@ -283,13 +283,13 @@ test('a grammar section draws its blocks, with no pronunciation lines', () => {
 test('back returns to the list; the book reopens where you left it', () => {
   try {
     $('#book-btn').fire('click');
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     $('#book').close();
     $('#book-btn').fire('click');
     assert.ok($('#book-body').innerHTML.includes('data-act="back"'), 'reopens on the same section');
     assert.ok(!bookRows());
     clickBook({ act: 'back' });
-    assert.equal(bookRows(), KITAP.length, 'back shows the list');
+    assert.equal(bookRows(), BOK.length, 'back shows the list');
     clickBook({ act: 'close' });
     assert.ok(!$('#book').open, 'close closes');
   } finally {
@@ -301,12 +301,12 @@ test('the list and the section keep their own scroll positions', () => {
   try {
     $('#book-btn').fire('click');
     $('#book').scrollTop = 70;
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     assert.equal($('#book').scrollTop, 0, 'a section starts at the top');
     $('#book').scrollTop = 40;
     clickBook({ act: 'back' });
     assert.equal($('#book').scrollTop, 70, 'the list is where it was');
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     assert.equal($('#book').scrollTop, 0);
     $('#book').scrollTop = 33;
     clickBook({ act: 'close' });
@@ -337,7 +337,7 @@ test('the book opened from a word window closes back to it', () => {
 test('a speaker in a section speaks and stays', () => {
   try {
     $('#book-btn').fire('click');
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     const before = $('#book-body').innerHTML;
     clickBook({ act: 'back' }, { dataset: { say: 'kaffe' } });
     assert.equal($('#book-body').innerHTML, before, 'a [data-say] hit wins over a [data-act]');
@@ -407,7 +407,7 @@ test('the book list shows the chapter headings in order', async () => {
   try {
     $('#book-btn').fire('click');
     const headings = [...$('#book-body').innerHTML.matchAll(/<h3 class="gd-chapter">([^<]*)<\/h3>/g)].map((m) => m[1]);
-    assert.deepEqual(headings, [...new Set(KITAP.map((s) => s.chapter))].map(esc));
+    assert.deepEqual(headings, [...new Set(BOK.map((s) => s.chapter))].map(esc));
   } finally {
     resetBook();
   }
@@ -417,17 +417,17 @@ test('Next opens the next section at its top; the last section and help topics h
   const { esc } = await import('../js/html.js');
   try {
     $('#book-btn').fire('click');
-    clickBook({ act: 'open-section', id: KITAP[0].id });
-    assert.ok($('#book-body').innerHTML.includes(`data-act="next" data-id="${KITAP[1].id}"`));
+    clickBook({ act: 'open-section', id: BOK[0].id });
+    assert.ok($('#book-body').innerHTML.includes(`data-act="next" data-id="${BOK[1].id}"`));
     $('#book').scrollTop = 50;
-    clickBook({ act: 'next', id: KITAP[1].id });
-    assert.ok($('#book-body').innerHTML.includes(`<h2>${esc(KITAP[1].title)}</h2>`));
+    clickBook({ act: 'next', id: BOK[1].id });
+    assert.ok($('#book-body').innerHTML.includes(`<h2>${esc(BOK[1].title)}</h2>`));
     assert.equal($('#book').scrollTop, 0, 'the next page starts at its top');
     $('#book').close();
     $('#book-btn').fire('click');
-    assert.ok($('#book-body').innerHTML.includes(`<h2>${esc(KITAP[1].title)}</h2>`), 'reopens on the next section');
+    assert.ok($('#book-body').innerHTML.includes(`<h2>${esc(BOK[1].title)}</h2>`), 'reopens on the next section');
     clickBook({ act: 'back' });
-    clickBook({ act: 'open-section', id: KITAP.at(-1).id });
+    clickBook({ act: 'open-section', id: BOK.at(-1).id });
     assert.ok(!$('#book-body').innerHTML.includes('gd-next'), 'the last section has no Next');
     $('#help-btn').fire('click');
     clickHelp({ act: 'open-section', id: 'book' });
@@ -1158,11 +1158,11 @@ test('back from a book section returns to the list, a second back closes the boo
   try {
     $('#book-btn').fire('click');
     assert.equal(depth(), 1);
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     assert.equal(depth(), 2, 'the section is a step of its own');
     phoneBack();
     assert.ok($('#book').open, 'the book is still open');
-    assert.equal(bookRows(), KITAP.length, 'on its list');
+    assert.equal(bookRows(), BOK.length, 'on its list');
     assert.equal(depth(), 1);
     phoneBack();
     assert.ok(!$('#book').open);
@@ -1177,10 +1177,10 @@ test('back from a book section returns to the list, a second back closes the boo
 test('the on-screen back in the book consumes the section entry; the phone back then closes the book', () => {
   try {
     $('#book-btn').fire('click');
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     assert.equal(depth(), 2);
     clickBook({ act: 'back' });
-    assert.equal(bookRows(), KITAP.length);
+    assert.equal(bookRows(), BOK.length);
     assert.equal(depth(), 1, 'no stale entry');
     phoneBack();
     assert.ok(!$('#book').open, 'the first phone back closes the book');
@@ -1194,15 +1194,15 @@ test('the on-screen back in the book consumes the section entry; the phone back 
 test('Next moves between sections without more entries; closing from a section takes all its entries', () => {
   try {
     $('#book-btn').fire('click');
-    clickBook({ act: 'open-section', id: KITAP[0].id });
-    clickBook({ act: 'next', id: KITAP[1].id });
+    clickBook({ act: 'open-section', id: BOK[0].id });
+    clickBook({ act: 'next', id: BOK[1].id });
     assert.equal(depth(), 2);
     clickBook({ act: 'close' });
     assert.equal(depth(), 0);
     $('#book-btn').fire('click'); // reopens on the section it was left on
     assert.equal(depth(), 2, 'window and section');
     phoneBack();
-    assert.equal(bookRows(), KITAP.length);
+    assert.equal(bookRows(), BOK.length);
     phoneBack();
     assert.ok(!$('#book').open);
     assert.equal(depth(), 0);
@@ -1255,7 +1255,7 @@ test('the on-screen back and then the cross before the browser answers keep scre
   try {
     openWord();
     openBookFromWord();
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     assert.equal(depth(), 3);
     clickBook({ act: 'back' });
     clickBook({ act: 'close' }); // before the first traversal has finished
@@ -1278,7 +1278,7 @@ test('two crosses in a row before the browser answers never go below the first e
   try {
     openWord();
     openBookFromWord();
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     clickBook({ act: 'close' });
     sheetClick({ act: 'close' });
     assert.ok(!$('#book').open && !$('#sheet').open);
@@ -1318,11 +1318,11 @@ const cancel = (id) => {
 test('a back request (cancel) on a book section shows the list; on the list it lets the book close', () => {
   try {
     $('#book-btn').fire('click');
-    clickBook({ act: 'open-section', id: 'sira' });
+    clickBook({ act: 'open-section', id: 'wordorder' });
     assert.equal(depth(), 2);
     assert.ok(cancel('#book').prevented, 'the dialog is kept open');
     assert.ok($('#book').open);
-    assert.equal(bookRows(), KITAP.length, 'the list is showing');
+    assert.equal(bookRows(), BOK.length, 'the list is showing');
     assert.equal(depth(), 1, 'one entry less');
     const e2 = cancel('#book');
     assert.ok(!e2.prevented, 'on the list the cancel is allowed');

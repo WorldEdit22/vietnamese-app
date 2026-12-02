@@ -16,7 +16,7 @@ import { translate, TranslateError, FAILED, googleLink, swapState } from './tran
 import { translatorHtml, resultHtml } from './translateview.js';
 import { alfabetBodyHtml } from './alfabeview.js';
 import { guideListHtml, guideSectionHtml } from './guideview.js';
-import { KITAP } from '../data/kitap.js';
+import { BOK } from '../data/bok.js';
 import { YARDIM } from '../data/yardim.js';
 import { T } from './metin.js';
 
@@ -959,7 +959,7 @@ function guideWindow(dialog, body, content) {
 const bookWindow = guideWindow(book, $('#book-body'), () => ({
   title: T.book.title,
   intro: '',
-  sections: KITAP,
+  sections: BOK,
   linkNext: true,
   alphabet: () => alfabetBodyHtml(LETTERS, COMBOS, TONES),
 }));

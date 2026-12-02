@@ -34,7 +34,7 @@ function exampleHtml(target, native) {
   const text = plain(target);
   return (
     `<div class="ex"><button class="say" data-say="${esc(text)}" aria-label="${esc(T.aria.listen)}">${SPEAKER}</button>` +
-    `<div><div class="ex-sv" lang="sv">${inline(target)}</div>` +
+    `<div><div class="ex-sv" lang="vi">${inline(target)}</div>` +
     `<div class="ex-tr">${inline(native)}</div></div></div>`
   );
 }
