@@ -8,15 +8,19 @@ import { turkishWords } from './turkish.js';
 import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, syllables, syllableHits, foreignIn } from './vietnamese.js';
 
 // The grammar book: Swedish pages with Southern Vietnamese examples. The pages in order, one
-// row per chapter; the alphabet page comes first. Task 14 adds the rows for chapters 5–7 here,
-// in CHAPTERS and in COVERAGE.
+// row per chapter; the alphabet page comes first.
 const IDS = [
   'letters', 'tones', 'vowels', 'consonants', 'southnorth', // Ljud och bokstäver
   'wordorder', 'noendings', 'la', 'co', // Meningen
   'people', 'elders', 'kin', 'birthorder', 'polite', 'pronouns', // Tilltal
   'classifiers', 'counting', 'plural', 'cua', 'this', 'very', 'compare', // Substantiv och beskrivningar
+  'yesno', 'chua', 'qwords', 'no', 'answers', // Frågor och nej
+  'tense', 'roi', 'clock', 'dates', 'modals', 'can', 'requests', 'cho', 'bi', 'directions', // Verb och tid
+  'and', 'because', 'when', 'ma', 'particles', 'doubled', // Längre meningar
 ];
-const CHAPTERS = ['Ljud och bokstäver', 'Meningen', 'Tilltal', 'Substantiv och beskrivningar'];
+const CHAPTERS = [
+  'Ljud och bokstäver', 'Meningen', 'Tilltal', 'Substantiv och beskrivningar', 'Frågor och nej', 'Verb och tid', 'Längre meningar',
+];
 const KINDS = ['p', 'list', 'table', 'ex', 'tip', 'alphabet'];
 const grammar = BOK.filter((s) => !s.blocks.some((b) => b.alphabet));
 const examplesOf = (s) => s.blocks.filter((b) => b.ex).flatMap((b) => b.ex);
@@ -29,6 +33,10 @@ const wordCount = (s) => strings(s.blocks).join(' ').split(/\s+/).filter(Boolean
 test("the book's pages in order, the alphabet first", () => {
   assert.deepEqual(BOK.map((s) => s.id), IDS);
   assert.deepEqual(BOK[0].blocks, [{ alphabet: true }]);
+});
+
+test('the whole book has 38–45 pages, as the plan sizes it', () => {
+  assert.ok(BOK.length >= 38 && BOK.length <= 45, `${BOK.length} pages`);
 });
 
 test('every page is in a chapter; the chapters come in order, each in one run', () => {
@@ -108,6 +116,33 @@ const COVERAGE = {
   this: ['này', 'đó', 'kia', 'đây'],
   very: ['rất', 'lắm', 'quá', 'hơi'],
   compare: ['hơn', 'nhất', 'bằng'],
+  // Frågor och nej
+  yesno: ['không', 'có', 'phải không'],
+  chua: ['chưa', 'rồi'],
+  qwords: ['gì', 'ai', 'đâu', 'nào', 'sao', 'bao nhiêu', 'mấy'],
+  no: ['không', 'chưa', 'chẳng', 'đừng'],
+  answers: ['dạ có', 'dạ không', 'rồi', 'chưa'],
+  // Verb och tid
+  tense: ['đã', 'đang', 'sẽ', 'hôm qua', 'ngày mai'],
+  roi: ['rồi', 'vừa', 'mới', 'sắp'],
+  clock: ['giờ', 'mấy giờ', 'rưỡi', 'lúc'],
+  // tư in thứ tư and tháng tư, bốn in dates (the bốn and tư notes in data/words.js)
+  dates: ['thứ', 'chủ nhật', 'tháng', 'năm', 'mùng', 'tư', 'bốn'],
+  modals: ['muốn', 'thích', 'cần', 'phải', 'nên'],
+  can: ['có thể', 'được', 'biết'],
+  // nhé only named as Northern in the Swedish (it is in NORTH_ONLY)
+  requests: ['đi', 'nha', 'nhé'],
+  cho: ['cho'],
+  bi: ['bị', 'được'],
+  // vô is the South's vào, as the words and patterns say it
+  directions: ['lên', 'xuống', 'ra', 'vào', 'vô', 'về', 'qua'],
+  // Längre meningar
+  and: ['và', 'với', 'nhưng', 'hay', 'hoặc'],
+  because: ['vì', 'nên', 'tại', 'nếu', 'thì'],
+  when: ['khi', 'lúc'],
+  ma: ['mà'],
+  particles: ['nha', 'nè', 'hả', 'hen', 'à'],
+  doubled: ['đẹp đẹp'],
 };
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hasWord = (text, term) => new RegExp(`(?<![\\p{L}])${escapeRe(term.toLowerCase())}(?![\\p{L}])`, 'u').test(text);
@@ -155,7 +190,7 @@ const toElders = ([, sv]) => !NOT_TO_ELDERS.some((m) => sv.endsWith(m));
 // His own questions to the elders always end in ạ. A.me last after anything else is him as
 // "me" (ba má con, cao hơn con).
 const startsWith = (syl, seq) => seq.every((x, j) => syl[j] === x);
-const CLOSING = ['đi', 'nha', 'nghen', 'nè', 'ơi', 'không', 'chưa', 'hả', 'vậy', 'đâu', 'thôi'];
+const CLOSING = ['đi', 'nha', 'nghen', 'nè', 'ơi', 'không', 'chưa', 'hả', 'vậy', 'đâu', 'thôi', 'hen', 'à', 'mà'];
 const toHim = (vi) => {
   const syl = syllables(vi);
   const me = syllables(A.me);
@@ -172,6 +207,7 @@ const toKids = (vi) => KIDS.some((k) => startsWith(syllables(vi), syllables(k)))
 test("an older relative's line to him, or to the children, says so in the Swedish", () => {
   assert.ok(toHim(`${A.me} ăn cơm chưa?`) && toHim(`Vô nhà đi ${A.me}!`), 'an elder asks him, an elder calls him');
   assert.ok(toHim(`Không sao đâu, ${A.me}.`) && toHim(`Ngon không ${A.me}?`), 'an elder calls him after a comma or a question');
+  assert.ok(toHim(`Đẹp hen ${A.me}!`) && toHim(`Ngon mà ${A.me}!`), 'an elder calls him after the little words of Längre meningar');
   assert.ok(!toHim(`${A.me} ngồi đây được không ạ?`) && !toHim(`${A.me} là con út.`) && !toHim(`Dạ, ${A.me} đây!`), 'his own lines');
   assert.ok(!toHim(`Đây là ba má ${A.me}.`) && !toHim(`Anh Hai cao hơn ${A.me}.`), 'him as "me" at the end');
   assert.ok(toKids('Mấy đứa ăn cơm chưa?') && !toKids('Mấy giờ rồi?'));

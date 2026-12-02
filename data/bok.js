@@ -22,6 +22,9 @@ const SOUNDS = 'Ljud och bokstäver';
 const SENTENCE = 'Meningen';
 const ADDRESSING = 'Tilltal';
 const NOUNS = 'Substantiv och beskrivningar';
+const QUESTIONS = 'Frågor och nej';
+const TIME = 'Verb och tid';
+const LONGER = 'Längre meningar';
 
 export const BOK = [
   // ---------- Ljud och bokstäver ----------
@@ -645,6 +648,678 @@ export const BOK = [
         ],
       },
       { tip: `Om människor: beröm hellre andra än dig själv. Säg till exempel *Lan nói tiếng Việt giỏi hơn ${A.me} nhiều*: Lan pratar mycket bättre vietnamesiska än jag.` },
+    ],
+  },
+
+  // ---------- Frågor och nej ----------
+  {
+    id: 'yesno',
+    chapter: QUESTIONS,
+    icon: '❓',
+    title: 'Ja- och nej-frågor',
+    sub: '… không? och có … không?',
+    blocks: [
+      { p: `Ett påstående blir en fråga med *không* sist. Ordföljden ändras inte, och till äldre kommer *ạ* allra sist: *${cap(`${A.youF} mệt`)}*, du är trött; *${cap(`${A.youF} mệt không ạ?`)}*, är du trött?` },
+      {
+        table: {
+          head: ['Frågan', 'Betyder', 'Exempel'],
+          rows: [
+            ['… không?', 'den vanliga ja- eller nej-frågan', '*Ngon không?* Är det gott?'],
+            ['có … không?', 'samma fråga, tydligare och artigare', '*Có cay không?* Är det starkt?'],
+            ['…, phải không?', '…, eller hur?', '*Mai mình đi, phải không?* Vi åker i morgon, eller hur?'],
+            ['có phải là … không?', 'är det …? (med ett substantiv)', '*Có phải là cá không?* Är det fisk?'],
+          ],
+        },
+      },
+      { p: 'Med *là* och ett substantiv frågar man alltså *có phải là … không?* Svaret upprepar oftast frågans verb eller beskrivande ord; annars är ja *có* och nej *không*. Mer om svaren på sidan *Svara ja och nej*.' },
+      {
+        ex: [
+          [cap(`${A.you} có mệt không ạ?`), `Är ${A.youSv} trötta?`],
+          [`Ngon không ${A.me}?`, 'Är det gott? (en äldre frågar dig)'],
+          ['Cái này có phải là thịt bò không ạ?', 'Är det här nötkött?'],
+          ['Mình không nên uống nước máy, phải không ạ?', 'Man ska inte dricka kranvatten, eller hur?'],
+        ],
+      },
+      { tip: 'Lyssna efter var *không* står. *Ngon không?* frågar om maten är god, men *Không ngon* betyder att den inte är det, så säg aldrig det vid bordet.' },
+    ],
+  },
+  {
+    id: 'chua',
+    chapter: QUESTIONS,
+    icon: '⏳',
+    title: 'Inte än: chưa',
+    sub: 'Frågan om något har hänt',
+    blocks: [
+      { p: '*chưa* sist i en fråga betyder än: har det hänt än? Frågan räknar med att det händer förr eller senare, och den hörs hela tiden, om maten, om resor och om giftermål.' },
+      { p: 'Svaret ja är *rồi*, redan, och svaret nej *chưa*, inte än. Före verbet betyder *chưa* inte än: *chưa ăn*, har inte ätit än.' },
+      {
+        table: {
+          head: ['Frågan', 'Ja', 'Nej'],
+          rows: [
+            ['*Ăn cơm chưa?* Har du ätit?', '*Ăn rồi.*', '*Chưa ăn.*'],
+            ['*Có vợ chưa?* Är du gift?', '*Có rồi.*', '*Chưa có.*'],
+            ['*Đi Đà Lạt chưa?* Har du varit i Da Lat?', '*Đi rồi.*', '*Chưa đi.*'],
+          ],
+        },
+      },
+      { p: '*chưa* lämnar dörren öppen, *không* stänger den: *không ăn* betyder att du inte äter alls, *chưa ăn* att du inte har ätit ännu.' },
+      {
+        ex: [
+          [cap(`${A.me} có vợ chưa?`), 'Är du gift? (en äldre frågar dig)'],
+          ['Dạ, chưa ạ.', 'Nej, inte än.'],
+          [cap(`${A.me} đi Đà Lạt chưa?`), 'Har du varit i Da Lat? (en äldre frågar dig)'],
+          [cap(`dạ, ${A.me} đi rồi ạ.`), 'Ja, det har jag.'],
+          [cap(`${A.you} ăn cơm chưa ạ?`), `Har ${A.youSv} ätit?`],
+        ],
+      },
+      { tip: `*Ăn cơm chưa?* är ofta bara en hälsning, som hur är det. Svara *Dạ, ${A.me} ăn rồi ạ* och fråga tillbaka.` },
+    ],
+  },
+  {
+    id: 'qwords',
+    chapter: QUESTIONS,
+    icon: '🔍',
+    title: 'Frågeorden',
+    sub: 'gì, ai, đâu, nào, sao, bao nhiêu och mấy',
+    blocks: [
+      { p: 'Frågeordet står där svaret ska stå, och resten av meningen ser ut som ett påstående: *Cái này là gì?*, ordagrant det här är vad? Svaret byter bara ut frågeordet: *Cái này là trái chôm chôm.*' },
+      {
+        table: {
+          head: ['Ord', 'Betyder', 'Exempel'],
+          rows: [
+            ['gì', 'vad', '*Ăn gì?* Vad vill du äta?'],
+            ['ai', 'vem', '*Ai gọi?* Vem ringde?'],
+            ['đâu', 'var, vart', '*Đi đâu?* Vart ska du?'],
+            ['nào', 'vilken', '*Món nào?* Vilken rätt?'],
+            ['sao', 'varför; hur', '*Sao vậy?* Varför då?'],
+            ['bao nhiêu', 'hur mycket, hur många', '*Bao nhiêu tiền?* Vad kostar det?'],
+            ['mấy', 'hur många (få)', '*Mấy giờ?* Hur dags?'],
+          ],
+        },
+      },
+      { p: '*sao* först betyder varför, men efter verbet hur: *Cái này ăn sao?*, hur äter man det här? Frågan när heter *chừng nào* om det som kommer och *hồi nào* om det som har hänt. Till äldre kommer *ạ* sist, gärna efter *vậy*, som gör frågan mjukare: *Đây là ai vậy ạ?*' },
+      {
+        ex: [
+          ['Nhà tắm ở đâu ạ?', 'Var är badrummet?'],
+          [cap(`${A.youF} nấu món gì vậy ạ?`), 'Vad lagar du för mat?'],
+          ['Món nào ngon nhất ạ?', 'Vilken rätt är godast?'],
+          [cap(`chừng nào ${A.me} về Thụy Điển?`), 'När åker du hem till Sverige? (en äldre frågar dig)'],
+          [cap(`${A.me} bao nhiêu tuổi?`), 'Hur gammal är du? (en äldre frågar dig)'],
+        ],
+      },
+      { tip: 'Med *cũng được* blir ett frågeord ett artigt svar: *Dạ, gì cũng được ạ*, vad som helst går bra. Så svarar en gäst som inte vill vara till besvär.' },
+    ],
+  },
+  {
+    id: 'no',
+    chapter: QUESTIONS,
+    icon: '🚫',
+    title: 'Att säga nej',
+    sub: 'không, chưa, chẳng och đừng',
+    blocks: [
+      { p: `Ett nekande ord står före verbet eller det beskrivande ordet, inte efter som svenskans inte: *${cap(`${A.me} không hiểu`)}*, ordagrant jag inte förstår.` },
+      {
+        table: {
+          head: ['Ord', 'Betyder', 'Exempel'],
+          rows: [
+            ['không', 'inte', '*không cay*, inte stark'],
+            ['chưa', 'inte än', '*chưa ăn*, har inte ätit än'],
+            ['chẳng', 'inte alls', '*chẳng biết*, vet inte alls'],
+            ['đừng', 'gör inte!', '*đừng lo*, oroa dig inte'],
+          ],
+        },
+      },
+      { p: '*chẳng* är ett starkare inte. Det hörs mer i norr, i sånger och i skrift än i familjens vardag. I söder gör man hellre nejet starkare med *đâu* sist: *không sao đâu*, det gör verkligen inget. *đừng* ber någon att låta bli; till äldre med *ạ* sist.' },
+      {
+        ex: [
+          [cap(`${A.me} không ăn thịt bò.`), 'Jag äter inte nötkött.'],
+          [cap(`${A.me} cũng chưa ăn.`), 'Jag har inte heller ätit än.'],
+          [cap(`không sao đâu ${A.me}.`), 'Det gör inget. (en äldre säger till dig)'],
+          [cap(`${A.you} đừng lo, ${A.me} khỏe ạ.`), 'Oroa er inte, jag mår bra.'],
+          ['Em đừng giận anh nha.', 'Var inte arg på mig. (till din flickvän)'],
+        ],
+      },
+      { tip: 'I snabbt tal i söder blir *không* ofta *hông*: *hông biết*, vet inte. Du hör det hela tiden, och själv kan du alltid säga *không*.' },
+    ],
+  },
+  {
+    id: 'answers',
+    chapter: QUESTIONS,
+    icon: '🗣️',
+    title: 'Svara ja och nej',
+    sub: 'dạ có, dạ không, dạ rồi och dạ chưa',
+    blocks: [
+      { p: 'Ett ja eller nej på vietnamesiska tar oftast frågans eget ord, så det är slutet på frågan som avgör svaret. Till äldre börjar du med *dạ* och slutar gärna med *ạ*:' },
+      {
+        table: {
+          head: ['Frågan slutar med', 'Ja', 'Nej'],
+          rows: [
+            ['có … không?', 'dạ có', 'dạ không'],
+            ['… chưa?', 'dạ rồi', 'dạ chưa'],
+            ['…, phải không?', 'dạ phải', 'dạ không phải'],
+            ['… được không?', 'dạ được', 'dạ không được'],
+          ],
+        },
+      },
+      { p: 'Lika vanligt är att upprepa frågans verb eller beskrivande ord, som när svenskan svarar ja, det är det: *Ngon không?* – *Dạ, ngon lắm ạ.* Ett ensamt *dạ* är artigt men otydligt, eftersom det också betyder jag hör dig.' },
+      {
+        ex: [
+          [cap(`${A.me} uống bia được không?`), 'Dricker du öl? (en äldre frågar dig)'],
+          [cap(`dạ, ${A.me} uống được một chút ạ.`), 'Ja, lite grann.'],
+          [cap(`${A.me} biết chạy xe máy không?`), 'Kan du köra moped? (en äldre frågar dig)'],
+          [cap(`dạ, ${A.me} biết ạ.`), 'Ja, det kan jag.'],
+          ['Dạ, không phải ạ.', 'Nej, det stämmer inte.'],
+        ],
+      },
+      { tip: 'Osäker på vilket svar som passar? Upprepa frågans verb med *dạ* först och *ạ* sist, så blir det nästan alltid rätt.' },
+    ],
+  },
+
+  // ---------- Verb och tid ----------
+  {
+    id: 'tense',
+    chapter: TIME,
+    icon: '🕰️',
+    title: 'Tid utan böjning',
+    sub: 'Tidsord, đã, đang och sẽ',
+    blocks: [
+      { p: 'Ett vietnamesiskt verb ändras aldrig efter tiden: *ăn* är äter, åt och ska äta. Oftast visar ett tidsord när det händer, först eller sist i meningen: *hôm qua* (i går), *bây giờ* (nu), *ngày mai* (i morgon). Mer behövs inte.' },
+      { p: 'Utan tidsord kan ett av tre småord före verbet visa tiden:' },
+      {
+        table: {
+          head: ['Småord', 'Betyder', 'Exempel'],
+          rows: [
+            ['đã', 'det har hänt', '*đã ăn*, har ätit, åt'],
+            ['đang', 'det händer just nu', '*đang ăn*, äter just nu'],
+            ['sẽ', 'det ska hända', '*sẽ ăn*, ska äta'],
+          ],
+        },
+      },
+      { p: 'De är inte tvingande som svenskans ändelser. Med ett tidsord faller de ofta bort, och i tal säger man hellre *rồi* sist än *đã* före (se sidan *Redan, nyss och snart*).' },
+      {
+        ex: [
+          [cap(`năm ngoái ${A.me} qua Việt Nam.`), 'I fjol var jag i Vietnam.'],
+          [cap(`dạ, ${A.me} đang tắm ạ!`), 'Jag duschar!'],
+          ['Trời đang mưa.', 'Det regnar just nu.'],
+          [cap(`${A.me} sẽ học tiếng Việt nhiều hơn.`), 'Jag ska plugga mer vietnamesiska.'],
+          [cap(`${A.me} đã gọi cho ba má rồi.`), 'Jag har redan ringt mina föräldrar.'],
+        ],
+      },
+      { tip: `Tiden finns i sammanhanget: *${cap(`${A.me} ăn cơm`)}* kan betyda jag äter, jag åt eller jag ska äta. Behöver det vara tydligt, lägg till ett tidsord.` },
+    ],
+  },
+  {
+    id: 'roi',
+    chapter: TIME,
+    icon: '⏱️',
+    title: 'Redan, nyss och snart',
+    sub: 'rồi, vừa, mới och sắp',
+    blocks: [
+      { p: 'Fyra småord säger att något händer nära nu: snart, nyss eller redan. Alla utom *rồi* står före verbet:' },
+      {
+        table: {
+          head: ['Ord', 'Plats', 'Betyder', 'Exempel'],
+          rows: [
+            ['sắp', 'före verbet', 'snart', '*sắp đi*, ska snart gå'],
+            ['vừa', 'före verbet', 'precis', '*vừa ăn*, har precis ätit'],
+            ['mới', 'före verbet', 'nyss, just', '*mới dậy*, har just gått upp'],
+            ['rồi', 'sist', 'redan, nu', '*ăn rồi*, har ätit'],
+          ],
+        },
+      },
+      { p: '*rồi* sist kan också betyda nu, att något har blivit så: *Mưa rồi!*, nu regnar det. *sắp* får ofta *rồi* sist: *Sắp Tết rồi!*, snart är det Tết.' },
+      { p: '*mới* är vanligare än *vừa* i söder, och *vừa mới* betyder detsamma. Med ett tidsord betyder *mới* först, så sent som.' },
+      {
+        ex: [
+          [cap(`${A.me} mới dậy.`), 'Jag har just vaknat.'],
+          [cap(`${A.me} vừa ăn xong.`), 'Jag har precis ätit.'],
+          [cap(`${A.me} mới tới hôm qua.`), 'Jag kom först i går.'],
+          ['Trễ rồi!', 'Det är sent!'],
+          [cap(`${A.me} sắp về Thụy Điển rồi.`), 'Snart åker jag hem till Sverige.'],
+        ],
+      },
+      { tip: 'Tänk på en tidslinje: *sắp* (snart), *đang* (just nu), *vừa* och *mới* (nyss), *rồi* (redan). Med dem klarar du det mesta utan tidsord.' },
+    ],
+  },
+  {
+    id: 'clock',
+    chapter: TIME,
+    icon: '🕒',
+    title: 'Klockan',
+    sub: 'mấy giờ, rưỡi och lúc',
+    blocks: [
+      { p: 'Ett klockslag är talet och *giờ*: *hai giờ*, klockan två. Frågan är *Mấy giờ rồi?*, vad är klockan, och svaret får också *rồi*: *Hai giờ rồi.*' },
+      {
+        table: {
+          head: ['Vietnamesiska', 'Svenska'],
+          rows: [
+            ['hai giờ', 'klockan två'],
+            ['hai giờ mười lăm', 'kvart över två'],
+            ['hai giờ rưỡi', 'halv tre'],
+            ['ba giờ thiếu mười', 'tio i tre (i norr kém)'],
+            ['tám giờ tối', 'klockan åtta på kvällen'],
+          ],
+        },
+      },
+      { p: '*lúc* före klockslaget betyder vid, klockan: *lúc sáu giờ*. Delen av dagen kommer efter: *sáng* (morgon), *trưa* (mitt på dagen), *chiều* (eftermiddag) och *tối* (kväll). Hur länge något tar säger man med *tiếng*: *hai tiếng*, två timmar.' },
+      {
+        ex: [
+          ['Mấy giờ rồi ạ?', 'Vad är klockan?'],
+          ['Hai giờ rưỡi rồi.', 'Den är halv tre.'],
+          ['Mấy giờ mình đi ạ?', 'Hur dags åker vi?'],
+          [cap(`${A.me} dậy lúc sáu giờ sáng.`), 'Jag går upp klockan sex på morgonen.'],
+          ['Mất hai tiếng.', 'Det tar två timmar.'],
+        ],
+      },
+      { tip: 'Se upp med halv. Svenskans halv tre är *hai giờ rưỡi*, två och en halv. Säger du *ba giờ rưỡi* kommer du en timme för sent.' },
+    ],
+  },
+  {
+    id: 'dates',
+    chapter: TIME,
+    icon: '📅',
+    title: 'Dagar, månader och år',
+    sub: 'Veckodagar och månader har nummer',
+    blocks: [
+      { p: 'Veckodagar och månader har nummer i stället för namn. Veckan räknas från söndag, *chủ nhật*, som är den första dagen.' },
+      {
+        list: [
+          'Veckodagarna: *thứ hai* (måndag, den andra), *thứ ba*, *thứ tư*, *thứ năm*, *thứ sáu* och *thứ bảy* (lördag).',
+          'Månaderna: *tháng một* (januari), *tháng hai* och så vidare till *tháng mười hai* (december).',
+          'Fyra heter *tư* i *thứ tư* (onsdag) och *tháng tư* (april), men *bốn* i datum: *mùng bốn*, den fjärde.',
+          'Dag ett till tio i månaden får *mùng* före, de andra *ngày*: *ngày hai mươi*, den tjugonde.',
+        ],
+      },
+      { p: 'Ordningen avgör: *tháng hai* är februari, men *hai tháng* två månader. Ett datum går från dag till år, som i svenskt tal: *mùng bốn tháng năm*, den fjärde maj. Åren: *năm nay* (i år), *năm ngoái* (i fjol), *sang năm* (nästa år).' },
+      {
+        ex: [
+          ['Hôm nay thứ mấy?', 'Vilken dag är det i dag?'],
+          ['Hôm nay thứ hai.', 'I dag är det måndag.'],
+          [cap(`thứ bảy ${A.me} rảnh.`), 'På lördag är jag ledig.'],
+          [cap(`dạ, ${A.me} sinh tháng năm ạ.`), 'Jag är född i maj.'],
+          ['Mùa mưa từ tháng năm tới tháng mười một.', 'Regnperioden varar från maj till november.'],
+        ],
+      },
+      { tip: 'Tết och familjens minnesdagar, *đám giỗ*, räknas efter månkalendern, *âm lịch*. De hamnar på olika datum varje år, så fråga familjen när det blir.' },
+    ],
+  },
+  {
+    id: 'modals',
+    chapter: TIME,
+    icon: '🎯',
+    title: 'Vilja, behöva och måste',
+    sub: 'muốn, thích, cần, phải och nên',
+    blocks: [
+      { p: 'De här verben står före ett annat verb, som på svenska, och verbet efter ändras aldrig. Något att behövs inte: *thích nấu ăn*, tycka om att laga mat.' },
+      {
+        table: {
+          head: ['Ord', 'Betyder', 'Exempel'],
+          rows: [
+            ['muốn', 'vilja', '*muốn ăn*, vilja äta'],
+            ['thích', 'tycka om (att)', '*thích đọc sách*, tycka om att läsa'],
+            ['cần', 'behöva', '*cần nghỉ*, behöva vila'],
+            ['phải', 'måste', '*phải về*, måste åka hem'],
+            ['nên', 'borde', '*nên đi sớm*, borde åka tidigt'],
+          ],
+        },
+      },
+      { p: 'Med *không* före blir det nej: *không muốn*, vill inte; *không nên*, bör inte; *không cần*, behöver inte. Före ett verb betyder *không phải* också behöver inte, men som svar betyder det: det stämmer inte (se sidan *Svara ja och nej*). Till äldre frågar du artigt med *có … không ạ?*: *Bà có muốn nghỉ không ạ?*, vill du vila, farmor?' },
+      {
+        ex: [
+          [cap(`${A.me} muốn nghỉ một chút.`), 'Jag vill vila en stund.'],
+          [cap(`${A.me} cần đi nhà thuốc ạ.`), 'Jag behöver gå till apoteket.'],
+          [cap(`trễ rồi, ${A.me} phải về ạ.`), 'Det är sent, jag måste åka hem.'],
+          [cap(`mai ${A.me} không phải đi làm.`), 'I morgon behöver jag inte jobba.'],
+          [cap(`${A.me} nên mua gì làm quà ạ?`), 'Vad borde jag köpa som present?'],
+        ],
+      },
+      { tip: 'Tacka nej till hjälp med *Dạ, không cần đâu ạ*, det behövs inte. Det låter vänligare än ett rakt nej.' },
+    ],
+  },
+  {
+    id: 'can',
+    chapter: TIME,
+    icon: '💪',
+    title: 'Kunna och få',
+    sub: 'biết, được och có thể',
+    blocks: [
+      { p: 'Svenskans kan blir tre olika ord, efter vad du menar:' },
+      {
+        table: {
+          head: ['Ord', 'Plats', 'Betyder', 'Exempel'],
+          rows: [
+            ['biết', 'före verbet', 'kan, har lärt sig', '*biết bơi*, kan simma'],
+            ['được', 'efter verbet', 'kan, klarar, får', '*ăn cay được*, tål stark mat'],
+            ['có thể', 'före verbet', 'det kan hända, kanske', '*có thể mưa*, det kan regna'],
+          ],
+        },
+      },
+      { p: `*được không?* sist frågar om något går eller är tillåtet: *${cap(`${A.me} ngồi đây được không ạ?`)}*, får jag sitta här? Nej blir *không được* efter verbet, eller *không* före och *được* sist. *có thể* kan också säga vad någon kan göra, men i tal säger man hellre *được*. *biết* betyder också veta: *không biết*, vet inte.` },
+      {
+        ex: [
+          [cap(`${A.me} ăn cay được không?`), 'Tål du stark mat? (en äldre frågar dig)'],
+          [cap(`dạ, ${A.me} ăn cay được ạ.`), 'Ja, jag tål stark mat.'],
+          [cap(`tối qua ${A.me} ngủ không được.`), 'I natt kunde jag inte sova.'],
+          [cap(`${A.me} biết nấu phở.`), 'Jag kan laga nudelsoppa.'],
+          ['Chiều nay có thể mưa.', 'Det kanske regnar i eftermiddag.'],
+        ],
+      },
+      { tip: '*Được!* ensamt betyder okej, det går bra, och *Được, được!* är ett glatt javisst. *Không được* betyder att något inte går.' },
+    ],
+  },
+  {
+    id: 'requests',
+    chapter: TIME,
+    icon: '🙋',
+    title: 'Be och uppmana',
+    sub: 'đi, nha och với sist',
+    blocks: [
+      { p: 'En uppmaning är bara verbet, men ensamt låter det kort. Ett småord sist gör den vänlig:' },
+      {
+        list: [
+          '*đi*: en uppmaning, ungefär nu: *Ăn đi!*, ät nu! *Ngồi đi!*, sätt dig! Så säger de äldre till dig. Till dem blir det en vänlig uppmaning med *ạ* sist.',
+          '*nha*: okej? Mjukt, för förslag och löften: *Mình đi nha!*, ska vi gå? I norr säger man *nhé*.',
+          `*với*: snälla. Sist i en bön gör det bönen mjukare: *${cap(`${A.youF} chỉ ${A.me} với`)}*, visa mig, snälla.`,
+        ],
+      },
+      { p: `Vill du själv be om något, börja med *cho ${A.me}*, låt mig: *cho ${A.me} xin* … betyder kan jag få … (se sidan *Ge och låta: cho*). Att be någon låta bli är *đừng* (se sidan *Att säga nej*).` },
+      {
+        ex: [
+          [cap(`${A.me} ăn thêm đi!`), 'Ta lite till! (en äldre säger till dig)'],
+          [cap(`${A.you} ăn thêm đi ạ.`), 'Ta lite mer.'],
+          [cap(`${A.me} gọi cho ${A.you} nha.`), 'Jag ringer er, okej?'],
+          [cap(`cho ${A.me} hỏi chút ạ.`), 'Får jag fråga en sak?'],
+          ['Anh với em đi chơi nha.', 'Ska vi gå ut, du och jag? (till din flickvän)'],
+        ],
+      },
+      { tip: `I söder säger man *nha* också till äldre, gärna med släktordet efter: *${cap(`${A.me} đi nha ${A.youF}`)}*. Till dem är *ạ* ändå artigast.` },
+    ],
+  },
+  {
+    id: 'cho',
+    chapter: TIME,
+    icon: '🎁',
+    title: 'Ge och låta: cho',
+    sub: 'Ett ord för ge, låta och åt',
+    blocks: [
+      { p: '*cho* är ett av de vanligaste orden. Platsen visar vad det betyder:' },
+      {
+        table: {
+          head: ['Plats', 'Betyder', 'Exempel'],
+          rows: [
+            ['som verb', 'ge', '*cho tiền*, ge pengar'],
+            ['först i en bön', 'låt (mig)', `*cho ${A.me} xin*, kan jag få`],
+            ['efter ett verb', 'åt, till', '*mua cho má*, köpa åt mamma'],
+          ],
+        },
+      },
+      { p: `Som bön är *cho ${A.me}* … det artiga sättet att be om något, med *ạ* sist till äldre: *cho ${A.me} xin*, kan jag få; *cho ${A.me} hỏi*, får jag fråga. Efter ett verb visar *cho* vem något görs för: *gọi cho ba má*, ringa till föräldrarna.` },
+      { p: `Erbjuder du dig att göra något heter låt mig i stället *để ${A.me}*, ofta med *cho* sist: åt dig.` },
+      {
+        ex: [
+          [cap(`cho ${A.me} xin thêm cơm ạ.`), 'Kan jag få lite mer ris?'],
+          [cap(`cho ${A.me} ít thôi ạ.`), 'Bara lite, tack.'],
+          [cap(`${A.me} muốn mua quà cho ba má.`), 'Jag vill köpa presenter till mina föräldrar.'],
+          [cap(`để ${A.me} rửa chén cho.`), 'Låt mig diska.'],
+          [cap(`${A.me} rót nước cho ${A.youF} nha.`), 'Jag häller upp vatten åt dig.'],
+        ],
+      },
+      { tip: `Ger du något till äldre heter det *biếu*, inte *cho*: *${cap(`${A.me} có chút quà biếu ${A.you} ạ`)}*, jag har en liten present till er.` },
+    ],
+  },
+  {
+    id: 'bi',
+    chapter: TIME,
+    icon: '🌦️',
+    title: 'Bị och được',
+    sub: 'När något händer en, dåligt eller bra',
+    blocks: [
+      { p: 'Svenskan säger jag blev biten och jag fick ledigt. Vietnamesiskan sätter ett ord före det som händer en: *bị* när det är dåligt, *được* när det är bra.' },
+      {
+        table: {
+          head: ['Ord', 'Betyder', 'Exempel'],
+          rows: [
+            ['bị', 'drabbas av (dåligt)', '*bị cảm*, bli förkyld'],
+            ['được', 'få (bra)', '*được nghỉ*, få ledigt'],
+          ],
+        },
+      },
+      { p: '*bị* hörs om sjukdom och otur: *bị sốt*, ha feber; *bị kẹt xe*, fastna i trafiken; *bị lạc đường*, gå vilse. *được* hörs om tur och glädje: *rất vui được gặp*, glad att få träffa.' },
+      { p: 'Det är samma *được* som i *ăn được*, kan äta. Efter verbet betyder det kan, före verbet att få, att ha turen att.' },
+      {
+        ex: [
+          [cap(`${A.me} bị đau bụng.`), 'Jag har ont i magen.'],
+          [cap(`${A.me} bị cảm.`), 'Jag är förkyld.'],
+          [cap(`${A.me} bị muỗi chích quá trời.`), 'Jag har blivit så myggbiten.'],
+          [cap(`tháng mười hai ${A.me} được nghỉ.`), 'I december får jag ledigt.'],
+        ],
+      },
+      { tip: 'Hör du *bị* i en mening vet du redan att det är dåliga nyheter, även om du inte förstår resten.' },
+    ],
+  },
+  {
+    id: 'directions',
+    chapter: TIME,
+    icon: '↕️',
+    title: 'Upp, ner, ut och in',
+    sub: 'lên, xuống, ra, vô, về och qua',
+    blocks: [
+      { p: 'Sex korta verb visar riktningen, ensamma eller efter ett annat verb: *đi ra*, gå ut; *đem vô*, bära in. Platsen kommer direkt efter, utan något till.' },
+      {
+        table: {
+          head: ['Ord', 'Betyder', 'Exempel'],
+          rows: [
+            ['lên', 'upp', '*lên lầu*, gå upp en trappa'],
+            ['xuống', 'ner', '*xuống xe*, kliva av'],
+            ['ra', 'ut', '*ra chợ*, gå bort till marknaden'],
+            ['vô', 'in', '*vô nhà*, gå in'],
+            ['về', 'hem, tillbaka', '*về nhà*, åka hem'],
+            ['qua', 'över, bort till', '*qua nhà*, komma hem till någon'],
+          ],
+        },
+      },
+      { p: '*vô* är söderns uttal av *vào*, som står i skrift och hörs i norr. Familjen säger *vô*. *về* är alltid hem, dit man hör till: från Vietnam åker du *về Thụy Điển*.' },
+      {
+        ex: [
+          [cap(`${A.me} từ Thụy Điển qua.`), 'Jag har kommit hit från Sverige.'],
+          [cap(`trước khi vô nhà, ${A.me} cởi giày.`), 'Innan jag går in tar jag av skorna.'],
+          [cap(`${A.me} chào ${A.you}, ${A.me} về ạ.`), 'Hej då, nu åker jag hem.'],
+          ['Anh ơi, cho em ra sân bay.', 'Kan du köra mig till flygplatsen? (till en främling)'],
+          ['Cho em xuống đây.', 'Jag kliver av här. (till en främling)'],
+        ],
+      },
+      { tip: 'Om resor i landet säger man *ra* Hà Nội, norrut, och *vô* Sài Gòn, söderut. Upp till höglandet är *lên*, *lên Đà Lạt*, och ner till deltat *xuống*, *xuống miền Tây*.' },
+    ],
+  },
+
+  // ---------- Längre meningar ----------
+  {
+    id: 'and',
+    chapter: LONGER,
+    icon: '🔗',
+    title: 'Och, men och eller',
+    sub: 'và, với, nhưng, hay och hoặc',
+    blocks: [
+      { p: 'Små bindeord sätter ihop ord och meningar, på samma plats som på svenska:' },
+      {
+        table: {
+          head: ['Ord', 'Betyder', 'Exempel'],
+          rows: [
+            ['và', 'och', '*ba và má*, pappa och mamma'],
+            ['với', 'och, med', '*đi với Lan*, gå med Lan'],
+            ['nhưng', 'men', '*ngon nhưng hơi cay*, gott men lite starkt'],
+            ['hay', 'eller (i frågor)', '*trà hay cà phê?*, te eller kaffe?'],
+            ['hoặc', 'eller (i påståenden)', '*mai hoặc mốt*, i morgon eller i övermorgon'],
+          ],
+        },
+      },
+      { p: 'I tal säger man oftast *với*; *và* är lite högtidligare och vanligt i skrift. En fråga med *hay* behöver inget *không* sist, och i tal hörs *hay* också där skriften har *hoặc*.' },
+      {
+        ex: [
+          [cap(`${A.me} với Lan đi chợ.`), 'Lan och jag ska till marknaden.'],
+          [`Dạ, ba và má ${A.me} đều khỏe ạ.`, 'Både mamma och pappa mår bra.'],
+          ['Tiếng Việt khó nhưng vui.', 'Vietnamesiska är svårt men roligt.'],
+          ['Mình đi chơi hay ở nhà ạ?', 'Ska vi gå ut eller stanna hemma?'],
+          [cap(`${A.me} về ngày mai hoặc ngày mốt.`), 'Jag åker hem i morgon eller i övermorgon.'],
+        ],
+      },
+      { tip: 'Ett artigt svar för en gäst: *Dạ, trà hay cà phê cũng được ạ*, te eller kaffe, båda går bra.' },
+    ],
+  },
+  {
+    id: 'because',
+    chapter: LONGER,
+    icon: '🔀',
+    title: 'Eftersom och om',
+    sub: 'vì … nên och nếu … thì',
+    blocks: [
+      { p: 'Två ordpar binder ihop en orsak eller ett villkor med det som följer. Det första ordet står före orsaken eller villkoret, det andra före följden:' },
+      {
+        table: {
+          head: ['Ordpar', 'Betyder', 'Exempel'],
+          rows: [
+            ['vì … nên', 'eftersom … så', '*vì mưa nên ở nhà*, det regnar, så vi stannar hemma'],
+            ['nếu … thì', 'om … så', '*nếu mưa thì ở nhà*, om det regnar stannar vi hemma'],
+          ],
+        },
+      },
+      { p: `Svenskan kan också säga så: om det regnar, så stannar vi hemma. Vietnamesiskan gör det oftare, men i tal faller gärna ett av orden bort: *Trời mưa thì mình ở nhà.* Kommer orsaken sist räcker *vì*: *${cap(`${A.me} tới trễ vì kẹt xe`)}*.` },
+      { p: 'I söder säger man oftast *tại* i stället för *vì*, särskilt i svaret på en fråga med *sao*, varför.' },
+      {
+        ex: [
+          [cap(`${A.me} xin lỗi, vì kẹt xe nên ${A.me} tới trễ ạ.`), 'Förlåt, det var mycket trafik, så jag kom sent.'],
+          [cap(`sao ${A.me} ăn ít vậy?`), 'Varför äter du så lite? (en äldre frågar dig)'],
+          [`Dạ, tại ${A.me} no rồi ạ.`, 'Det är för att jag är mätt.'],
+          ['Nếu trời mưa thì mình ở nhà.', 'Om det regnar stannar vi hemma.'],
+          [cap(`nếu ${A.you} rảnh thì mình đi uống cà phê nha.`), `Om ${A.youSv} har tid kan vi gå och dricka kaffe.`],
+        ],
+      },
+      { tip: 'Ett förslag till de äldre blir mjukare med *nếu* först: om ni har tid, om ni vill. Då låter det som en fråga och inte som en order.' },
+    ],
+  },
+  {
+    id: 'when',
+    chapter: LONGER,
+    icon: '⌛',
+    title: 'När, innan och efter',
+    sub: 'khi, lúc, trước khi och sau khi',
+    blocks: [
+      { p: '*khi* och *lúc* betyder när och står först i meningen, som på svenska. *lúc* är lite vardagligare och står också före klockslag: *lúc ba giờ*, klockan tre.' },
+      {
+        table: {
+          head: ['Ord', 'Betyder', 'Exempel'],
+          rows: [
+            ['khi', 'när', '*khi về Thụy Điển*, när jag är hemma i Sverige'],
+            ['lúc', 'när, vid', '*lúc rảnh*, när jag har tid'],
+            ['hồi', 'när (förr)', '*hồi nhỏ*, som liten'],
+            ['trước khi', 'innan', '*trước khi ăn*, innan vi äter'],
+            ['sau khi', 'efter att', '*sau khi ăn*, efter maten'],
+          ],
+        },
+      },
+      { p: 'Efter en del som börjar med när byter svenskan ordföljd: när vi har ätit *går vi*. Vietnamesiskan behåller sin vanliga ordning efter kommat. I tal binder man ofta ihop två händelser med *rồi*, sedan: *Ăn xong rồi mình đi nha.*' },
+      {
+        ex: [
+          ['Khi ăn xong, mình đi.', 'När vi har ätit går vi.'],
+          [cap(`khi về Thụy Điển, ${A.me} sẽ nhớ ${A.you} lắm.`), 'När jag är hemma i Sverige kommer jag att sakna er så mycket.'],
+          [cap(`lúc rảnh, ${A.me} hay đọc sách.`), 'När jag har tid läser jag ofta.'],
+          [cap(`hồi nhỏ ${A.me} ở gần biển.`), 'Som liten bodde jag nära havet.'],
+          [cap(`sau khi về Thụy Điển, ${A.me} gọi cho ${A.you} nha.`), 'När jag har kommit hem till Sverige ringer jag er.'],
+        ],
+      },
+      { tip: '*hồi* är söderns ord för förr: *hồi nhỏ*, som liten; *hồi xưa*, förr i tiden. Som fråga, *hồi nào?*, betyder det när hände det?' },
+    ],
+  },
+  {
+    id: 'ma',
+    chapter: LONGER,
+    icon: '🪢',
+    title: 'Men, ju och som: mà',
+    sub: 'Ett litet ord med tre jobb',
+    blocks: [
+      { p: 'Vilket jobb *mà* har visar platsen i meningen:' },
+      {
+        table: {
+          head: ['Plats', 'Betyder', 'Exempel'],
+          rows: [
+            ['mellan två delar', 'men', '*ngon mà cay*, gott men starkt'],
+            ['sist i meningen', 'ju', '*ngon mà!*, det är ju gott!'],
+            ['efter ett substantiv', 'som', `*món mà ${A.me} thích*, rätten som jag tycker om`],
+          ],
+        },
+      },
+      { p: `Som men är *mà* vardagligt, och *nhưng mà* betyder detsamma. Sist i meningen gör *mà* något självklart: så är det ju. De äldre säger det gärna när du vill hjälpa till eller tackar nej till mat. I betydelsen som faller *mà* ofta bort i tal: *món ${A.me} thích*.` },
+      {
+        ex: [
+          ['Ngon mà cay quá!', 'Gott, men så starkt!'],
+          [cap(`${A.me} là khách mà!`), 'Du är ju gäst! (en äldre säger till dig)'],
+          [`Ăn đi ${A.me}, ngon mà!`, 'Ät nu, det är ju gott! (en äldre säger till dig)'],
+          [cap(`đây là món mà ${A.me} thích nhất.`), 'Det här är den rätt som jag tycker bäst om.'],
+        ],
+      },
+      { tip: 'Säg *mà* sist med ett leende. Utan leende kan det låta som att du säger emot.' },
+    ],
+  },
+  {
+    id: 'particles',
+    chapter: LONGER,
+    icon: '🎈',
+    title: 'Småorden sist',
+    sub: 'nha, nè, hả, hen och à',
+    blocks: [
+      { p: 'Söderns tal är fullt av små ord sist i meningen. De ändrar inte vad meningen säger, men de visar tonen, ungefär som svenskans va, ju och väl:' },
+      {
+        table: {
+          head: ['Ord', 'Visar', 'Exempel'],
+          rows: [
+            ['nha', 'ett vänligt förslag eller löfte: okej?', '*Mai gặp nha!*, vi ses i morgon!'],
+            ['nè', 'titta här!', '*Đây nè!*, här är det!'],
+            ['hả', 'förvåning, eller att du kollar: va?', '*Vậy hả?*, jaså?'],
+            ['hen', 'att du vill att den andra håller med: va?', '*Đẹp hen!*, fint, va?'],
+            ['à', 'en kontrollfråga, lite mjukare än hả', '*Về rồi à?*, är du redan tillbaka?'],
+          ],
+        },
+      },
+      { p: '*hả* och *à* är vardagliga, och de äldre säger dem gärna till dig. Själv lägger du till *dạ* först och släktordet sist, så blir det artigt.' },
+      {
+        ex: [
+          [cap(`${A.me} mới tới hả?`), 'Har du just kommit? (en äldre frågar dig)'],
+          [cap(`${A.me} về rồi à?`), 'Är du redan tillbaka? (en äldre frågar dig)'],
+          [`Ngon hen ${A.me}?`, 'Gott, va? (en äldre frågar dig)'],
+          [`Dạ, vậy hả ${A.youF}?`, 'Jaså?'],
+        ],
+      },
+      { tip: 'Läroböcker och telefonens röst säger norrns *nhé* och *nhỉ*. I familjen hör du *nha* och *hen* i stället (se sidan *Söder och norr*).' },
+    ],
+  },
+  {
+    id: 'doubled',
+    chapter: LONGER,
+    icon: '👯',
+    title: 'Dubbla ord',
+    sub: 'đẹp đẹp, chậm chậm och từ từ',
+    blocks: [
+      { p: 'Ett beskrivande ord kan sägas två gånger. Det mildrar ordet, ungefär som svenskans lite, rätt eller -aktig:' },
+      {
+        table: {
+          head: ['Ordet', 'Dubblat', 'Betyder'],
+          rows: [
+            ['đẹp, fin', 'đẹp đẹp', 'rätt fin'],
+            ['chậm, långsam', 'chậm chậm', 'lite långsamt'],
+            ['nhỏ, liten', 'nho nhỏ', 'ganska liten'],
+            ['đỏ, röd', 'đo đỏ', 'rödaktig'],
+          ],
+        },
+      },
+      { p: 'Ibland ändras den första stavelsen lite, som i *nho nhỏ* och *đo đỏ*. Några dubbla ord är fasta uttryck: *từ từ*, sakta, ta det lugnt; *luôn luôn*, alltid. Många vanliga ord är också byggda med ett ekande ljud: *vui vẻ*, glad; *sạch sẽ*, ren och snygg. Dem lär du dig som vanliga ord.' },
+      {
+        ex: [
+          [cap(`${A.you} nói chậm chậm được không ạ?`), `Kan ${A.youSv} prata lite långsammare?`],
+          [cap(`từ từ thôi ${A.me}!`), 'Ta det lugnt! (en äldre säger till dig)'],
+          ['Cái này cũng đẹp đẹp.', 'Den här är också rätt fin.'],
+        ],
+      },
+      { tip: 'Med *chậm chậm* ber du de äldre tala långsammare utan att det låter som ett klagomål: det dubbla ordet gör bönen mjuk.' },
     ],
   },
 ];
