@@ -2,8 +2,10 @@
 //
 // type  noun | verb | adj | adv | phrase | other
 // kind  decides which patterns a word can be combined with (see the slots in data/patterns.js):
-//       nouns   food, drink, table (things on the table, and what you ask for at a meal:
-//               chén, nước mắm, nước đá), elder (older relatives you greet: Con chào dì ạ),
+//       nouns   food, drink, water (plain water: asked for and offered, never praised or
+//               refused: Cho con xin ly nước ạ), table (things on the table, and what you ask
+//               for at a meal: chén, nước mắm, nước đá), lend (what a guest may borrow: nón bảo
+//               hiểm, dù, khăn tắm), elder (older relatives you greet: Con chào dì ạ),
 //               parent (ba, má), kin (the other relatives and the in-laws: anh, em, con, cháu,
 //               vợ), sib (brothers, sisters, sons and daughters, counted with their classifier:
 //               Con có một đứa em gái, Jag har en lillasyster), person (people outside the
@@ -25,7 +27,8 @@
 //               have done already: ăn, tắm, dậy), go (where you are off to: Con đi chợ nha, Nu
 //               ska jag handla), chore (housework a guest offers to do: Để con rửa chén cho, Låt
 //               mig diska), hobby (what you like doing: Con thích câu cá, Jag tycker om att fiska)
-//       adjs    taste (food), weather (also light and dark: sáng, tối), feel (how someone feels
+//       adjs    taste (food; tasty: the ones that praise it, ngon, ngọt, giòn), weather (also
+//               light and dark: sáng, tối), feel (how someone feels
 //               or is right now, also hungry, full or drunk: mệt, vui, bận, đói bụng; Con mệt
 //               quá, Jag är så trött), health (bệnh, khỏe: never "Jag är så frisk"), trait
 //               (people's looks and character: cao, trẻ, hiền), desc (things, places and prices:
@@ -465,17 +468,17 @@ export const WORDS = [
   // A describing word comes after the noun and works as a verb, without là: nhà lớn, a big
   // house; Nhà lớn quá! The house is so big! taste: what food is like (Có cay không?).
   ...G('describe', 'adj', 'taste', [
-    ['ngon', 'god', { p: 1, gloss: 'god (om mat)', komp: ['godare', 'godast'] }],
+    ['ngon', 'god', { p: 1, kind: 'taste|tasty', gloss: 'god (om mat)', komp: ['godare', 'godast'] }],
     ['cay', 'stark', { p: 1, gloss: 'stark (kryddig)' }],
     ['nóng', 'varm', { p: 1, kind: 'taste|weather', gloss: 'varm, het' }],
-    ['ngọt', 'söt', { p: 2, t: 'sött' }],
+    ['ngọt', 'söt', { p: 2, kind: 'taste|tasty', t: 'sött' }],
     ['lạnh', 'kall', { p: 2, kind: 'taste|weather', note: 'Om dryck, mat och väder. Med AC:n på i bussen eller i sovrummet: lạnh quá!' }],
     ['mặn', 'salt', { p: 2, gloss: 'salt (om smak)', note: 'Hơi mặn: lite för salt. nước mắm gör maten mặn.' }],
     ['chua', 'sur', { p: 2, gloss: 'sur, syrlig', note: 'canh chua, den syrliga soppan, är söderns favorit.' }],
     ['lạt', 'smaklös', { p: 2, gloss: 'smaklös, för lite salt', north: 'nhạt', note: 'Söderns ord för mat som saknar salt; i norr nhạt. Om te och kaffe: svag.' }],
-    ['tươi', 'färsk', { p: 3, note: 'Om mat och blommor. På marknaden: Cá còn tươi không? Är fisken färsk?' }],
-    ['giòn', 'krispig', { p: 3, note: 'bánh xèo och bánh mì ska vara giòn.' }],
-    ['mềm', 'mjuk', { p: 3, gloss: 'mjuk, mör', note: 'Om kött som har kokat länge, och om bröd.' }],
+    ['tươi', 'färsk', { p: 3, kind: 'taste|tasty', note: 'Om mat och blommor. På marknaden: Cá còn tươi không? Är fisken färsk?' }],
+    ['giòn', 'krispig', { p: 3, kind: 'taste|tasty', note: 'bánh xèo och bánh mì ska vara giòn.' }],
+    ['mềm', 'mjuk', { p: 3, kind: 'taste|tasty', gloss: 'mjuk, mör', note: 'Om kött som har kokat länge, och om bröd.' }],
     ['đắng', 'bitter', { p: 3, note: 'Till Tết äter man canh khổ qua, bittergurkesoppa: khổ qua låter som ”lidandet går över”.' }],
   ]),
   // desc: things and places (Nhà lớn quá!).
@@ -660,11 +663,11 @@ export const WORDS = [
   // ---------- drinks ----------
   // Drinks are served in a ly (glass), a chai (bottle) or a lon (can).
   ...G('drinks', 'noun', 'drink', [
-    ['nước', 'vatten', ett({ p: 1, m: 1, cl: 'ly', svcl: 'ett glas', def: 'vattnet', note: 'ly är ett glas: một ly nước, ett glas vatten. nước betyder också dryck och land. Is heter nước đá i söder.' })],
+    ['nước', 'vatten', ett({ p: 1, kind: 'water', m: 1, cl: 'ly', svcl: 'ett glas', def: 'vattnet', note: 'ly är ett glas: một ly nước, ett glas vatten. nước betyder också dryck och land. Is heter nước đá i söder.' })],
     ['cà phê', 'kaffe', ett({ p: 1, m: 1, cl: 'ly', svcl: 'ett glas', note: 'Kaffet kommer ofta i ett glas, ly: một ly cà phê. Cà phê sữa đá är iskaffe med kondenserad mjölk, Saigons favorit.' })],
     ['trà', 'te', ett({ p: 1, m: 1, cl: 'ly', svcl: 'ett glas', def: 'teet', note: 'ly är ett glas: một ly trà. Trà đá, iste, bjuds ofta gratis till maten.' })],
     ['trà đá', 'iste', ett({ p: 1, m: 1, cl: 'ly', svcl: 'ett glas', def: 'isteet', note: 'Kallt, svagt te som bjuds gratis till maten på enkla matställen.' })],
-    ['nước suối', 'källvatten', ett({ p: 1, m: 1, cl: 'chai', svcl: 'en flaska', gloss: 'vatten på flaska', def: 'källvattnet', north: 'nước khoáng', note: 'Söderns ord för vatten på flaska. Drick inte vatten direkt ur kranen.' })],
+    ['nước suối', 'källvatten', ett({ p: 1, kind: 'water', m: 1, cl: 'chai', svcl: 'en flaska', gloss: 'vatten på flaska', def: 'källvattnet', north: 'nước khoáng', note: 'Söderns ord för vatten på flaska. Drick inte vatten direkt ur kranen.' })],
     ['cà phê sữa đá', 'iskaffe med mjölk', ett({ p: 2, m: 1, cl: 'ly', svcl: 'ett glas', def: 'iskaffet med mjölk', note: 'Starkt kaffe med sötad kondenserad mjölk och is: Saigons favorit.' })],
     ['cà phê đen', 'svart kaffe', ett({ p: 2, m: 1, cl: 'ly', svcl: 'ett glas', def: 'det svarta kaffet', note: 'Oftast med is och socker: cà phê đen đá.' })],
     ['bia', 'öl', en({ p: 2, m: 1, cl: 'chai', svcl: 'en flaska', note: 'chai är en flaska, och klassordet: một chai bia. Ölen dricks med is i glaset.' })],
@@ -675,9 +678,9 @@ export const WORDS = [
     ['sinh tố', 'smoothie', en({ p: 2, m: 1, cl: 'ly', svcl: 'ett glas', note: 'Söderns favorit är sinh tố bơ: avokado med kondenserad mjölk.' })],
     ['nước ngọt', 'läsk', en({ p: 2, m: 1, cl: 'lon', svcl: 'en burk', note: 'lon är en burk, och klassordet: một lon nước ngọt.' })],
     ['sữa', 'mjölk', en({ p: 2, m: 1, cl: 'ly', svcl: 'ett glas', note: 'sữa tươi är vanlig mjölk, sữa đặc kondenserad mjölk, den i kaffet.' })],
-    ['nước lọc', 'vanligt vatten', ett({ p: 2, m: 1, cl: 'ly', svcl: 'ett glas', gloss: 'vanligt vatten (renat)', def: 'det vanliga vattnet', note: 'Renat vatten utan smak, det du beställer när du bara vill ha vatten.' })],
+    ['nước lọc', 'vanligt vatten', ett({ p: 2, kind: 'water', m: 1, cl: 'ly', svcl: 'ett glas', gloss: 'vanligt vatten (renat)', def: 'det vanliga vattnet', note: 'Renat vatten utan smak, det du beställer när du bara vill ha vatten.' })],
     ['rượu', 'sprit', en({ p: 2, m: 1, gloss: 'sprit, alkohol', note: `Vill du inte dricka, säg vänligt: Dạ, ${A.me} không biết uống rượu ạ. rượu vang är vin.` })],
-    ['nước sôi', 'kokt vatten', ett({ p: 3, m: 1, def: 'det kokta vattnet', note: 'Hemma dricker man kokt eller renat vatten. nước sôi är också kokande vatten, till teet.' })],
+    ['nước sôi', 'kokt vatten', ett({ p: 3, kind: 'water', m: 1, def: 'det kokta vattnet', note: 'Hemma dricker man kokt eller renat vatten. nước sôi är också kokande vatten, till teet.' })],
     ['bạc xỉu', 'kaffe med mycket mjölk', ett({ p: 3, m: 1, cl: 'ly', svcl: 'ett glas', def: 'kaffet med mycket mjölk', note: 'Saigons milda kaffe: mest mjölk och lite kaffe.' })],
     ['trà sữa', 'mjölkte', ett({ p: 3, m: 1, cl: 'ly', svcl: 'ett glas', gloss: 'mjölkte (bubbelte)', def: 'mjölkteet', note: 'Sött te med mjölk och tapiokapärlor, ungdomarnas favorit.' })],
     ['sữa đậu nành', 'sojamjölk', en({ p: 3, m: 1, cl: 'ly', svcl: 'ett glas', note: 'Säljs på gatan på morgonen, ofta varm.' })],
@@ -781,12 +784,12 @@ export const WORDS = [
     ['vườn', 'trädgård', en({ p: 3, gloss: 'trädgård, fruktträdgård', note: 'I Mekongdeltat har många hus en fruktträdgård: nhà vườn.' })],
   ]),
   ...G('home', 'noun', 'thing', [
-    ['quạt', 'fläkt', en({ p: 1, cl: 'cái', note: 'mở quạt: sätt på fläkten.' })],
-    ['khăn tắm', 'badhandduk', en({ p: 1, cl: 'cái', ex: [cap(`cho ${A.me} xin cái khăn tắm ạ.`), 'Kan jag få en badhandduk?'] })],
+    ['quạt', 'fläkt', en({ p: 1, kind: 'thing|lend', cl: 'cái', note: 'mở quạt: sätt på fläkten.' })],
+    ['khăn tắm', 'badhandduk', en({ p: 1, kind: 'thing|lend', cl: 'cái', ex: [cap(`cho ${A.me} xin cái khăn tắm ạ.`), 'Kan jag få en badhandduk?'] })],
     ['máy lạnh', 'luftkonditionering', en({ p: 2, gen: 1, gloss: 'AC, luftkonditionering', north: 'điều hòa', note: 'Söderns ord; i norr điều hòa. mở máy lạnh: sätt på AC:n.' })],
     ['mùng', 'myggnät', ett({ p: 2, cl: 'cái', north: 'màn', note: 'Söderns ord; i norr màn. giăng mùng: sätta upp myggnätet. mùng betyder också månadens första dagar: mùng một.' })],
-    ['mền', 'filt', en({ p: 2, cl: 'cái', north: 'chăn', note: 'Söderns ord; i norr chăn. Med AC:n på kan nätterna bli kalla.' })],
-    ['gối', 'kudde', en({ p: 2, cl: 'cái', note: 'gối ôm: en lång kudde att hålla om när man sover.' })],
+    ['mền', 'filt', en({ p: 2, kind: 'thing|lend', cl: 'cái', north: 'chăn', note: 'Söderns ord; i norr chăn. Med AC:n på kan nätterna bli kalla.' })],
+    ['gối', 'kudde', en({ p: 2, kind: 'thing|lend', cl: 'cái', note: 'gối ôm: en lång kudde att hålla om när man sover.' })],
     ['đèn', 'lampa', en({ p: 2, cl: 'cái', note: 'mở đèn: tänd lampan; tắt đèn: släck.' })],
     ['dép', 'tofflor', { p: 2, m: 1, cl: 'đôi', svcl: 'ett par', gloss: 'tofflor, sandaler', def: 'tofflorna', note: 'Inomhus går man barfota eller i tofflor; badrummet har ofta egna.' }],
     ['xà bông', 'tvål', en({ p: 2, m: 1, north: 'xà phòng', note: 'Söderns ord; i norr xà phòng.' })],
@@ -1200,8 +1203,8 @@ export const WORDS = [
     ['độ', 'grad', en({ p: 2, pl: 'grader', note: 'Hôm nay ba mươi lăm độ: i dag är det trettiofem grader.' })],
     ['gió', 'vind', en({ p: 2, m: 1, gloss: 'vind, blåst', note: 'có gió: det blåser. Före regnet kommer en sval vind.' })],
     ['mặt trời', 'sol', en({ p: 2, m: 1, note: 'mặt trời mọc: soluppgång; mặt trời lặn: solnedgång. Om solens värme säger man nắng.' })],
-    ['áo mưa', 'regnrock', en({ p: 2, cl: 'cái', gloss: 'regnrock, regnponcho', note: 'Varje moped har en regnponcho under sätet; när regnet kommer stannar alla och drar på sig den.' })],
-    ['dù', 'paraply', ett({ p: 2, cl: 'cây', north: 'ô', note: 'Söderns ord; i norr ô. Paraplyet räknas med cây: một cây dù. Det skyddar mot solen lika mycket som mot regnet.' })],
+    ['áo mưa', 'regnrock', en({ p: 2, kind: 'lend', cl: 'cái', gloss: 'regnrock, regnponcho', note: 'Varje moped har en regnponcho under sätet; när regnet kommer stannar alla och drar på sig den.' })],
+    ['dù', 'paraply', ett({ p: 2, kind: 'lend', cl: 'cây', north: 'ô', note: 'Söderns ord; i norr ô. Paraplyet räknas med cây: một cây dù. Det skyddar mot solen lika mycket som mot regnet.' })],
     ['mây', 'moln', ett({ p: 3, note: 'trời nhiều mây: det är molnigt.' })],
     ['sấm', 'åska', en({ p: 3, m: 1, note: 'sấm sét: åska och blixt. Åskvädren är kraftiga under regnperioden.' })],
     ['bão', 'storm', en({ p: 3, gloss: 'storm, tyfon', note: 'Tyfonerna drabbar mest mellersta Vietnam; i söder blir det oftare kraftigt regn och blåst.' })],
@@ -1229,7 +1232,7 @@ export const WORDS = [
   // buýt, Jag åker buss. Vehicles are counted with chiếc. town: places you go to or ask the way
   // to. The family will often take you on the back of a moped.
   ...G('travel', 'noun', 'ride', [
-    ['xe máy', 'moped', en({ p: 1, cl: 'chiếc', gloss: 'moped, motorcykel', pl: 'mopeder', pld: 'mopederna', note: 'Så tar sig nästan alla fram, ofta hela familjen på en. Fordon räknas med chiếc: một chiếc xe máy. Äldre i söder säger ibland xe Honda om alla mopeder.' })],
+    ['xe máy', 'moped', en({ p: 1, kind: 'ride|lend', cl: 'chiếc', gloss: 'moped, motorcykel', pl: 'mopeder', pld: 'mopederna', note: 'Så tar sig nästan alla fram, ofta hela familjen på en. Fordon räknas med chiếc: một chiếc xe máy. Äldre i söder säger ibland xe Honda om alla mopeder.' })],
     ['Grab', 'Grab', { p: 1, prop: 1, note: 'Appen som alla använder i städerna, för moped (GrabBike) eller bil (GrabCar). Priset står i appen, så man prutar inte.' }],
     ['xe ôm', 'mopedtaxi', en({ p: 2, cl: 'chiếc', pl: 'mopedtaxi', pld: 'mopedtaxina', note: 'ôm är att krama: passageraren sitter tätt bakom föraren. Kom överens om priset innan, eller beställ via Grab.' })],
     ['xe buýt', 'buss', en({ p: 2, cl: 'chiếc', note: 'Saigons stadsbussar är billiga och har AC, men de flesta åker hellre moped.' })],
@@ -1238,7 +1241,7 @@ export const WORDS = [
     ['máy bay', 'flygplan', ett({ p: 2, cl: 'chiếc', note: 'đi máy bay: flyga. Đi máy bay từ Thụy Điển qua mất bao lâu? Hur lång tid tar flyget från Sverige?' })],
     ['xe đò', 'långfärdsbuss', en({ p: 3, cl: 'chiếc', note: 'Söderns gamla ord för bussen mellan städerna; också xe khách. Bussarna till Mekongdeltat går från bến xe miền Tây.' })],
     ['xe lửa', 'tåg', ett({ p: 3, cl: 'chiếc', north: 'tàu hỏa', note: 'Söderns ord; i norr tàu hỏa. Tåget mellan Saigon och Hanoi tar mer än ett dygn.' })],
-    ['xe đạp', 'cykel', en({ p: 3, cl: 'chiếc', note: 'đạp xe: cykla. På landet cyklar barnen till skolan.' })],
+    ['xe đạp', 'cykel', en({ p: 3, kind: 'ride|lend', cl: 'chiếc', note: 'đạp xe: cykla. På landet cyklar barnen till skolan.' })],
   ]),
   ...G('travel', 'noun', 'town', [
     ['sân bay', 'flygplats', en({ p: 1, prep: 'på', pl: 'flygplatser', pld: 'flygplatserna', note: 'Tân Sơn Nhất är Saigons flygplats. Familjen kommer gärna och möter dig där: đón ở sân bay. Äldre säger ibland phi trường.' })],
@@ -1258,11 +1261,11 @@ export const WORDS = [
   ...G('travel', 'noun', null, [
     ['xe', 'fordon', ett({ p: 1, cl: 'chiếc', gloss: 'fordon (moped, bil, cykel)', note: 'xe är allt med hjul. lên xe: sätta sig på, stiga på; xuống xe: kliva av. Đi xe gì? Hur åker vi?' })],
     ['đường', 'väg', en({ p: 1, gloss: 'väg, gata', note: 'Samma ord som đường, socker: sammanhanget visar vilket. đường Lê Lợi: Le Loi-gatan. Đường nào? Vilken väg?' })],
-    ['nón bảo hiểm', 'hjälm', en({ p: 1, kind: 'goods', cl: 'cái', north: 'mũ bảo hiểm', note: 'Hjälm är lag på moped, och mopedtaxin har en till dig: đội nón bảo hiểm, ta på hjälmen. Söderns ord; i norr mũ bảo hiểm.' })],
-    ['nón', 'hatt', en({ p: 2, kind: 'goods', cl: 'cái', gloss: 'hatt, keps', north: 'mũ', note: 'Söderns ord; i norr mũ. nón lá: den koniska stråhatten. Mot solen: đội nón, ta på dig hatten.' })],
+    ['nón bảo hiểm', 'hjälm', en({ p: 1, kind: 'goods|lend', cl: 'cái', north: 'mũ bảo hiểm', note: 'Hjälm är lag på moped, och mopedtaxin har en till dig: đội nón bảo hiểm, ta på hjälmen. Söderns ord; i norr mũ bảo hiểm.' })],
+    ['nón', 'hatt', en({ p: 2, kind: 'goods|lend', cl: 'cái', gloss: 'hatt, keps', north: 'mũ', note: 'Söderns ord; i norr mũ. nón lá: den koniska stråhatten. Mot solen: đội nón, ta på dig hatten.' })],
     ['vé', 'biljett', en({ p: 2, pl: 'biljetter', pld: 'biljetterna', note: 'mua vé: köpa biljett; vé máy bay: flygbiljett; vé xe: bussbiljett.' })],
     ['hộ chiếu', 'pass', ett({ p: 2, note: 'Ha passet med dig: hotell och banker vill se det.' })],
-    ['va li', 'resväska', en({ p: 2, kind: 'goods', cl: 'cái', note: 'Från franskans valise. Va li nặng quá! Vad tung väskan är! Den är ofta full av presenter från Sverige.' })],
+    ['va li', 'resväska', en({ p: 2, kind: 'goods|lend', cl: 'cái', note: 'Från franskans valise. Va li nặng quá! Vad tung väskan är! Den är ofta full av presenter från Sverige.' })],
     ['địa chỉ', 'adress', en({ p: 2, pl: 'adresser', pld: 'adresserna', note: 'Visa föraren adressen i telefonen. Adresser i gränderna ser ut som 12/5: hus 5 i gränden vid nummer 12.' })],
     ['chỗ', 'plats', en({ p: 2, gloss: 'plats, ställe', pl: 'platser', pld: 'platserna', note: 'chỗ này: här, det här stället; chỗ ngồi: sittplats. Hết chỗ rồi: det är fullt.' })],
     ['ngã tư', 'korsning', en({ p: 2, note: 'Där fyra vägar möts; ngã ba är en trevägskorsning. Tới ngã tư quẹo trái: sväng vänster i korsningen.' })],
@@ -1474,7 +1477,7 @@ export const WORDS = [
     ['mùa xuân', 'vår', en({ p: 3, note: 'xuân hör ihop med Tết, vårens fest: chúc mừng xuân mới, gott nytt år.' })],
     ['mùa thu', 'höst', en({ p: 3, note: 'I Sverige blir löven gula och röda.' })],
     ['băng', 'is', en({ p: 3, m: 1, gloss: 'is (på sjön)', note: 'Hồ đóng băng: sjön fryser. Isen i glaset heter nước đá.' })],
-    ['áo khoác', 'jacka', en({ p: 2, kind: 'goods', cl: 'cái', note: 'På vintern behöver man en tjock jacka, áo khoác dày. I Vietnam har man en tunn på mopeden, mot solen.' })],
+    ['áo khoác', 'jacka', en({ p: 2, kind: 'goods|lend', cl: 'cái', note: 'På vintern behöver man en tjock jacka, áo khoác dày. I Vietnam har man en tunn på mopeden, mot solen.' })],
     ['găng tay', 'vantar', { p: 3, m: 1, cl: 'đôi', svcl: 'ett par', gloss: 'vantar, handskar', def: 'vantarna', note: 'Ett par räknas med đôi: một đôi găng tay. På mopeden bär man dem mot solen.' }],
     ['rừng', 'skog', en({ p: 3, note: 'Thụy Điển có nhiều rừng: Sverige har mycket skog.' })],
     ['hồ', 'sjö', en({ p: 3, pl: 'sjöar', pld: 'sjöarna', note: 'Sverige har nästan hundratusen sjöar.' })],

@@ -23,7 +23,8 @@ import { capVi as cap } from '../js/viet.js';
 
 export const GROUPS = { family: 'Familjen', everyday: 'Vardag', time: 'Verb och tid', questions: 'Frågor', connectors: 'Bindeord' };
 
-// The older relatives he greets, thanks and invites (Con mời dì ăn cơm), and ba, má.
+// The older relatives he greets, thanks and invites (Con mời dì ăn cơm), and ba, má: his own
+// parents, and hers once they are married (the invite note says so).
 const ELDERS = 'noun:elder|parent';
 
 const FAMILY = [
@@ -84,7 +85,7 @@ const FAMILY = [
     variants: [
       {
         vi: cap(`${A.me} mời ${A.you} ăn cơm`), sv: 'Varsågoda och ät! (till äldre)',
-        note: 'Innan någon äter bjuder de yngre de äldre att börja, äldst först och var och en för sig: ông bà, sedan ba má och de andra. Börja själv när de äldre har börjat.',
+        note: `Innan någon äter bjuder de yngre de äldre att börja, äldst först och var och en för sig: ông bà, sedan ba má och de andra. Börja själv när de äldre har börjat. Hennes föräldrar kallar du ba och má först efter bröllopet; på besöket är de ${A.you} (eller hai bác) tills de själva säger något annat.`,
         ex: [[cap(`${A.me} mời ông bà ăn cơm.`), 'Varsågoda och ät, farmor och farfar.'], [cap(`${A.me} mời ${A.you} ăn cơm.`), 'Varsågoda och ät.'], ['Mời cả nhà ăn cơm!', 'Varsågoda allihop!']],
         t: [[`${A.me} mời {w} ăn cơm.`, 'Varsågod och ät, {w}!']],
       },
@@ -148,8 +149,8 @@ const FAMILY = [
       },
       {
         vi: 'Dạ, không có chi ạ', sv: 'Ingen orsak',
-        note: 'Svaret när någon tackar dig. Có gì đâu: det var så lite.',
-        ex: [[cap(`cám ơn ${A.me} nha.`), 'Tack ska du ha!'], ['Dạ, không có chi ạ.', 'Ingen orsak.'], ['Có gì đâu!', 'Det var så lite!']],
+        note: 'Svaret när någon tackar dig. có gì đâu: det var så lite.',
+        ex: [[cap(`cám ơn ${A.me} nha.`), 'Tack ska du ha!'], ['Dạ, không có chi ạ.', 'Ingen orsak.'], ['Dạ, có gì đâu ạ.', 'Det var så lite!']],
         t: [],
       },
       {
@@ -170,10 +171,10 @@ const FAMILY = [
         t: [['{w} ngon quá!', '{w:def} smakar så gott!']],
       },
       {
-        vi: cap(`${A.youF} nấu ăn ngon quá!`), sv: 'Du lagar så god mat!', slot: ELDERS,
+        vi: cap(`${A.youF} nấu ăn ngon quá ạ!`), sv: 'Du lagar så god mat!', slot: ELDERS,
         note: 'Beröm den som har lagat maten, med släktordet: dì, má, bà ngoại.',
-        ex: [[cap(`${A.youF} nấu ăn ngon quá!`), 'Du lagar så god mat!'], ['Món này ai nấu vậy?', 'Vem har lagat den här rätten?']],
-        t: [['{w} nấu ăn ngon quá!', '{w} lagar så god mat!']],
+        ex: [[cap(`${A.youF} nấu ăn ngon quá ạ!`), 'Du lagar så god mat!'], ['Món này ai nấu vậy?', 'Vem har lagat den här rätten?']],
+        t: [['{w} nấu ăn ngon quá ạ!', '{w} lagar så god mat!']],
       },
       {
         vi: 'Dạ, ngon lắm ạ', sv: 'Ja, det är jättegott',
@@ -182,9 +183,9 @@ const FAMILY = [
         t: [],
       },
       {
-        vi: '___ quá!', sv: 'Det är så ___!', slot: 'adj:taste',
-        note: 'Samma sätt med andra ord om maten. quá kan också betyda för: cay quá, för starkt.',
-        ex: [['Cay quá!', 'Det är så starkt!'], ['Ngọt quá!', 'Det är så sött!']],
+        vi: '___ quá!', sv: 'Det är så ___!', slot: 'adj:tasty',
+        note: 'Fler ord som berömmer maten. Kritisera aldrig värdens mat: säg inte lạt (smaklöst), mặn (salt) eller đắng (bittert) quá. Cay quá, så starkt, går bra att säga; det är ingen kritik.',
+        ex: [['Ngọt quá!', 'Det är så sött!'], ['Giòn quá!', 'Det är så krispigt!']],
         t: [['{w} quá!', 'Det är så {w:t}!']],
       },
     ],
@@ -241,19 +242,19 @@ const FAMILY = [
       {
         vi: cap(`dạ, ${A.me} no rồi ạ`), sv: 'Tack, jag är mätt',
         note: 'Värdarna lägger mer mat i din skål så länge du äter. Säg det vänligt och tacka. thôi först: nej tack, det räcker.',
-        ex: [[`Dạ, ${A.me} no rồi ạ.`, 'Tack, jag är mätt.'], [`Dạ thôi, ${A.me} ăn nhiều rồi ạ.`, 'Nej tack, jag har ätit mycket.'], [cap(`${A.me} no quá!`), 'Jag är så mätt!']],
+        ex: [[`Dạ, ${A.me} no rồi ạ.`, 'Tack, jag är mätt.'], [`Dạ thôi, ${A.me} ăn nhiều rồi ạ.`, 'Nej tack, jag har ätit mycket.'], [`Dạ, ${A.me} no lắm rồi ạ.`, 'Tack, jag är jättemätt.']],
         t: [],
       },
       {
         vi: 'Ăn nhiều vô!', sv: 'Ät mer!',
         note: `Det hör du vid varje måltid. Svara: Dạ, ${A.me} ăn nhiều rồi ạ, eller ta lite till.`,
-        ex: [['Ăn nhiều vô!', 'Ät mer!'], [cap(`${A.me} ăn thêm đi!`), 'Ta lite till!'], [`Dạ, ${A.me} cám ơn ${A.youF}.`, 'Tack.']],
+        ex: [['Ăn nhiều vô!', 'Ät mer!'], [cap(`${A.me} ăn thêm đi!`), 'Ta lite till!'], [`Dạ, ${A.me} cám ơn ${A.youF} ạ.`, 'Tack.']],
         t: [],
       },
       {
         vi: cap(`cho ${A.me} ít thôi ạ`), sv: 'Bara lite, tack',
         note: 'När de öser upp åt dig. ít: lite; thôi sist: bara.',
-        ex: [[cap(`cho ${A.me} ít thôi ạ.`), 'Bara lite, tack.'], [cap(`${A.me} lấy một chút thôi.`), 'Jag tar bara lite.']],
+        ex: [[cap(`cho ${A.me} ít thôi ạ.`), 'Bara lite, tack.'], [cap(`${A.me} lấy một chút thôi ạ.`), 'Jag tar bara lite.']],
         t: [],
       },
       {
@@ -323,7 +324,7 @@ const FAMILY = [
         vi: '___ ơi!', sv: '___! (när du ropar på någon)',
         note: 'ơi efter släktordet eller namnet när du ropar på någon: Dì ơi! Chú Ba ơi!',
         ex: [['Má ơi!', 'Mamma!'], ['Chú Ba ơi!', 'Farbror Ba!']],
-        t: [['{w} ơi!', '{w}!'], ['{w} ơi, vô ăn cơm!', '{w}, maten är klar!']],
+        t: [['{w} ơi!', '{w}!'], [`{w} ơi, ${A.me} mời {w} vô ăn cơm ạ.`, '{w}, varsågod, maten är klar!']],
       },
       {
         vi: `Dạ, ${A.me} đây!`, sv: 'Ja, här är jag!',
@@ -357,12 +358,12 @@ const FAMILY = [
     ],
   },
   {
-    id: 'age', vi: cap(`${A.me} bao nhiêu tuổi?`), sv: 'Hur gammal är du?',
+    id: 'age', vi: cap(`dạ, ${A.me} ba mươi tuổi`), sv: 'Jag är trettio år',
     variants: [
       {
-        vi: cap(`${A.me} bao nhiêu tuổi?`), sv: 'Hur gammal är du?',
-        note: 'Åldern avgör vem som är anh, chị eller em, så frågan kommer tidigt och är inte närgången. Svara med talet och tuổi.',
-        ex: [[cap(`${A.me} bao nhiêu tuổi?`), 'Hur gammal är du?'], [`Dạ, ${A.me} ba mươi tuổi.`, 'Jag är trettio.'], [cap(`${A.me} tuổi con gì?`), 'Vilket djurtecken är du född i?']],
+        vi: cap(`dạ, ${A.me} ba mươi tuổi`), sv: 'Jag är trettio år',
+        note: `Svaret när de frågar: ${cap(`${A.me} bao nhiêu tuổi?`)} Hur gammal är du? Åldern avgör vem som är anh, chị eller em, så frågan kommer tidigt och är inte närgången. Svara med talet och tuổi.`,
+        ex: [[cap(`${A.me} bao nhiêu tuổi?`), 'Hur gammal är du?'], [`Dạ, ${A.me} ba mươi tuổi.`, 'Jag är trettio år.'], [cap(`${A.me} tuổi con gì?`), 'Vilket djurtecken är du född i?']],
         t: [],
       },
       {
@@ -380,11 +381,11 @@ const FAMILY = [
     ],
   },
   {
-    id: 'married', vi: cap(`${A.me} có vợ chưa?`), sv: 'Är du gift?',
+    id: 'married', vi: cap(`dạ, ${A.me} chưa có vợ ạ`), sv: 'Nej, jag är inte gift än',
     variants: [
       {
-        vi: cap(`${A.me} có vợ chưa?`), sv: 'Är du gift?',
-        note: 'Ordagrant: har du en fru än? Frågan är vanlig och vänligt menad. Svaret: Dạ, chưa ạ, inte än; eller Dạ, có rồi ạ, ja.',
+        vi: cap(`dạ, ${A.me} chưa có vợ ạ`), sv: 'Nej, jag är inte gift än',
+        note: `Svaret när de frågar: ${cap(`${A.me} có vợ chưa?`)} Ordagrant: har du en fru än? Frågan är vanlig och vänligt menad. Kortare: Dạ, chưa ạ, inte än; eller Dạ, có rồi ạ, ja.`,
         ex: [[cap(`${A.me} có vợ chưa?`), 'Är du gift?'], [`Dạ, ${A.me} chưa có vợ ạ.`, 'Nej, jag är inte gift än.'], [cap(`${A.me} có bạn gái rồi ạ.`), 'Jag har en flickvän.']],
         t: [],
       },
@@ -403,11 +404,11 @@ const FAMILY = [
     ],
   },
   {
-    id: 'siblings', vi: cap(`${A.me} có mấy anh chị em?`), sv: 'Hur många syskon har du?', slot: 'noun:sib',
+    id: 'siblings', vi: cap(`${A.me} có ___`), sv: 'Jag har ___ (syskon, barn)', slot: 'noun:sib',
     variants: [
       {
         vi: cap(`${A.me} có ___`), sv: 'Jag har ___ (syskon, barn)',
-        note: 'Syskon och barn räknas med klassord: người för äldre, đứa för yngre. một người anh trai, en storebror; một đứa em gái, en lillasyster.',
+        note: `Svaret när de frågar: ${cap(`${A.me} có mấy anh chị em?`)} Hur många syskon har du? Syskon och barn räknas med klassord: người för äldre, đứa för yngre. một người anh trai, en storebror; một đứa em gái, en lillasyster.`,
         ex: [[cap(`${A.me} có mấy anh chị em?`), 'Hur många syskon har du?'], [`Dạ, ${A.me} có một người anh trai với một đứa em gái.`, 'Jag har en storebror och en lillasyster.']],
         t: [[`${A.me} có {w:mot}.`, 'Jag har {w:en}.'], [`${A.me} không có {w}.`, 'Jag har {ingen} {w}.']],
       },
@@ -527,9 +528,9 @@ const FAMILY = [
         t: [],
       },
       {
-        vi: cap(`${A.me} chụp hình ${A.you} nha?`), sv: 'Får jag ta ett kort på er?',
-        note: 'nha sist frågar vänligt om det går bra.',
-        ex: [[cap(`${A.me} chụp hình ${A.you} nha?`), 'Får jag ta ett kort på er?'], ['Cả nhà chụp chung một tấm nha!', 'Ska vi ta ett kort allihop?']],
+        vi: cap(`${A.me} xin phép chụp hình ${A.you} ạ`), sv: 'Får jag ta ett kort på er?',
+        note: 'Fråga först, särskilt vid husaltaret och i templet.',
+        ex: [[cap(`${A.me} xin phép chụp hình ${A.you} ạ.`), 'Får jag ta ett kort på er?'], ['Cả nhà chụp chung một tấm nha!', 'Ska vi ta ett kort allihop?']],
         t: [],
       },
     ],
@@ -597,7 +598,7 @@ const FAMILY = [
       {
         vi: 'Bên Thụy Điển lạnh lắm', sv: 'Det är väldigt kallt i Sverige',
         note: 'bên: på andra sidan, där borta. Släkten frågar gärna om kylan, snön och mörkret.',
-        ex: [[cap(`bên đó lạnh không ${A.me}?`), 'Är det kallt där borta?'], ['Dạ, mùa đông lạnh lắm, có tuyết nữa.', 'Ja, på vintern är det väldigt kallt, och det snöar.'], ['Mùa hè trời sáng tới khuya.', 'På sommaren är det ljust till sent på kvällen.']],
+        ex: [[cap(`bên đó lạnh không ${A.me}?`), 'Är det kallt där borta?'], ['Dạ, mùa đông lạnh lắm, có tuyết nữa ạ.', 'Ja, på vintern är det väldigt kallt, och det snöar.'], ['Dạ, mùa hè trời sáng tới khuya ạ.', 'På sommaren är det ljust till sent på kvällen.']],
         t: [['bên Thụy Điển có {w} không?', 'Är det {w:t} i Sverige?']],
       },
       {
@@ -631,7 +632,7 @@ const FAMILY = [
       {
         vi: 'Anh yêu em', sv: 'Jag älskar dig', to: 'partner',
         note: 'Med din flickvän är du anh och hon em. yêu: älska. I söder är thương varmare och vanligare: Anh thương em.',
-        ex: [['Anh yêu em.', 'Jag älskar dig.'], ['Anh thương em nhiều lắm.', 'Jag tycker så mycket om dig.']],
+        ex: [['Anh yêu em.', 'Jag älskar dig.'], ['Anh thương em nhiều lắm.', 'Jag älskar dig så mycket.']],
         t: [],
       },
       {
@@ -646,6 +647,12 @@ const FAMILY = [
         ex: [['Em đẹp quá!', 'Du är så vacker!'], ['Em dễ thương quá!', 'Du är så söt!']],
         t: [],
       },
+      {
+        vi: 'Em muốn ___ không?', sv: 'Vill du ___?', to: 'partner', slot: 'verb:act',
+        note: 'Vad ska ni hitta på? Samma fråga går till en yngre kusin.',
+        ex: [['Em muốn đi chơi không?', 'Vill du hitta på något?'], ['Em muốn ăn gì?', 'Vad vill du äta?']],
+        t: [['em muốn {w} không?', 'Vill du {w}?'], ['anh muốn {w}.', 'Jag vill {w}.']],
+      },
     ],
   },
 ];
@@ -656,7 +663,7 @@ const EVERYDAY = [
     variants: [
       {
         vi: cap(`${A.me} muốn ___`), sv: 'Jag vill ___',
-        note: 'muốn står före verbet, som vill på svenska. Verbet ändras aldrig. De äldre frågar du inte vad de vill göra; dem bjuder du med mời.',
+        note: 'muốn står före verbet, som vill på svenska. Verbet ändras aldrig. Till de äldre frågar du artigt med có … không ạ: Bà có muốn nghỉ không ạ? Vill du vila, farmor? Till bordet bjuder du dem med mời.',
         ex: [[cap(`${A.me} muốn nghỉ một chút.`), 'Jag vill vila en stund.'], [cap(`${A.me} muốn đi ngủ.`), 'Jag vill gå och lägga mig.']],
         t: [[`${A.me} muốn {w}.`, 'Jag vill {w}.'], [`${A.me} không muốn {w}.`, 'Jag vill inte {w}.']],
       },
@@ -667,26 +674,20 @@ const EVERYDAY = [
         t: [[`${A.me} muốn ăn {w:mot}.`, 'Jag vill äta {w:en}.']],
       },
       {
-        vi: cap(`${A.me} muốn uống ___`), sv: 'Jag vill dricka ___', slot: 'noun:drink',
+        vi: cap(`${A.me} muốn uống ___`), sv: 'Jag vill dricka ___', slot: 'noun:drink|water',
         ex: [[cap(`${A.me} muốn uống nước.`), 'Jag vill dricka vatten.']],
         t: [[`${A.me} muốn uống {w:mot}.`, 'Jag vill dricka {w:en}.'], [`${A.you} muốn uống {w:mot} không ạ?`, `Vill ${A.youSv} ha {w:en}?`]],
       },
       {
-        vi: cap(`cho ${A.me} xin ___`), sv: 'Kan jag få ___?', slot: 'noun:food|drink|table',
+        vi: cap(`cho ${A.me} xin ___`), sv: 'Kan jag få ___?', slot: 'noun:food|drink|water|table',
         note: `Det artiga sättet att be om något, med ạ sist till äldre. Lägg till thêm för mer: ${cap(`cho ${A.me} xin thêm cơm ạ`)}.`,
         ex: [[cap(`cho ${A.me} xin ly nước ạ.`), 'Kan jag få ett glas vatten?'], [cap(`cho ${A.me} xin thêm cơm ạ.`), 'Kan jag få lite mer ris?']],
         t: [[`cho ${A.me} xin {w:cl} ạ.`, 'Kan jag få {w:cl}?']],
       },
-      {
-        vi: 'Em muốn ___ không?', sv: 'Vill du ___?', to: 'partner',
-        note: 'Till din flickvän: du är anh, hon em. Samma fråga går till en yngre kusin.',
-        ex: [['Em muốn đi chơi không?', 'Vill du hitta på något?'], ['Em muốn ăn gì?', 'Vad vill du äta?']],
-        t: [['em muốn {w} không?', 'Vill du {w}?'], ['anh muốn {w}.', 'Jag vill {w}.']],
-      },
     ],
   },
   {
-    id: 'like', vi: cap(`${A.me} thích ___`), sv: 'Jag tycker om ___', slot: 'noun:food|drink|country|city',
+    id: 'like', vi: cap(`${A.me} thích ___`), sv: 'Jag tycker om ___', slot: 'noun:food|drink',
     variants: [
       {
         vi: cap(`${A.me} thích ___`), sv: 'Jag tycker om ___',
@@ -697,7 +698,7 @@ const EVERYDAY = [
       {
         vi: cap(`${A.me} thích ___ lắm`), sv: 'Jag tycker mycket om ___',
         note: 'lắm efter ordet förstärker: mycket.',
-        ex: [[cap(`${A.me} thích món này lắm.`), 'Jag tycker mycket om den här rätten.'], [cap(`${A.me} thích Việt Nam lắm.`), 'Jag tycker mycket om Vietnam.']],
+        ex: [[cap(`${A.me} thích món này lắm.`), 'Jag tycker mycket om den här rätten.']],
         t: [[`${A.me} thích {w} lắm.`, 'Jag tycker mycket om {w:gen}.']],
       },
       {
@@ -705,6 +706,12 @@ const EVERYDAY = [
         note: 'Efter thích kommer verbet direkt, utan något ”att”. với: och.',
         ex: [[cap(`${A.me} thích làm gì?`), 'Vad tycker du om att göra?'], [cap(`${A.me} thích câu cá với chụp hình.`), 'Jag tycker om att fiska och fotografera.']],
         t: [[`${A.me} thích {w}.`, 'Jag tycker om att {w}.'], [`${A.me} thích {w} lắm.`, 'Jag tycker mycket om att {w}.']],
+      },
+      {
+        vi: cap(`${A.me} thích Việt Nam lắm`), sv: 'Jag tycker mycket om Vietnam', slot: 'noun:country|city',
+        note: 'Om landet, staden och hennes familjs hembygd säger du bara gott; det gläder släkten.',
+        ex: [[cap(`${A.me} thích Việt Nam lắm.`), 'Jag tycker mycket om Vietnam.'], [cap(`${A.me} thích miền Tây lắm.`), 'Jag tycker mycket om Mekongdeltat.']],
+        t: [[`${A.me} thích {w} lắm.`, 'Jag tycker mycket om {w}.']],
       },
     ],
   },
@@ -769,9 +776,9 @@ const EVERYDAY = [
         t: [],
       },
       {
-        vi: 'Hết giấy vệ sinh rồi', sv: 'Toalettpappret är slut',
+        vi: 'Hết giấy vệ sinh rồi ạ', sv: 'Toalettpappret är slut',
         note: 'hết: slut.',
-        ex: [['Hết giấy vệ sinh rồi.', 'Toalettpappret är slut.'], ['Hết nước nóng rồi.', 'Varmvattnet är slut.']],
+        ex: [['Hết giấy vệ sinh rồi ạ.', 'Toalettpappret är slut.'], ['Hết nước nóng rồi ạ.', 'Varmvattnet är slut.']],
         t: [],
       },
     ],
@@ -817,7 +824,7 @@ const EVERYDAY = [
       {
         vi: cap(`${A.me} bị sao vậy?`), sv: 'Vad är det med dig?',
         note: 'De äldre frågar och har ofta ett råd: dầu gió, cạo gió, cháo. Säg till om du behöver en läkare, bác sĩ.',
-        ex: [[cap(`${A.me} bị sao vậy?`), 'Vad är det med dig?'], [cap(`${A.me} cần đi bác sĩ.`), 'Jag behöver gå till läkaren.'], [cap(`${A.me} uống thuốc rồi.`), 'Jag har tagit medicin.']],
+        ex: [[cap(`${A.me} bị sao vậy?`), 'Vad är det med dig?'], [cap(`${A.me} cần đi bác sĩ.`), 'Jag behöver gå till läkaren.'], [`Dạ, ${A.me} uống thuốc rồi ạ.`, 'Ja, jag har tagit medicin.']],
         t: [],
       },
     ],
@@ -851,7 +858,7 @@ const EVERYDAY = [
       {
         vi: cap(`${A.me} cần ___`), sv: 'Jag behöver ___',
         note: 'cần: behöva. Som gäst: säg till, värdarna vill att du har det bra.',
-        ex: [[cap(`${A.me} cần một cái khăn tắm.`), 'Jag behöver en badhandduk.'], [cap(`${A.me} cần đi nhà thuốc.`), 'Jag behöver gå till apoteket.']],
+        ex: [[cap(`${A.me} cần một cái khăn tắm ạ.`), 'Jag behöver en badhandduk.'], [cap(`${A.me} cần đi nhà thuốc ạ.`), 'Jag behöver gå till apoteket.']],
         t: [[`${A.me} cần {w}.`, 'Jag behöver {w:en}.']],
       },
       {
@@ -874,7 +881,7 @@ const EVERYDAY = [
       {
         vi: cap(`${A.me} không uống ___`), sv: 'Jag dricker inte ___', slot: 'noun:drink',
         note: 'Vid bordet vill männen gärna skåla. Säg vänligt nej, eller ít thôi, bara lite.',
-        ex: [[cap(`${A.me} không uống rượu.`), 'Jag dricker inte sprit.'], [cap(`${A.me} uống ít thôi.`), 'Jag dricker bara lite.']],
+        ex: [[cap(`${A.me} không uống rượu.`), 'Jag dricker inte sprit.'], [`Dạ, ${A.me} uống ít thôi ạ.`, 'Jag dricker bara lite, tack.']],
         t: [[`${A.me} không uống {w}.`, 'Jag dricker inte {w:gen}.']],
       },
       {
@@ -947,32 +954,32 @@ const EVERYDAY = [
         t: [[`${A.me} ở lại hai {w}.`, 'Jag stannar i två {w:pl}.'], [`${A.me} ở Việt Nam một {w}.`, 'Jag är i Vietnam {w:en}.']],
       },
       {
-        vi: cap(`tối nay ${A.me} ngủ lại đây`), sv: 'I kväll sover jag över här',
+        vi: cap(`tối nay ${A.me} ngủ lại đây ạ`), sv: 'I kväll sover jag över här',
         note: 'Sover du över hos släkten blir du väl omhändertagen. Säg till om det du behöver.',
-        ex: [[cap(`tối nay ${A.me} ngủ lại đây.`), 'I kväll sover jag över här.'], [cap(`${A.me} ngủ ở đâu ạ?`), 'Var ska jag sova?']],
+        ex: [[cap(`tối nay ${A.me} ngủ lại đây ạ.`), 'I kväll sover jag över här.'], [cap(`${A.me} ngủ ở đâu ạ?`), 'Var ska jag sova?']],
         t: [],
       },
       {
-        vi: cap(`cho ${A.me} mượn ___`), sv: 'Kan jag få låna ___?', slot: 'noun:goods!count',
-        note: 'mượn: låna. nha sist gör det till en vänlig fråga.',
-        ex: [[cap(`cho ${A.me} mượn cái khăn tắm nha.`), 'Kan jag få låna en badhandduk?'], [cap(`cho ${A.me} mượn xe máy nha.`), 'Kan jag få låna mopeden?']],
-        t: [[`cho ${A.me} mượn {w:cl} nha.`, 'Kan jag få låna {w:cl}?']],
+        vi: cap(`cho ${A.me} mượn ___ ạ`), sv: 'Kan jag få låna ___?', slot: 'noun:lend!count',
+        note: 'mượn: låna. Det du kan behöva låna som gäst: en hjälm till mopeden, ett paraply, en handduk. Be aldrig att få låna pengar eller en plånbok.',
+        ex: [[cap(`cho ${A.me} mượn cái khăn tắm ạ.`), 'Kan jag få låna en badhandduk?'], [cap(`cho ${A.me} mượn xe máy ạ.`), 'Kan jag få låna mopeden?']],
+        t: [[`cho ${A.me} mượn {w:cl} ạ.`, 'Kan jag få låna {w:cl}?']],
       },
     ],
   },
   {
-    id: 'wait', vi: cap(`${A.you} chờ ${A.me} một chút nha`), sv: 'Vänta lite på mig',
+    id: 'wait', vi: cap(`${A.you} chờ ${A.me} một chút ạ`), sv: 'Vänta lite på mig',
     variants: [
       {
-        vi: cap(`${A.you} chờ ${A.me} một chút nha`), sv: 'Vänta lite på mig',
+        vi: cap(`${A.you} chờ ${A.me} một chút ạ`), sv: 'Vänta lite på mig',
         note: 'chờ: vänta. một chút eller chút xíu: lite. liền: genast (söder).',
-        ex: [[cap(`${A.you} chờ ${A.me} một chút nha.`), 'Vänta lite på mig.'], [cap(`${A.me} tới liền!`), 'Jag kommer strax!']],
+        ex: [[cap(`${A.you} chờ ${A.me} một chút ạ.`), 'Vänta lite på mig.'], [`Dạ, ${A.me} tới liền!`, 'Jag kommer strax!']],
         t: [],
       },
       {
         vi: 'Từ từ thôi', sv: 'Ta det lugnt',
-        note: 'Det hör du när du har bråttom. Tvärtom: lẹ lên, skynda dig (söder).',
-        ex: [['Từ từ thôi!', 'Ta det lugnt!'], ['Lẹ lên!', 'Skynda dig!'], ['Không cần vội đâu.', 'Det är ingen brådska.']],
+        note: 'Det säger de äldre när du har bråttom. Skynda dig heter lẹ lên i söder; det säger man bara till barn och jämnåriga.',
+        ex: [[cap(`từ từ thôi ${A.me}!`), 'Ta det lugnt!'], [cap(`không cần vội đâu ${A.me}.`), 'Det är ingen brådska.']],
         t: [],
       },
     ],
@@ -981,7 +988,7 @@ const EVERYDAY = [
 
 const QUESTIONS = [
   {
-    id: 'isthere', vi: 'Có ___ không?', sv: 'Finns det ___?', slot: 'noun:food|drink|table|thing',
+    id: 'isthere', vi: 'Có ___ không?', sv: 'Finns det ___?', slot: 'noun:food|drink|water|table|thing',
     variants: [
       {
         vi: 'Có ___ không?', sv: 'Finns det ___?',
@@ -1006,11 +1013,12 @@ export const PATTERNS = [
 ];
 
 // "Most useful" order: what he needs first on a visit to her family. The spec's visit list
-// comes first, then what a guest in a Southern family needs, then the rest.
+// comes first, with the gift right after the greeting (he gives it as he arrives), then what a
+// guest in a Southern family needs, then the rest.
 export const ORDER = [
-  'greet', 'eaten', 'invite', 'howareyou', 'thanks', 'delicious', 'understand', 'aboutme', 'job', 'want', 'like', 'isthere', 'price',
+  'greet', 'gift', 'eaten', 'invite', 'howareyou', 'thanks', 'delicious', 'understand', 'aboutme', 'job', 'want', 'like', 'isthere', 'price',
   'full', 'bye', 'toilet', 'sleep', 'call', 'feel', 'name', 'age', 'married', 'speak', 'compliment', 'help', 'permission',
-  'sick', 'weather', 'need', 'noteat', 'siblings', 'introduce', 'gift', 'wish', 'sorry', 'goto', 'buy', 'stay', 'wait',
+  'sick', 'weather', 'need', 'noteat', 'siblings', 'introduce', 'wish', 'sorry', 'goto', 'buy', 'stay', 'wait',
   'sweden', 'keepintouch', 'love',
 ];
 PATTERNS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
