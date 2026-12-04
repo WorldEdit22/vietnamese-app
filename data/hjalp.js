@@ -51,7 +51,7 @@ export const HJALP = {
       title: 'Sök och skanna',
       sub: 'Hitta ord, läs ett foto',
       blocks: [
-        { p: 'Skriv på svenska eller vietnamesiska i sökrutan under *Bläddra*. Listan visar bara det som passar. Du behöver inte skriva tecknen: ca phe hittar cà phê.' },
+        { p: 'Skriv på svenska eller vietnamesiska i sökrutan under *Bläddra*. Listan visar bara det som passar. Du kan skriva utan accenter och tontecken: ca phe hittar cà phê.' },
         { p: 'Kameraknappen bredvid sökrutan läser vietnamesisk text på ett foto, till exempel en meny eller en skylt. Tryck sedan på en mening för att se hur den är uppbyggd och vad orden betyder.' },
         { tip: 'Skanningen behöver en gratis Gemini-nyckel. Den lägger du till under *Inställningar*; se ämnet om AI.' },
       ],
@@ -115,7 +115,7 @@ export const HJALP = {
           list: [
             'Installera appen: öppna den i Chrome, tryck på menyn ⋮ och välj *Lägg till på startskärmen* eller *Installera app*. Sedan startar den från startskärmen och fungerar utan internet.',
             'Telefonens bakåtknapp eller bakåtgest stänger det öppna fönstret, ett steg i taget: från en sida i boken tillbaka till listan, sedan stängs boken.',
-            'Telefonens vietnamesiska röst talar som i norr, så en del ljud och toner låter annorlunda än när familjen talar. Sidan *Söder och norr* i *Grammatik* förklarar skillnaden.',
+            'Telefonens vietnamesiska röst talar oftast som i norr, så en del ljud och toner låter annorlunda än när familjen talar. Sidan *Söder och norr* i *Grammatik* förklarar skillnaden.',
             'Saknar telefonen en vietnamesisk röst säger appen *Ingen vietnamesisk röst hittades*. Under *Inställningar* → *Röst* står hur du lägger till en.',
           ],
         },

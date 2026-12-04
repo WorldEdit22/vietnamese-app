@@ -47,29 +47,31 @@ En modersmålstalare kan granska all vietnamesiska i appen i ett enda kalkylark.
    ```
 
    (I Git Bash på Windows: `"/c/Program Files/nodejs/node.exe" tools/review.mjs`.) Den skriver `granskning.csv` i appens mapp. Filen hör inte till git; ange en annan sökväg efter kommandot om du vill ha den någon annanstans.
-2. Öppna filen i Excel, eller importera den i Google Kalkylark (välj semikolon som avgränsare om den frågar).
-3. Granskaren skriver i kolumnen **Rättelse**: den rätta vietnamesiskan, eller en kort kommentar. En tom ruta betyder att raden är rätt. Svenskan granskas inte här.
+2. Öppna filen i Excel, eller importera den i Google Kalkylark (**Arkiv → Importera**). Kalkylarket brukar hitta avgränsaren själv; hamnar allt i en kolumn, välj **Anpassad** som avgränsare och skriv `;`.
+3. Granskaren skriver i kolumnen **Rättelse**: den rätta vietnamesiskan, eller en kort kommentar. En tom ruta betyder att raden är rätt. Svenskan granskas inte här. En ruta som börjar med ett mellanslag (till exempel ` -s, av`) har fått det för att kalkylarket inte ska läsa den som en formel; mellanslaget kan granskaren bortse från.
 
 Kolumnerna:
 
 | Kolumn | Innehåll |
 |---|---|
-| Typ | **Ord**, **Exempel**, **Mönster**, **Byggd mening** eller **Bok** |
-| Var | var raden finns i appen: ämnet (ord), mönstrets svenska namn (mönster) eller sidans titel i Grammatik (bok) |
-| Vietnamesiska | texten som den står i appen, med tilltalet ifyllt (*con*, *cô chú*) |
-| Svenska | betydelsen |
-| Anteckning | ordets klassord, anteckning och nordliga ord; mönstrets tips; för en byggd mening ordet och mallen |
+| Typ | **Ord**, **Exempel**, **Mönster**, **Byggd mening** eller **Bok**; står raden på flera ställen, typen där den finns först |
+| Var | var raden finns i appen: ämnet (ord), mönstrets svenska namn (mönster) eller sidans titel i Grammatik (bok). Samma vietnamesiska med samma svenska är en enda rad, och **Var** räknar då upp alla ställena med `\|` emellan; ett ställe av en annan typ har typen först, till exempel *Fraser \| Bok: Bokstäver och toner* |
+| Vietnamesiska | texten som den står i appen, med tilltalet ifyllt (*con*, *cô chú*); för en tabellrad i boken radens vietnamesiska rutor, med `\|` emellan |
+| Svenska | betydelsen; för en tabellrad de svenska rutorna; tom för en fras ur bokens text, där meningen i **Anteckning** visar vad den betyder |
+| Anteckning | ordets klassord, anteckning och nordliga ord; mönstrets tips; för ett exempel *Exempel till* och ordet eller mönstret; för en byggd mening ordet och mallen; i boken *Bokstaven …*, *Tabell:* och tabellens rubriker, eller *I texten:* och meningen frasen står i. En rad på flera ställen har allas anteckningar, med `\|` emellan |
 | Rättelse | tom, för granskaren |
 
 En **byggd mening** är ett urval: varje mall i ett mönster fylld med två av sina ord (ett om bara ett passar), samma ord varje gång. Appen bygger många fler meningar av samma mall.
 
+Från **Bok** kommer sidornas exempel, varje tabellrad med vietnamesiska i, och varje vietnamesisk fras som texten skriver i fetstil och som inte redan är en egen rad.
+
 ### Föra in rättelserna
 
-Gå igenom raderna som har något i **Rättelse** och ändra i datafilerna:
+Gå igenom raderna som har något i **Rättelse**. En rad kan stå för flera ställen, i flera filer: ändra på **varje** ställe som **Var** räknar upp.
 
-- **Ord** och deras **Exempel**: `data/words.js`, under ämnet i **Var**.
-- **Mönster**, deras **Exempel** och **Byggd mening**: `data/patterns.js`, mönstret med det svenska namnet i **Var**. En byggd mening rättas i mallen som **Anteckning** visar, så att alla meningar av den blir rätt, eller i ordet om felet sitter där.
-- **Bok**: `data/bok.js`, sidan med titeln i **Var**; exemplen på sidan *Bokstäver och toner* står i `data/alfabet.js`.
+- **Ord** och deras **Exempel**: `data/words.js`, under ämnet.
+- **Mönster**, deras **Exempel** och **Byggd mening**: `data/patterns.js`, mönstret med det svenska namnet. En byggd mening rättas i mallen som **Anteckning** visar, så att alla meningar av den blir rätt, eller i ordet om felet sitter där.
+- **Bok**: `data/bok.js`, sidan med titeln: i ett exempel, i tabellen (*Tabell:*) eller i texten (*I texten:*); exemplen på sidan *Bokstäver och toner* står i `data/alfabet.js`.
 - Ska tilltalet vara ett annat (till exempel *bác* i stället för *cô chú*): ändra bara `data/address.js`.
 
 Kör sedan testerna och skapa listan igen för att se att allt kom med.

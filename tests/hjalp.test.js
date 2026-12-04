@@ -67,8 +67,12 @@ test('the phone topic covers installing from Chrome, the back button and the Nor
   assert.match(text, /\*Lägg till på startskärmen\*/);
   assert.match(text, /bakåt/i);
   assert.match(text, /fönstr?e/);
-  assert.match(text, /norr/);
+  assert.match(text, /oftast som i norr/);
   assert.ok(text.includes(`*${T.settings.voiceTitle}*`), 'where to add a voice');
+});
+
+test('the search topic names the marks you can leave out', () => {
+  assert.match(textOf(topic('search')), /accenter och tontecken/);
 });
 
 // What the app shows a person: every string in T, the text, labels and placeholders of

@@ -22,8 +22,8 @@ test('every name app.js imports exists in its module', async () => {
   assert.deepEqual(missing, []);
 });
 
-// A browser or parser error's own text is English; only the app's own errors carry Turkish.
-test("app.js shows an error's text only for the app's own Turkish errors", () => {
+// A browser or parser error's own text is English; only the app's own errors carry Swedish.
+test("app.js shows an error's text only for the app's own Swedish errors", () => {
   const src = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   const raw = src.split('\n').filter((line) => /\b\w+\.message\b/.test(line) && !/instanceof/.test(line));
   assert.deepEqual(raw.map((l) => l.trim()), []);
