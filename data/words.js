@@ -183,7 +183,7 @@ export const WORDS = [
     ['chú', 'farbror', en({ p: 1, gloss: 'farbror (yngre än pappa)', cl: 'người', def: 'farbrodern', pl: 'farbröder', pld: 'farbröderna', note: 'Pappas yngre bror; hans fru är thím. Också det artiga ordet för en man i dina föräldrars ålder.' })],
     ['dì', 'moster', en({ p: 1, cl: 'người', note: 'Mammas syster, i söder både äldre och yngre. Hennes man är dượng.' })],
     ['cậu', 'morbror', en({ p: 1, cl: 'người', def: 'morbrodern', pl: 'morbröder', pld: 'morbröderna', note: 'Mammas bror, i söder både äldre och yngre. Hans fru är mợ.' })],
-    ['bác', 'farbror', en({ p: 2, gloss: 'farbror (äldre än pappa)', cl: 'người', def: 'farbrodern', pl: 'farbröder', pld: 'farbröderna', note: 'Pappas äldre bror, och hans fru: bác gái. Också det artiga ordet för någon som är äldre än dina föräldrar. Familjer gör olika: en del säger bác också om mammas äldre syskon.' })],
+    ['bác', 'farbror', en({ p: 1, gloss: 'farbror (äldre än pappa)', cl: 'người', def: 'farbrodern', pl: 'farbröder', pld: 'farbröderna', note: 'Pappas äldre bror, och hans fru: bác gái. Också det artiga ordet för någon som är äldre än dina föräldrar. Familjer gör olika: en del säger bác också om mammas äldre syskon.' })],
     ['ông nội', 'farfar', en({ p: 2, def: 'farfadern', pl: 'farfäder', pld: 'farfäderna', note: 'Pappas pappa.' })],
     ['bà nội', 'farmor', en({ p: 2, def: 'farmodern', pl: 'farmödrar', pld: 'farmödrarna', note: 'Pappas mamma.' })],
     ['ông ngoại', 'morfar', en({ p: 2, def: 'morfadern', pl: 'morfäder', pld: 'morfäderna', note: 'Mammas pappa.' })],

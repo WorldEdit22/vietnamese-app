@@ -177,6 +177,14 @@ test('every word has vi, sv, a known type and topic, and p 1–3', () => {
   }
 });
 
+// What he calls himself and the relatives he will meet comes among the first words: bác too, for
+// anyone older than her parents (the book's page *Med äldre släktingar*).
+test('the words he addresses relatives with are p 1', () => {
+  const kin = WORDS.filter((w) => w.cat === WORDS.find((x) => x.vi === A.youF).cat);
+  const forms = [A.me, A.youF, A.youM, 'bác', 'ông', 'bà', 'dì', 'cậu', 'anh', 'chị', 'em', 'cháu'];
+  assert.deepEqual(forms.filter((vi) => kin.find((w) => w.vi === vi)?.p !== 1).map((vi) => `${vi}: p ${kin.find((w) => w.vi === vi)?.p}`), []);
+});
+
 test('nouns that go into sentences have en/ett unless they are names or mass nouns', () => {
   const bad = WORDS.filter((w) => w.type === 'noun' && !w.nc && !w.prop && !w.m && !['en', 'ett'].includes(w.g)).map((w) => w.id);
   assert.deepEqual(bad, []);
