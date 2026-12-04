@@ -49,8 +49,8 @@ export const COMBOS = [
   },
   {
     title: 'kh',
-    sound: 'Ett skrapigt, väsande ljud långt bak i munnen, som ch i tyska Bach. På landet i söder kan det låta nästan som f: khỏe blir då phẻ.',
-    ex: [['khỏe', 'frisk, kry'], ['không', 'inte; nej']],
+    sound: 'Ett skrapigt, väsande ljud långt bak i munnen, som ch i tyska Bach. På landet i söder kan det låta nästan som f, men bara där o eller u glider över i nästa vokal: khỏe blir då phẻ. I không blir det aldrig f.',
+    ex: [['không', 'inte; nej'], ['khỏe', 'frisk, kry']],
   },
   {
     title: 'ng / ngh',

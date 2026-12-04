@@ -95,6 +95,22 @@ test('Southern sounds: d, gi and v like j, r near g, the final sounds merge; the
   assert.match(letter('g').sound, /^Som svenskt g\b/);
 });
 
+// In the South kh can sound like f only where o or u glides into the next vowel (khỏe, khoai,
+// khuya), never in không or khó. The note says so, every word it turns to f is such a word, and
+// an example without the glide is named as never turning to f.
+test('the kh note gives the f sound only where o or u glides into the next vowel', () => {
+  const kh = COMBOS.find((c) => c.title === 'kh');
+  const glide = (w) => /^kh[ou][aeiouy]/.test(w.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase());
+  assert.ok(glide('khỏe') && glide('khoai') && glide('khuya') && !glide('không') && !glide('khó'));
+  const toF = [...kh.sound.matchAll(/(kh\p{L}*) blir då ph\p{L}*/gu)].map((m) => m[1]);
+  assert.ok(toF.length > 0, 'the note gives an example of the f sound');
+  assert.deepEqual(toF.filter((w) => !glide(w)), []);
+  assert.match(kh.sound, /o eller u glider/, 'and says where it happens');
+  const neverF = (w) => new RegExp(`(?<!\\p{L})${w}(?!\\p{L})[^.]*aldrig f(?!\\p{L})`, 'u');
+  assert.ok(neverF('không').test('I không blir det aldrig f.') && !neverF('không').test('không och khỏe: f.'));
+  for (const [w] of kh.ex.filter(([w]) => !glide(w))) assert.match(kh.sound, neverF(w), `${w} never turns to f, and the note says so`);
+});
+
 test('the body: every letter, group and tone, and a speaker for every example', () => {
   const html = alfabetBodyHtml(LETTERS, COMBOS, TONES);
   assert.equal((html.match(/class="abc-row"/g) || []).length, 29);
