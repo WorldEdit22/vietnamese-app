@@ -48,7 +48,7 @@ En modersmålstalare kan granska all vietnamesiska i appen i ett enda kalkylark.
 
    (I Git Bash på Windows: `"/c/Program Files/nodejs/node.exe" tools/review.mjs`.) Den skriver `granskning.csv` i appens mapp. Filen hör inte till git; ange en annan sökväg efter kommandot om du vill ha den någon annanstans.
 2. Öppna filen i Excel, eller importera den i Google Kalkylark (**Arkiv → Importera**). Kalkylarket brukar hitta avgränsaren själv; hamnar allt i en kolumn, välj **Anpassad** som avgränsare och skriv `;`.
-3. Granskaren skriver i kolumnen **Rättelse**: den rätta vietnamesiskan, eller en kort kommentar. En tom ruta betyder att raden är rätt. Svenskan granskas inte här. En ruta som börjar med ett mellanslag (till exempel ` -s, av`) har fått det för att kalkylarket inte ska läsa den som en formel; mellanslaget kan granskaren bortse från.
+3. Granskaren skriver i kolumnen **Rättelse**: den rätta vietnamesiskan, eller en kort kommentar. En tom ruta betyder att raden är rätt. Svenskan granskas inte här. Också **Anteckning** har ofta vietnamesiska (ordens anteckningar, mönstrens tips): är den fel, skriv rättelsen i **Rättelse** och börja med *Anteckning:*. En ruta som börjar med ett mellanslag (till exempel ` -s, av`) har fått det för att kalkylarket inte ska läsa den som en formel; mellanslaget kan granskaren bortse från.
 
 Kolumnerna:
 
