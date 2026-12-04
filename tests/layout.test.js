@@ -73,3 +73,82 @@ test('the bars sit outside the scrolling area', () => {
   assert.ok(!rule(css, '.tabs').includes('position: fixed'));
   assert.ok(!rule(css, '.top').includes('position: sticky'));
 });
+
+// ---------- colours ----------
+
+// The custom properties of the light :root block and of the dark one.
+function palette(text) {
+  const vars = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().toLowerCase()]));
+  const light = text.match(/^:root \{([^}]*)\}/m);
+  const dark = text.match(/@media \(prefers-color-scheme: dark\) \{\s*:root \{([^}]*)\}/);
+  assert.ok(light && dark, 'a light and a dark :root block');
+  return { light: vars(light[1]), dark: vars(dark[1]) };
+}
+const stops = (gradient) => gradient.match(/#[0-9a-f]{6}/g) || [];
+
+// The app's colour comes from its icon: the manifest, index.html, the icon and the bars agree.
+test('the bars and the accent wear the theme colour of the manifest, index.html and the icon', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const svg = readFileSync(new URL('../icons/icon.svg', import.meta.url), 'utf8').toLowerCase();
+  const meta = (scheme) => {
+    const m = html.match(new RegExp(`<meta name="theme-color" content="(#[0-9a-fA-F]{6})" media="\\(prefers-color-scheme: ${scheme}\\)">`));
+    assert.ok(m, `a ${scheme} theme-color in index.html`);
+    return m[1].toLowerCase();
+  };
+  const theme = manifest.theme_color.toLowerCase();
+  const { light, dark } = palette(css);
+  assert.equal(meta('light'), theme, 'index.html and the manifest');
+  assert.ok(svg.includes(`fill="${theme}"`), 'the icon is drawn on the theme colour');
+  assert.equal(stops(light['--bar'])[0], theme, 'the light bars start at the theme colour, under the status bar');
+  assert.equal(light['--accent'], theme, 'the light accent');
+  assert.equal(stops(dark['--bar'])[0], meta('dark'), 'the dark bars start at the dark theme colour');
+  assert.equal(light['--bg'], manifest.background_color.toLowerCase(), 'the splash screen has the page colour');
+});
+
+// WCAG 2 contrast. An rgba colour is laid over the background first.
+const rgbOf = (c) => {
+  const h = c.match(/^#([0-9a-f]{6})$/);
+  if (h) return { rgb: [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)), a: 1 };
+  const m = c.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
+  assert.ok(m, `a colour: ${c}`);
+  return { rgb: [m[1], m[2], m[3]].map(Number), a: Number(m[4]) };
+};
+const luminance = (rgb) => {
+  const lin = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+};
+const contrast = (fg, bg) => {
+  const back = rgbOf(bg).rgb;
+  const front = rgbOf(fg);
+  const seen = front.rgb.map((v, i) => v * front.a + back[i] * (1 - front.a));
+  const [hi, lo] = [luminance(seen), luminance(back)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+// A see-through colour laid over another, as #rrggbb.
+const over = (top, bottom) => {
+  const t = rgbOf(top);
+  const b = rgbOf(bottom).rgb;
+  return `#${t.rgb.map((v, i) => Math.round(v * t.a + b[i] * (1 - t.a)).toString(16).padStart(2, '0')).join('')}`;
+};
+
+// The bars' glass buttons (.icon-btn: Rensa, the translator, the gear) count as text on the bars.
+test('text on the bars and their buttons, the main buttons, the selected chips and in the accent colours reaches AA (4.5:1), light and dark', () => {
+  assert.equal(contrast('#ffffff', '#000000').toFixed(0), '21');
+  assert.ok(Math.abs(contrast('#ffffff', '#0f766e') - 5.47) < 0.01);
+  assert.equal(over('rgba(255, 255, 255, 0.5)', '#000000'), '#808080');
+  const bad = [];
+  for (const [mode, v] of Object.entries(palette(css))) {
+    const pairs = [
+      ...stops(v['--bar']).flatMap((bg) => [['--on-bar', bg], ['--on-bar-soft', bg], ['--on-bar', over(v['--glass'], bg)]]),
+      ...stops(v['--grad']).flatMap((bg) => [['--on-grad', bg]]),
+      ['--sel-fg', v['--sel-bg']],
+      ...['--accent', '--hl'].flatMap((fg) => [[fg, v['--card']], [fg, v['--bg']]]),
+    ];
+    for (const [fg, bg] of pairs) {
+      const r = contrast(v[fg], bg);
+      if (r < 4.5) bad.push(`${mode}: ${fg} ${v[fg]} on ${bg}: ${r.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});

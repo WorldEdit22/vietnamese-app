@@ -1,39 +1,42 @@
-/* Swedish blue (#006AA7) for the bars, Swedish yellow (#FECC02) for learned blocks and main buttons. */
+/* The icon's colours: its teal (#0F766E, the theme colour of the manifest and index.html) for the
+   bars, the accent and selections; its cream (#FDF6E3), warmed to gold, for main buttons. Text on
+   each reaches WCAG AA, 4.5:1 (tests/layout.test.js checks it, light and dark). */
 :root {
-  --bg: #f2f6fb;
-  --page: linear-gradient(160deg, #dcebf7 0%, #eef4fb 35%, #ffffff 100%);
+  --bg: #f2f7f6;
+  --page: linear-gradient(160deg, #d6ece8 0%, #ecf5f3 35%, #ffffff 100%);
   --card: #ffffff;
-  --text: #0f1f2b;
-  --muted: #4c5c68;
-  --faint: #7a8a95;
-  --line: #cfdde8;
-  --line-strong: #b4c9d9;
-  --shadow: 0 1px 2px rgba(6, 40, 80, 0.1), 0 4px 12px rgba(6, 40, 80, 0.1);
-  --shadow-lift: 0 2px 4px rgba(6, 40, 80, 0.12), 0 10px 24px rgba(6, 40, 80, 0.14);
-  --shadow-press: 0 1px 2px rgba(6, 40, 80, 0.12);
-  --sheet-shadow: 0 -10px 34px rgba(6, 40, 80, 0.22);
+  --text: #0f1f1d;
+  --muted: #4a5c59;
+  --faint: #788a87;
+  --line: #cddfdb;
+  --line-strong: #b0c9c4;
+  --shadow: 0 1px 2px rgba(4, 48, 44, 0.1), 0 4px 12px rgba(4, 48, 44, 0.1);
+  --shadow-lift: 0 2px 4px rgba(4, 48, 44, 0.12), 0 10px 24px rgba(4, 48, 44, 0.14);
+  --shadow-press: 0 1px 2px rgba(4, 48, 44, 0.12);
+  --sheet-shadow: 0 -10px 34px rgba(4, 48, 44, 0.22);
   /* Bars: a fine edge line, a tight contact shadow and a wide soft one for depth. */
-  --bar-shadow-top: inset 0 -1px 0 rgba(0, 30, 60, 0.25), 0 2px 4px rgba(0, 60, 110, 0.28), 0 10px 28px rgba(0, 60, 110, 0.38);
-  --bar-shadow-bottom: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 -2px 4px rgba(0, 60, 110, 0.24), 0 -10px 28px rgba(0, 60, 110, 0.34);
-  /* The top and bottom bars. */
-  --bar: linear-gradient(135deg, #1a8fd6 0%, #006aa7 100%);
+  --bar-shadow-top: inset 0 -1px 0 rgba(0, 36, 33, 0.25), 0 2px 4px rgba(0, 66, 60, 0.28), 0 10px 28px rgba(0, 66, 60, 0.38);
+  --bar-shadow-bottom: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 -2px 4px rgba(0, 66, 60, 0.24), 0 -10px 28px rgba(0, 66, 60, 0.34);
+  /* The top and bottom bars: the theme colour first, under the status bar. */
+  --bar: linear-gradient(135deg, #0f766e 0%, #0b5f58 100%);
   --on-bar: #ffffff;
   --on-bar-soft: rgba(255, 255, 255, 0.88);
-  /* Learned blocks, the learn button and main buttons. */
-  --grad: linear-gradient(135deg, #ffe066 0%, #fecc02 100%);
-  --on-grad: #2b2300;
-  --on-grad-soft: #4a3d00;
-  --glass: rgba(255, 255, 255, 0.2);
+  /* Main buttons. */
+  --grad: linear-gradient(135deg, #fbeec8 0%, #f1d98e 100%);
+  --on-grad: #0b3d38;
+  --on-grad-soft: #24524d;
+  /* Glass buttons on the bars: thin enough that their white text keeps 4.5:1 on the teal. */
+  --glass: rgba(255, 255, 255, 0.08);
   --glass-line: rgba(255, 255, 255, 0.45);
   --pill: rgba(255, 255, 255, 0.55);
-  --glow: 0 4px 16px rgba(254, 204, 2, 0.45);
-  --status-shade: rgba(0, 30, 60, 0.38);
-  --sel-bg: #00385a;
+  --glow: 0 4px 16px rgba(241, 217, 142, 0.5);
+  --status-shade: rgba(0, 36, 33, 0.38);
+  --sel-bg: #0b4f4a;
   --sel-fg: #ffffff;
-  --sel-fill: rgba(0, 106, 167, 0.16);
-  --sel-line: #006aa7;
-  --accent: #006aa7;
-  --hl: #005b96;
+  --sel-fill: rgba(15, 118, 110, 0.14);
+  --sel-line: #0f766e;
+  --accent: #0f766e;
+  --hl: #0b5f58;
   --danger: #c8102e;
   --t-noun: #0a66e4;
   --t-verb: #e57a00;
@@ -52,37 +55,37 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #071019;
-    --page: linear-gradient(160deg, #0b2033 0%, #08131d 40%, #060b10 100%);
-    --card: #111b24;
-    --text: #eef3f8;
-    --muted: #9fb0bd;
-    --faint: #6f818e;
-    --line: #21303c;
-    --line-strong: #2e4352;
+    --bg: #06110f;
+    --page: linear-gradient(160deg, #0a2421 0%, #071411 40%, #050b0a 100%);
+    --card: #0f1b19;
+    --text: #edf5f3;
+    --muted: #9cb3ae;
+    --faint: #6c817d;
+    --line: #1e2f2c;
+    --line-strong: #2b4440;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 10px 24px rgba(0, 0, 0, 0.5);
     --shadow-press: 0 1px 2px rgba(0, 0, 0, 0.5);
     --sheet-shadow: 0 -10px 34px rgba(0, 0, 0, 0.6);
     --bar-shadow-top: inset 0 -1px 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.45), 0 10px 28px rgba(0, 0, 0, 0.6);
     --bar-shadow-bottom: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 -2px 4px rgba(0, 0, 0, 0.4), 0 -10px 28px rgba(0, 0, 0, 0.55);
-    --bar: linear-gradient(135deg, #0b5f94 0%, #06456e 100%);
+    --bar: linear-gradient(135deg, #0b4f4a 0%, #0d5c56 100%);
     --on-bar: #ffffff;
     --on-bar-soft: rgba(255, 255, 255, 0.88);
-    --grad: linear-gradient(135deg, #e6b800 0%, #c99a00 100%);
-    --on-grad: #1f1a00;
-    --on-grad-soft: rgba(31, 26, 0, 0.85);
+    --grad: linear-gradient(135deg, #e3c56c 0%, #c9a548 100%);
+    --on-grad: #10231f;
+    --on-grad-soft: rgba(16, 35, 31, 0.85);
     --glass: rgba(255, 255, 255, 0.14);
     --glass-line: rgba(255, 255, 255, 0.35);
     --pill: rgba(255, 255, 255, 0.2);
-    --glow: 0 4px 16px rgba(230, 184, 0, 0.45);
+    --glow: 0 4px 16px rgba(227, 197, 108, 0.45);
     --status-shade: rgba(0, 0, 0, 0.25);
-    --sel-bg: #a8d8f5;
-    --sel-fg: #00263d;
-    --sel-fill: rgba(92, 184, 240, 0.2);
-    --sel-line: #5cb8f0;
-    --accent: #5cb8f0;
-    --hl: #7cc7f5;
+    --sel-bg: #99e0d6;
+    --sel-fg: #00332e;
+    --sel-fill: rgba(94, 214, 196, 0.2);
+    --sel-line: #5ed6c4;
+    --accent: #5ed6c4;
+    --hl: #7fe0d1;
     --danger: #ff6961;
     --t-noun: #4c9dff;
     --t-verb: #ff9f0a;
