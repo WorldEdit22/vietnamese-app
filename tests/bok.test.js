@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BOK } from '../data/bok.js';
+import { PATTERNS } from '../data/patterns.js';
 import { ADDRESS as A } from '../data/address.js';
+import { capVi } from '../js/viet.js';
 import { englishWords, allStrings } from './english.js';
 import { turkishWords } from './turkish.js';
 import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, BY_ELDERS, syllables, syllableHits, foreignIn, toHim } from './vietnamese.js';
@@ -181,7 +183,7 @@ test('no example uses a Northern-only word', () => {
 
 // An example is said to an older relative unless its Swedish ends by saying otherwise: who else
 // hears it, or that an older relative says it to him (BY_ELDERS, shared with the patterns).
-const NOT_TO_ELDERS = ['(till en främling)', '(bland jämnåriga)', '(till din flickvän)', '(till ett barn)', '(till barnen)', '(till en yngre)', ...BY_ELDERS];
+const NOT_TO_ELDERS = ['(till en främling)', '(till en försäljare)', '(bland jämnåriga)', '(till din flickvän)', '(till ett barn)', '(till barnen)', '(till en yngre)', ...BY_ELDERS];
 const toElders = ([, sv]) => !NOT_TO_ELDERS.some((m) => sv.endsWith(m));
 
 // An older relative's line to him is guessed by toHim in tests/vietnamese.js, which the
@@ -204,6 +206,69 @@ test("an older relative's line to him, or to the children, says so in the Swedis
       .map(([vi, sv]) => `${s.id}: ${vi} = ${sv}`),
   );
   assert.deepEqual(bad, []);
+});
+
+test('a question he asks an older relative has ạ or dạ', () => {
+  const polite = (vi) => syllableHits(vi.replaceAll('*', ''), ['ạ', 'dạ']).length > 0;
+  assert.ok(polite('Mấy giờ rồi ạ?') && polite(`Dạ, vậy hả ${A.youF}?`) && !polite('Hôm nay thứ mấy?'));
+  const bad = BOK.flatMap((s) =>
+    examplesOf(s)
+      .filter((e) => toElders(e) && e[0].trim().endsWith('?') && !polite(e[0]))
+      .map(([vi, sv]) => `${s.id}: ${vi} = ${sv}`),
+  );
+  assert.deepEqual(bad, []);
+});
+
+// A line that stands both in the book and in the patterns, or twice in the patterns, means the
+// same each time (a closing label such as "(till din flickvän)" and the final stop aside), and
+// if one copy says an older relative says it, so do the others.
+test('the same Vietnamese line has the same Swedish and the same speaker wherever it stands', () => {
+  const key = (vi) => vi.replaceAll('*', '').trim().toLocaleLowerCase('vi');
+  const meaning = (sv) => sv.replace(/\s*\([^)]*\)$/, '').replace(/[.!?]+$/, '');
+  const byElders = (sv) => BY_ELDERS.some((m) => sv.endsWith(m));
+  assert.equal(meaning('Tack! (till en äldre kvinna)'), meaning('Tack.'));
+  const lines = [
+    ...BOK.flatMap((s) => examplesOf(s).map(([vi, sv]) => ({ at: s.id, vi, sv }))),
+    ...PATTERNS.flatMap((p) => p.variants.flatMap((v, i) => v.ex.map(([vi, sv]) => ({ at: `${p.id}#${i}`, vi, sv })))),
+  ];
+  const seen = new Map();
+  const bad = [];
+  for (const x of lines) {
+    const y = seen.get(key(x.vi));
+    if (!y) seen.set(key(x.vi), x);
+    else if (meaning(x.sv) !== meaning(y.sv) || byElders(x.sv) !== byElders(y.sv)) bad.push(`${x.vi}: ${y.at} "${y.sv}" ≠ ${x.at} "${x.sv}"`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+// From the review of the book's wording: Vietnamese in the prose gets its Swedish next to it, and
+// the rules are said no stronger than they are.
+test('the prose glosses its Vietnamese sentences and does not overstate its rules', () => {
+  const prose = strings(BOK.map((s) => s.blocks.filter((b) => !b.ex && !b.table))).join('\n');
+  const glossed = [
+    '*Đây là ai vậy ạ?*, vem är det här?',
+    `*${capVi(`${A.me} đi nha ${A.youF}`)}*, jag går nu, okej?`,
+    `*${capVi(`${A.me} tới trễ vì kẹt xe`)}*, jag kom sent för att det var bilkö`,
+    '*Ăn xong rồi mình đi nha*, när vi har ätit går vi, okej?',
+    '*Cái này là gì ạ?*, vad är det här?',
+    '*Cái này là trái chôm chôm*, det här är en rambutan',
+    `*Dạ, ${A.me} ăn rồi ạ*, ja, jag har ätit`,
+  ];
+  assert.deepEqual(glossed.filter((g) => !prose.includes(g)), []);
+  const overstated = [
+    'Något att behövs inte', // the infinitive marker: Vietnamese has no word for it here
+    'utan något till.', // after a direction verb: no word for till
+    '*về* är alltid hem', // về is also tillbaka
+    'De ändrar inte vad meningen säger', // hả and à make a question
+    'säger norrns *nhé*', // nhé is what the North says, and the phone's voice
+    'oftast *tại*', // tại is common in the South, not the rule
+    'Ett småord sist gör den vänlig:', // đi makes it firmer, not kinder
+  ];
+  assert.deepEqual(overstated.filter((o) => prose.includes(o)), []);
+  const said = BOK.flatMap(examplesOf);
+  assert.ok(!said.some(([vi]) => vi === 'Không sao đâu.'), 'his "it does not matter" to an elder has dạ and ạ');
+  const justUp = said.find(([vi]) => vi === capVi(`${A.me} mới dậy.`));
+  assert.equal(justUp?.[1], 'Jag har just gått upp.', 'as the table glosses *mới dậy*');
 });
 
 test('no example to an older relative uses tôi, bạn, tao or mày', () => {

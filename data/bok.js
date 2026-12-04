@@ -133,7 +133,7 @@ export const BOK = [
         ex: [
           [`Vô nhà đi ${A.me}!`, 'Kom in! (en äldre säger till dig)'],
           ['Trời nóng quá!', 'Det är så varmt!'],
-          ['Không sao đâu.', 'Det gör inget.'],
+          ['Dạ, không sao đâu ạ.', 'Det gör inget.'],
           [cap(`${A.me} thích phở.`), 'Jag tycker om nudelsoppa.'],
         ],
       },
@@ -301,7 +301,7 @@ export const BOK = [
         ex: [
           [cap(`${A.me} ăn cơm chưa?`), 'Har du ätit? (en äldre frågar dig)'],
           [cap(`${A.youF} ăn cơm chưa ạ?`), 'Har du ätit? (till en äldre kvinna)'],
-          ['Ông bà khỏe không ạ?', 'Hur mår ni, farfar och farmor?'],
+          ['Ông bà khỏe không ạ?', 'Hur mår ni, farmor och farfar?'],
           ['Em chào anh Hai ạ.', 'Hej, Hai! (till en äldre kusin)'],
         ],
       },
@@ -501,7 +501,7 @@ export const BOK = [
         ex: [
           [cap(`${A.me} có mấy anh chị em?`), 'Hur många syskon har du? (en äldre frågar dig)'],
           [cap(`dạ, ${A.me} ba mươi tuổi.`), 'Jag är trettio år.'],
-          ['Cái này bao nhiêu tiền?', 'Hur mycket kostar den här?'],
+          ['Cái này bao nhiêu tiền?', 'Hur mycket kostar den här? (till en försäljare)'],
           ['Hai mươi lăm ngàn.', 'Tjugofemtusen (đồng).'],
         ],
       },
@@ -584,7 +584,7 @@ export const BOK = [
           [cap(`đây là nhà ${A.me} ở Thụy Điển.`), 'Det här är mitt hus i Sverige.'],
         ],
       },
-      { tip: 'Peka och fråga *Cái này là gì ạ?* Det är den mest användbara frågan i början, vid bordet och på marknaden.' },
+      { tip: 'Peka och fråga *Cái này là gì ạ?*, vad är det här? Det är den mest användbara frågan i början, vid bordet och på marknaden.' },
     ],
   },
   {
@@ -712,7 +712,7 @@ export const BOK = [
           [cap(`${A.you} ăn cơm chưa ạ?`), `Har ${A.youSv} ätit?`],
         ],
       },
-      { tip: `*Ăn cơm chưa?* är ofta bara en hälsning, som hur är det. Svara *Dạ, ${A.me} ăn rồi ạ* och fråga tillbaka.` },
+      { tip: `*Ăn cơm chưa?* är ofta bara en hälsning, som hur är det. Svara *Dạ, ${A.me} ăn rồi ạ*, ja, jag har ätit, och fråga tillbaka.` },
     ],
   },
   {
@@ -722,7 +722,7 @@ export const BOK = [
     title: 'Frågeorden',
     sub: 'gì, ai, đâu, nào, sao, bao nhiêu och mấy',
     blocks: [
-      { p: 'Frågeordet står där svaret ska stå, och resten av meningen ser ut som ett påstående: *Cái này là gì?*, ordagrant det här är vad? Svaret byter bara ut frågeordet: *Cái này là trái chôm chôm.*' },
+      { p: 'Frågeordet står där svaret ska stå, och resten av meningen ser ut som ett påstående: *Cái này là gì?*, ordagrant det här är vad? Svaret byter bara ut frågeordet: *Cái này là trái chôm chôm*, det här är en rambutan.' },
       {
         table: {
           head: ['Ord', 'Betyder', 'Exempel'],
@@ -737,7 +737,7 @@ export const BOK = [
           ],
         },
       },
-      { p: '*sao* först betyder varför, men efter verbet hur: *Cái này ăn sao?*, hur äter man det här? Frågan när heter *chừng nào* om det som kommer och *hồi nào* om det som har hänt. Till äldre kommer *ạ* sist, gärna efter *vậy*, som gör frågan mjukare: *Đây là ai vậy ạ?*' },
+      { p: '*sao* först betyder varför, men efter verbet hur: *Cái này ăn sao?*, hur äter man det här? Frågan när heter *chừng nào* om det som kommer och *hồi nào* om det som har hänt. Till äldre kommer *ạ* sist, gärna efter *vậy*, som gör frågan mjukare: *Đây là ai vậy ạ?*, vem är det här?' },
       {
         ex: [
           ['Nhà tắm ở đâu ạ?', 'Var är badrummet?'],
@@ -871,7 +871,7 @@ export const BOK = [
       { p: '*mới* är vanligare än *vừa* i söder, och *vừa mới* betyder detsamma. Med ett tidsord betyder *mới* först, så sent som.' },
       {
         ex: [
-          [cap(`${A.me} mới dậy.`), 'Jag har just vaknat.'],
+          [cap(`${A.me} mới dậy.`), 'Jag har just gått upp.'],
           [cap(`${A.me} vừa ăn xong.`), 'Jag har precis ätit.'],
           [cap(`${A.me} mới tới hôm qua.`), 'Jag kom först i går.'],
           ['Trễ rồi!', 'Det är sent!'],
@@ -905,7 +905,7 @@ export const BOK = [
       {
         ex: [
           ['Mấy giờ rồi ạ?', 'Vad är klockan?'],
-          ['Hai giờ rưỡi rồi.', 'Den är halv tre.'],
+          ['Hai giờ rưỡi rồi.', 'Den är halv tre. (en äldre säger till dig)'],
           ['Mấy giờ mình đi ạ?', 'Hur dags åker vi?'],
           [cap(`${A.me} dậy lúc sáu giờ sáng.`), 'Jag går upp klockan sex på morgonen.'],
           ['Mất hai tiếng.', 'Det tar två timmar.'],
@@ -933,7 +933,7 @@ export const BOK = [
       { p: 'Ordningen avgör: *tháng hai* är februari, men *hai tháng* två månader. Ett datum går från dag till år, som i svenskt tal: *mùng bốn tháng năm*, den fjärde maj. Åren: *năm nay* (i år), *năm ngoái* (i fjol), *sang năm* (nästa år).' },
       {
         ex: [
-          ['Hôm nay thứ mấy?', 'Vilken dag är det i dag?'],
+          ['Hôm nay thứ mấy ạ?', 'Vilken dag är det i dag?'],
           ['Hôm nay thứ hai.', 'I dag är det måndag.'],
           [cap(`thứ bảy ${A.me} rảnh.`), 'På lördag är jag ledig.'],
           [cap(`dạ, ${A.me} sinh tháng năm ạ.`), 'Jag är född i maj.'],
@@ -950,7 +950,7 @@ export const BOK = [
     title: 'Vilja, behöva och måste',
     sub: 'muốn, thích, cần, phải och nên',
     blocks: [
-      { p: 'De här verben står före ett annat verb, som på svenska, och verbet efter ändras aldrig. Något att behövs inte: *thích nấu ăn*, tycka om att laga mat.' },
+      { p: 'De här verben står före ett annat verb, som på svenska, och verbet efter ändras aldrig. Vietnamesiskan har inget ord för *att* här: *thích nấu ăn*, tycka om att laga mat.' },
       {
         table: {
           head: ['Ord', 'Betyder', 'Exempel'],
@@ -1014,7 +1014,7 @@ export const BOK = [
     title: 'Be och uppmana',
     sub: 'đi, nha och với sist',
     blocks: [
-      { p: 'En uppmaning är bara verbet, men ensamt låter det kort. Ett småord sist gör den vänlig:' },
+      { p: 'En uppmaning är bara verbet, men ensamt låter det kort. Ett småord sist gör den vänligare eller mer bestämd:' },
       {
         list: [
           '*đi*: en uppmaning, ungefär nu: *Ăn đi!*, ät nu! *Ngồi đi!*, sätt dig! Så säger de äldre till dig. Till dem blir det en vänlig uppmaning med *ạ* sist.',
@@ -1032,7 +1032,7 @@ export const BOK = [
           ['Anh với em đi chơi nha.', 'Ska vi gå ut, du och jag? (till din flickvän)'],
         ],
       },
-      { tip: `I söder säger man *nha* också till äldre, gärna med släktordet efter: *${cap(`${A.me} đi nha ${A.youF}`)}*. Till dem är *ạ* ändå artigast.` },
+      { tip: `I söder säger man *nha* också till äldre, gärna med släktordet efter: *${cap(`${A.me} đi nha ${A.youF}`)}*, jag går nu, okej? Till dem är *ạ* ändå artigast.` },
     ],
   },
   {
@@ -1104,7 +1104,7 @@ export const BOK = [
     title: 'Upp, ner, ut och in',
     sub: 'lên, xuống, ra, vô, về och qua',
     blocks: [
-      { p: 'Sex korta verb visar riktningen, ensamma eller efter ett annat verb: *đi ra*, gå ut; *đem vô*, bära in. Platsen kommer direkt efter, utan något till.' },
+      { p: 'Sex korta verb visar riktningen, ensamma eller efter ett annat verb: *đi ra*, gå ut; *đem vô*, bära in. Platsen kommer direkt efter, utan något ord för *till*.' },
       {
         table: {
           head: ['Ord', 'Betyder', 'Exempel'],
@@ -1118,7 +1118,7 @@ export const BOK = [
           ],
         },
       },
-      { p: '*vô* är söderns uttal av *vào*, som står i skrift och hörs i norr. Familjen säger *vô*. *về* är alltid hem, dit man hör till: från Vietnam åker du *về Thụy Điển*.' },
+      { p: '*vô* är söderns uttal av *vào*, som står i skrift och hörs i norr. Familjen säger *vô*. *về* är oftast hem, tillbaka dit man hör till: från Vietnam åker du *về Thụy Điển*.' },
       {
         ex: [
           [cap(`${A.me} từ Thụy Điển qua.`), 'Jag har kommit hit från Sverige.'],
@@ -1183,8 +1183,8 @@ export const BOK = [
           ],
         },
       },
-      { p: `Svenskan kan också säga så: om det regnar, så stannar vi hemma. Vietnamesiskan gör det oftare, men i tal faller gärna ett av orden bort: *Trời mưa thì mình ở nhà.* Kommer orsaken sist räcker *vì*: *${cap(`${A.me} tới trễ vì kẹt xe`)}*.` },
-      { p: 'I söder säger man oftast *tại* i stället för *vì*, särskilt i svaret på en fråga med *sao*, varför.' },
+      { p: `Svenskan kan också säga så: om det regnar, så stannar vi hemma. Vietnamesiskan gör det oftare, men i tal faller gärna ett av orden bort: *Trời mưa thì mình ở nhà.* Kommer orsaken sist räcker *vì*: *${cap(`${A.me} tới trễ vì kẹt xe`)}*, jag kom sent för att det var bilkö.` },
+      { p: 'I söder säger man ofta *tại* i stället för *vì*, särskilt i svaret på en fråga med *sao*, varför.' },
       {
         ex: [
           [cap(`${A.me} xin lỗi, vì kẹt xe nên ${A.me} tới trễ ạ.`), 'Förlåt, det var mycket trafik, så jag kom sent.'],
@@ -1217,7 +1217,7 @@ export const BOK = [
           ],
         },
       },
-      { p: 'Efter en del som börjar med när byter svenskan ordföljd: när vi har ätit *går vi*. Vietnamesiskan behåller sin vanliga ordning efter kommat. I tal binder man ofta ihop två händelser med *rồi*, sedan: *Ăn xong rồi mình đi nha.*' },
+      { p: 'Efter en del som börjar med när byter svenskan ordföljd: när vi har ätit *går vi*. Vietnamesiskan behåller sin vanliga ordning efter kommat. I tal binder man ofta ihop två händelser med *rồi*, sedan: *Ăn xong rồi mình đi nha*, när vi har ätit går vi, okej?' },
       {
         ex: [
           ['Khi ăn xong, mình đi.', 'När vi har ätit går vi.'],
@@ -1267,7 +1267,7 @@ export const BOK = [
     title: 'Småorden sist',
     sub: 'nha, nè, hả, hen och à',
     blocks: [
-      { p: 'Söderns tal är fullt av små ord sist i meningen. De ändrar inte vad meningen säger, men de visar tonen, ungefär som svenskans va, ju och väl:' },
+      { p: 'Söderns tal är fullt av små ord sist i meningen, ungefär som svenskans va, ju och väl. De ändrar sällan vad meningen säger, men visar tonen; *hả* och *à* gör den till en fråga:' },
       {
         table: {
           head: ['Ord', 'Visar', 'Exempel'],
@@ -1289,7 +1289,7 @@ export const BOK = [
           [`Dạ, vậy hả ${A.youF}?`, 'Jaså?'],
         ],
       },
-      { tip: 'Läroböcker och telefonens röst säger norrns *nhé* och *nhỉ*. I familjen hör du *nha* och *hen* i stället (se sidan *Söder och norr*).' },
+      { tip: 'Läroböcker och telefonens röst säger *nhé* och *nhỉ*, som i norr. I familjen hör du *nha* och *hen* i stället (se sidan *Söder och norr*).' },
     ],
   },
   {

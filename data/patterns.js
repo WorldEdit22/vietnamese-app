@@ -329,7 +329,7 @@ const FAMILY = [
       {
         vi: `Dạ, ${A.me} đây!`, sv: 'Ja, här är jag!',
         note: 'När någon äldre ropar på dig svarar du dạ, aldrig gì? (vad?). Sedan kommer du.',
-        ex: [[cap(`${A.me} ơi, lại đây!`), 'Kom hit! (en äldre säger till dig)'],[`Dạ, ${A.me} đây!`, 'Ja, här är jag!'], [`Dạ, ${A.me} tới liền!`, 'Jag kommer!']],
+        ex: [[cap(`${A.me} ơi, lại đây!`), 'Kom hit! (en äldre säger till dig)'],[`Dạ, ${A.me} đây!`, 'Ja, här är jag!'], [`Dạ, ${A.me} tới liền!`, 'Jag kommer strax!']],
         t: [],
       },
       {
@@ -1105,7 +1105,7 @@ const TIME = [
       {
         vi: cap(`${A.me} mới ___`), sv: 'Jag har just ___',
         note: 'mới före verbet: nyss, just. I söder vanligare än vừa.',
-        ex: [[cap(`${A.me} mới dậy.`), 'Jag har just vaknat.'], [cap(`${A.me} mới ăn cơm xong.`), 'Jag har just ätit.']],
+        ex: [[cap(`${A.me} mới dậy.`), 'Jag har just gått upp.'], [cap(`${A.me} mới ăn cơm xong.`), 'Jag har just ätit.']],
         t: [[`${A.me} mới {w}.`, 'Jag har just {w:sup}.']],
       },
       {
@@ -1168,7 +1168,7 @@ const TIME = [
       {
         vi: cap(`tháng tư năm sau ${A.me} qua nữa`), sv: 'I april nästa år kommer jag tillbaka',
         note: 'qua nữa: komma hit igen. Säg det när du åker; det gläder släkten.',
-        ex: [[cap(`tháng tư năm sau ${A.me} qua nữa ạ.`), 'I april nästa år kommer jag tillbaka.'], [cap(`tháng mười hai ${A.me} được nghỉ.`), 'I december är jag ledig.']],
+        ex: [[cap(`tháng tư năm sau ${A.me} qua nữa ạ.`), 'I april nästa år kommer jag tillbaka.'], [cap(`tháng mười hai ${A.me} được nghỉ.`), 'I december får jag ledigt.']],
         t: [[`{w} năm sau ${A.me} qua nữa ạ.`, '{w:at} nästa år kommer jag tillbaka.']],
       },
       {
@@ -1498,13 +1498,13 @@ const QUESTIONS = [
       {
         vi: 'Từ đây tới ___ mất bao lâu ạ?', sv: 'Hur lång tid tar det härifrån till ___?',
         note: 'bao lâu: hur länge. mất: ta (tid). Svaret: mất khoảng …, det tar ungefär …',
-        ex: [['Mất bao lâu ạ?', 'Hur lång tid tar det?'], ['Mất khoảng ba mươi phút.', 'Ungefär en halvtimme.']],
+        ex: [['Mất bao lâu ạ?', 'Hur lång tid tar det?'], ['Mất khoảng ba mươi phút.', 'Det tar ungefär en halvtimme.']],
         t: [['từ đây tới {w} mất bao lâu ạ?', 'Hur lång tid tar det härifrån {w:to}?']],
       },
       {
         vi: 'Mất mấy ___ ạ?', sv: 'Hur många ___ tar det?', slot: 'noun:unit',
         note: 'mấy före ordet: hur många, om små tal.',
-        ex: [['Mất mấy tiếng ạ?', 'Hur många timmar tar det?'], ['Mất hai tiếng.', 'Två timmar.']],
+        ex: [['Mất mấy tiếng ạ?', 'Hur många timmar tar det?'], ['Mất hai tiếng.', 'Det tar två timmar.']],
         t: [['mất mấy {w} ạ?', 'Hur många {w:pl} tar det?']],
       },
       {
