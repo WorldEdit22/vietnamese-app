@@ -2,6 +2,8 @@
 // text from here, so tests/ui-language.test.js can check that no English or Turkish slipped in.
 // Word and pattern content lives in data/.
 
+import { ADDRESS as A } from '../data/address.js';
+
 const dagar = (n) => (n === 1 ? '1 dag' : `${n} dagar`);
 
 export const T = {
@@ -72,7 +74,7 @@ export const T = {
   translator: {
     title: 'Översätt',
     names: { sv: 'Svenska', vi: 'Vietnamesiska' },
-    standard: 'Översättningen är standardvietnamesiska (tôi / bạn). Med äldre släktingar säger du con om dig själv och cô / chú till dem.',
+    standard: `Översättningen är standardvietnamesiska (tôi / bạn). Med äldre släktingar säger du ${A.me} om dig själv och ${A.youF} / ${A.youM} till dem.`,
     placeholder: (name) => `Skriv på ${String(name).toLowerCase()}`,
     result: 'Översättning',
     link: 'Öppna i Google Översätt',

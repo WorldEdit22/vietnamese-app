@@ -103,7 +103,7 @@ const RULES =
   '(for example ly, muỗng, heo, trái, ba/má, dạ, not the northern words), common vocabulary, ' +
   'correct tone marks and diacritics, and a natural Swedish translation. ' +
   `When a sentence is said to an older relative, he calls himself "${ADDRESS.me}", addresses them as "${ADDRESS.you}" ` +
-  '(or "cô" for one woman, "chú" for one man), starts or ends polite answers with "dạ" and ends polite sentences with "ạ". ' +
+  `(or "${ADDRESS.youF}" for one woman, "${ADDRESS.youM}" for one man), starts or ends polite answers with "dạ" and ends polite sentences with "ạ". ` +
   'Reply with JSON only, in this shape: {"examples":[{"vi":"Southern Vietnamese sentence","sv":"Swedish meaning"}]}';
 
 const KIND = { noun: 'noun', verb: 'verb', adj: 'adjective', adv: 'adverb', phrase: 'phrase', other: 'word' };

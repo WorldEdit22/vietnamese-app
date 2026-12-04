@@ -2,6 +2,8 @@
 // (js/guideview.js). Topics have no examples. In the text, *x* shows as bold: a *label* is the
 // name of a button, tab or menu item exactly as the app shows it (tests/hjalp.test.js checks).
 
+import { ADDRESS as A } from './address.js';
+
 export const HJALP = {
   intro: 'Lär dig lite sydvietnamesiska varje dag, så som familjen talar. Tryck på ett ämne för att läsa om en del av appen.',
   sections: [
@@ -64,7 +66,7 @@ export const HJALP = {
       blocks: [
         { p: 'Pratbubblan öppnar *Översätt*. Skriv eller klistra in text, så översätts den mellan svenska och vietnamesiska medan du skriver. Det kräver internet.' },
         { p: 'Knappen ⇄ byter riktning. Bubblan finns också i rubriken på varje ord-, mönster- och skanningsfönster, så att du kan översätta medan du läser.' },
-        { tip: 'Översättningen är standardvietnamesiska, med tôi (jag) och bạn (du). Säg aldrig så till äldre släktingar: kalla dig själv con och dem cô eller chú. Läs kapitlet *Tilltal* i *Grammatik*.' },
+        { tip: `Översättningen är standardvietnamesiska, med tôi (jag) och bạn (du). Säg aldrig så till äldre släktingar: kalla dig själv ${A.me} och dem ${A.youF} eller ${A.youM}. Läs kapitlet *Tilltal* i *Grammatik*.` },
       ],
     },
     {

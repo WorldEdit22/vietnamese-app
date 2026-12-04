@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { WORDS, CATEGORIES, TYPES } from '../data/words.js';
 import { PATTERNS, GROUPS, ORDER } from '../data/patterns.js';
+import { BOK } from '../data/bok.js';
 import { ADDRESS as A } from '../data/address.js';
 import { svForm } from '../js/svenska.js';
 import { viForm, capVi } from '../js/viet.js';
@@ -95,6 +96,36 @@ test('the data never spells out the forms of address; it takes them from ADDRESS
     assert.ok(!src.includes(A.you), `${file} spells out "${A.you}"`);
     assert.ok(src.includes('address.js'), `${file} imports ADDRESS`);
   }
+});
+
+// Only data/address.js and the book's Tilltal chapter, which teaches them, name the forms of
+// address. Every other text, for a person or for the AI, builds them from ADDRESS, so one edit
+// in address.js changes them everywhere. The woman's and the man's word named as a pair (cô /
+// chú, cô eller chú, "cô" … "chú") tell the reader what to call them; in a phrase or a list of
+// kin they are vocabulary (cô dâu chú rể, cô, chú och bác).
+test('no module but address.js and the Tilltal chapter spells out the forms of address', () => {
+  const word = (w) => `(?<!\\p{L})${w}(?!\\p{L})`;
+  const pair = `${word(A.youF)}(?:\\s*(?:/|eller|och|or|and)\\s*|"[^"\\n]{0,30}")"?${word(A.youM)}`;
+  const spelled = new RegExp(`${word(A.you)}|${pair}`, 'iu');
+  assert.ok(['Cô chú khỏe không?', 'dem cô eller chú', '(tôi / bạn) och cô / chú', '"cô" for one woman, "chú"'].every((s) => spelled.test(s)));
+  assert.ok(!['cô giáo, en lärare', 'chú ý, se upp', 'Chúc cô dâu chú rể!', 'ông nội, bà nội, cô, chú och bác'].some((s) => spelled.test(s)));
+  const tilltal = new Set(BOK.filter((s) => s.chapter === 'Tilltal').map((s) => s.id));
+  assert.ok(tilltal.has('elders'), 'the chapter is found');
+  const bad = [];
+  for (const dir of ['js', 'data']) {
+    for (const file of readdirSync(new URL(`../${dir}/`, import.meta.url))) {
+      if (`${dir}/${file}` === 'data/address.js') continue;
+      let src = readFileSync(new URL(`../${dir}/${file}`, import.meta.url), 'utf8');
+      // The book's pages each start with "  {" and "    id: '…'" on the next line.
+      if (`${dir}/${file}` === 'data/bok.js') {
+        const pages = src.split(/\r?\n(?= {2}\{\r?\n {4}id: ')/);
+        assert.ok(pages.length > BOK.length, 'the book splits into its pages');
+        src = pages.filter((page) => !tilltal.has(page.match(/^ {2}\{\r?\n {4}id: '([^']+)'/)?.[1])).join('\n');
+      }
+      for (const line of src.split(/\r?\n/)) if (spelled.test(line)) bad.push(`${dir}/${file}: ${line.trim()}`);
+    }
+  }
+  assert.deepEqual(bad, []);
 });
 
 test('talking to older relatives is the default', () => {
