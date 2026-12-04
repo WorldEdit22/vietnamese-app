@@ -1356,3 +1356,115 @@ test('a back request (cancel) on a scan sentence shows the scan, then the list, 
     store.deleteScan(scan.id);
   }
 });
+
+// A photo read takes a while, and the reader may open the translator meanwhile. The stubs stand in
+// for the phone's canvas and the AI: the read waits at the AI until `finish()` sends its answer.
+function photoRead() {
+  const was = {
+    createImageBitmap: globalThis.createImageBitmap,
+    FileReader: globalThis.FileReader,
+    fetch: globalThis.fetch,
+    createElement: document.createElement,
+    keys: { ...store.settings.keys },
+    scans: store.scans,
+  };
+  let answer;
+  const reply = new Promise((resolve) => (answer = resolve));
+  globalThis.createImageBitmap = async () => ({ width: 100, height: 100, close() {} });
+  document.createElement = () => ({ getContext: () => ({ drawImage() {} }), toBlob: (done) => done({}) });
+  globalThis.FileReader = class {
+    readAsDataURL() {
+      this.result = 'data:image/jpeg;base64,AAAA';
+      this.onload();
+    }
+  };
+  globalThis.fetch = () => reply;
+  store.settings.keys = { ...store.settings.keys, gemini: 'test-key' };
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const text = JSON.stringify({ paragraphs: [['Xin chào.']] });
+  return {
+    async start() {
+      $('#sheet-body').fire('change', { target: { matches: (s) => s === 'input[type="file"]', files: [{}], value: '' } });
+      await tick();
+    },
+    async finish() {
+      answer({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) });
+      await tick();
+    },
+    async undo() {
+      await this.finish(); // a read still waiting ends here, so its timer does not keep the test alive
+      Object.assign(globalThis, { createImageBitmap: was.createImageBitmap, FileReader: was.FileReader, fetch: was.fetch });
+      document.createElement = was.createElement;
+      store.settings.keys = was.keys;
+      store.setScans(was.scans);
+    },
+  };
+}
+
+test('a read that finishes while the sheet is on top opens the new scan, as a step of its own', async () => {
+  const read = photoRead();
+  try {
+    $('#scan-btn').fire('click');
+    await read.start();
+    await read.finish();
+    assert.ok($('#sheet-body').innerHTML.includes('class="sent'), 'the new scan is showing');
+    assert.equal(depth(), 2);
+    phoneBack();
+    assert.ok($('#sheet-body').innerHTML.includes('data-act="open-scan"'), 'back shows the list');
+    phoneBack();
+    assert.ok(!$('#sheet').open);
+    assert.equal(depth(), 0);
+  } finally {
+    await read.undo();
+    settle();
+  }
+});
+
+// The read used to step the scans list on to the new scan even under the translator: that step's
+// entry sat above the translator's, closing the translator left its entry behind, and the second
+// back then took the sheet's entry too, leaving the sheet open with no entry under it.
+test('a photo read that finishes under the translator: closing it, then back, back closes the sheet, then leaves', async () => {
+  const read = photoRead();
+  try {
+    $('#scan-btn').fire('click');
+    await read.start();
+    $('#tr-btn').fire('click');
+    assert.equal(depth(), 2);
+    await read.finish();
+    trClick({ act: 'close' });
+    assert.equal(depth(), 1, "only the sheet's entry is left");
+    assert.ok($('#sheet').open, 'the sheet is back');
+    assert.ok($('#sheet-body').innerHTML.includes(store.scans[0].id), 'its list has the new scan');
+    assert.ok(!$('#sheet-body').innerHTML.includes('class="sent'), 'and is still the list');
+    phoneBack();
+    assert.ok(!$('#sheet').open, 'back closes the sheet');
+    assert.equal(depth(), 0);
+    assert.ok(!hist.left, 'and the app is still there');
+    phoneBack();
+    assert.ok(hist.left, 'the next back leaves the app');
+  } finally {
+    await read.undo();
+    settle();
+  }
+});
+
+test('the same with back as a close request (Android Chrome 120+): back closes the sheet, then leaves', async () => {
+  const read = photoRead();
+  try {
+    $('#scan-btn').fire('click');
+    await read.start();
+    $('#tr-btn').fire('click');
+    await read.finish();
+    trClick({ act: 'close' });
+    assert.equal(depth(), 1, "only the sheet's entry is left");
+    assert.ok(!cancel('#sheet').prevented, 'on the list the sheet may close');
+    $('#sheet').close(); // what the browser does next
+    assert.equal(depth(), 0);
+    assert.ok(!hist.left);
+    phoneBack(); // no dialog is open: a plain back
+    assert.ok(hist.left, 'the next back leaves the app');
+  } finally {
+    await read.undo();
+    settle();
+  }
+});

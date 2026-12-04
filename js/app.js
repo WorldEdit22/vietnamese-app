@@ -595,7 +595,10 @@ async function readPhoto(file) {
       const scan = store.addScan(paragraphs);
       readStatus = null;
       pendingPhoto = null;
-      if (sheet.open && scanView?.kind === 'scans') return openScanView({ kind: 'scan', id: scan.id });
+      // Open the new scan only while the reader is on the scans list. Under the translator or a
+      // guide window it stays in the list: a step pushed there would sit above that window's entry.
+      const sheetOnTop = sheet.open && !translator.open && !book.open && !help.open;
+      if (sheetOnTop && scanView?.kind === 'scans') return openScanView({ kind: 'scan', id: scan.id });
     }
   } catch (e) {
     readStatus = { error: errorText(e) };
@@ -718,9 +721,10 @@ window.addEventListener('popstate', () => {
     return;
   }
   const top = layers.pop();
-  if (!top) return;
-  if (top.dead) goBack(1);
-  else if (top.inner) top.act(liveLayers(top.dialog).length - 1);
+  // A dead layer's entry is the one this back press just took: nothing else to undo. (Going back
+  // one more here would take the entry of the window below while that window stays open.)
+  if (!top || top.dead) return;
+  if (top.inner) top.act(liveLayers(top.dialog).length - 1);
   else {
     top.act?.();
     top.dialog.close();
