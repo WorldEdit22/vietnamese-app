@@ -1,6 +1,9 @@
 // Helper for the Vietnamese checks (not a test file itself): the Northern words the South says
-// otherwise, the words never said to an older relative, the syllable search and the letter
-// check. Used by the word and pattern tests (content.test.js) and the book's (bok.test.js).
+// otherwise, the words never said to an older relative, the syllable search, the letter check
+// and the guess at an older relative's line to him. Used by the word and pattern tests
+// (content.test.js) and the book's (bok.test.js).
+
+import { ADDRESS as A } from '../data/address.js';
 
 // Northern words with a different Southern word (the South says ly, muỗng, chén, heo, bắp,
 // thơm / khóm, ba, dạ, ốm, nón, mền, xe hơi, trái cây; đó, nha, chụp hình, vậy hả; chiên,
@@ -43,6 +46,26 @@ export function syllableHits(text, list, skip = []) {
     return syl.some((_, i) => startsAt(syl, seq, i));
   });
 }
+
+// The labels that end the Swedish of an older relative's line to him, in the book and in the
+// patterns: anything unlabelled is his own, said to an older relative.
+export const BY_ELDERS = ['(en äldre frågar dig)', '(en äldre säger till dig)'];
+
+// An older relative's line to him: it ends by calling him A.me, after a closing little word or a
+// comma (Vô nhà đi con! Không sao đâu, con.), or it asks about him, A.me as "you", without ạ.
+// His own questions to the elders always end in ạ. A.me last after anything else is him as
+// "me" (ba má con, cao hơn con). A template's gaps are left as gaps.
+const CLOSING = ['đi', 'nha', 'nghen', 'nè', 'ơi', 'không', 'chưa', 'hả', 'vậy', 'đâu', 'thôi', 'hen', 'à', 'mà'];
+export const toHim = (vi) => {
+  const text = gaps(vi);
+  const syl = syllables(text);
+  const me = syllables(A.me);
+  const lastIsMe = startsAt(syl.slice(-me.length), me, 0);
+  const afterComma = text.includes(',') ? syllables(text.slice(text.lastIndexOf(',') + 1)) : [];
+  const callsHim = lastIsMe && (CLOSING.includes(syl.at(-me.length - 1)) || afterComma.join(' ') === me.join(' '));
+  const asksHim = text.trim().endsWith('?') && syllableHits(text, [A.me]).length > 0 && !syllableHits(text, ['ạ', 'dạ']).length;
+  return callsHim || asksHim;
+};
 
 // The Vietnamese alphabet (no f, j, w, z) with its vowel marks and the five tone marks, precomposed.
 const TONES = ['', '̀', '́', '̉', '̃', '̣'];

@@ -5,7 +5,7 @@ import { BOK } from '../data/bok.js';
 import { ADDRESS as A } from '../data/address.js';
 import { englishWords, allStrings } from './english.js';
 import { turkishWords } from './turkish.js';
-import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, syllables, syllableHits, foreignIn } from './vietnamese.js';
+import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, BY_ELDERS, syllables, syllableHits, foreignIn, toHim } from './vietnamese.js';
 
 // The grammar book: Swedish pages with Southern Vietnamese examples. The pages in order, one
 // row per chapter; the alphabet page comes first.
@@ -180,26 +180,13 @@ test('no example uses a Northern-only word', () => {
 });
 
 // An example is said to an older relative unless its Swedish ends by saying otherwise: who else
-// hears it, or that an older relative says it to him.
-const BY_ELDERS = ['(en äldre frågar dig)', '(en äldre säger till dig)'];
+// hears it, or that an older relative says it to him (BY_ELDERS, shared with the patterns).
 const NOT_TO_ELDERS = ['(till en främling)', '(bland jämnåriga)', '(till din flickvän)', '(till ett barn)', '(till barnen)', '(till en yngre)', ...BY_ELDERS];
 const toElders = ([, sv]) => !NOT_TO_ELDERS.some((m) => sv.endsWith(m));
 
-// An older relative's line to him: it ends by calling him A.me, after a closing little word or a
-// comma (Vô nhà đi con! Không sao đâu, con.), or it asks about him, A.me as "you", without ạ.
-// His own questions to the elders always end in ạ. A.me last after anything else is him as
-// "me" (ba má con, cao hơn con).
+// An older relative's line to him is guessed by toHim in tests/vietnamese.js, which the
+// patterns' test uses too.
 const startsWith = (syl, seq) => seq.every((x, j) => syl[j] === x);
-const CLOSING = ['đi', 'nha', 'nghen', 'nè', 'ơi', 'không', 'chưa', 'hả', 'vậy', 'đâu', 'thôi', 'hen', 'à', 'mà'];
-const toHim = (vi) => {
-  const syl = syllables(vi);
-  const me = syllables(A.me);
-  const lastIsMe = startsWith(syl.slice(-me.length), me);
-  const afterComma = vi.includes(',') ? syllables(vi.slice(vi.lastIndexOf(',') + 1)) : [];
-  const callsHim = lastIsMe && (CLOSING.includes(syl.at(-me.length - 1)) || afterComma.join(' ') === me.join(' '));
-  const asksHim = vi.trim().endsWith('?') && syllableHits(vi, [A.me]).length > 0 && !syllableHits(vi, ['ạ', 'dạ']).length;
-  return callsHim || asksHim;
-};
 // A line to a group of children starts by naming them.
 const KIDS = ['mấy đứa', 'các con', 'các cháu'];
 const toKids = (vi) => KIDS.some((k) => startsWith(syllables(vi), syllables(k)));

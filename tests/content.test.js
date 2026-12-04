@@ -9,7 +9,7 @@ import { viForm, capVi } from '../js/viet.js';
 import { fill, fits } from '../js/combine.js';
 import { englishWords, allStrings } from './english.js';
 import { turkishWords } from './turkish.js';
-import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, syllables, gaps, syllableHits, foreign, foreignIn } from './vietnamese.js';
+import { NORTH_ONLY, ELDER_FORBIDDEN, BAN_NOUNS, BY_ELDERS, syllables, gaps, syllableHits, foreign, foreignIn, toHim } from './vietnamese.js';
 
 // ---------- Southern words and forms of address ----------
 
@@ -427,7 +427,7 @@ test('spot checks: food, drinks, the table and the house in sentences', () => {
   assert.ok(!fits('noun:drink', word('drinks:nước đá')), 'nobody drinks ice: "Jag vill dricka is"');
   assert.ok(!fits('noun:drink', word('drinks:nước máy')), 'tap water is not for drinking');
   // Meals and staying over.
-  assert.deepEqual(render('eaten', 2, 0, 'meal:ăn sáng'), ['Con ăn sáng chưa?', 'Har du ätit frukost?']);
+  assert.deepEqual(render('eaten', 2, 0, 'meal:ăn sáng'), ['Con ăn sáng chưa?', 'Har du ätit frukost? (en äldre frågar dig)']);
   assert.deepEqual(render('love', 3, 0, 'meal:ăn sáng'), ['Em muốn ăn sáng không?', 'Vill du äta frukost?']);
   assert.deepEqual(render('eaten', 2, 1, 'home:cởi giày'), ['Dạ, con cởi giày rồi ạ.', 'Ja, jag har tagit av skorna.']);
   assert.deepEqual(render('want', 0, 0, 'home:ngủ lại'), ['Con muốn ngủ lại.', 'Jag vill sova över.']);
@@ -481,7 +481,7 @@ test('spot checks: describing words, the body, time and numbers', () => {
   assert.deepEqual(render('isthere', 1, 0, 'describe:lạt'), ['Có lạt không ạ?', 'Är det smaklöst?']);
   assert.deepEqual(render('isthere', 1, 1, 'describe:lạnh'), ['Có lạnh lắm không ạ?', 'Är det väldigt kallt?']);
   assert.ok(!wordsFor('isthere').includes(word('describe:dở')), 'nobody asks the cook "is it bad?"');
-  assert.deepEqual(render('eaten', 2, 0, 'body:uống thuốc'), ['Con uống thuốc chưa?', 'Har du tagit medicin?']);
+  assert.deepEqual(render('eaten', 2, 0, 'body:uống thuốc'), ['Con uống thuốc chưa?', 'Har du tagit medicin? (en äldre frågar dig)']);
   assert.deepEqual(render('eaten', 2, 1, 'body:hết bệnh'), ['Dạ, con hết bệnh rồi ạ.', 'Ja, jag har blivit frisk.']);
   // Irregular Swedish adjectives.
   const adj = (id) => ['', 't', 'a', 'komp', 'superl'].map((f) => svForm(word(id), f));
@@ -572,7 +572,7 @@ test('spot checks: getting around, money, the countryside, Sweden and jobs', () 
   // The patterns there are already.
   assert.deepEqual(render('want', 0, 0, 'travel:đi du lịch'), ['Con muốn đi du lịch.', 'Jag vill resa.']);
   assert.deepEqual(render('love', 3, 0, 'countryside:câu cá'), ['Em muốn câu cá không?', 'Vill du fiska?']);
-  assert.deepEqual(render('eaten', 2, 0, 'market:đổi tiền'), ['Con đổi tiền chưa?', 'Har du växlat pengar?']);
+  assert.deepEqual(render('eaten', 2, 0, 'market:đổi tiền'), ['Con đổi tiền chưa?', 'Har du växlat pengar? (en äldre frågar dig)']);
   assert.deepEqual(render('eaten', 2, 1, 'travel:đổ xăng'), ['Dạ, con đổ xăng rồi ạ.', 'Ja, jag har tankat.']);
   assert.deepEqual(render('like', 0, 0, 'sweden:cá hồi'), ['Con thích cá hồi.', 'Jag tycker om lax.']);
   // What a later pattern will say with the new kinds.
@@ -647,9 +647,9 @@ test('the seed covers the visit: at least 8 topics and the first six patterns', 
 
 test('spot checks: sentences and their Swedish meanings', () => {
   assert.deepEqual(render('greet', 2, 0, 'family:dì'), ['Con chào dì ạ.', 'Hej, moster!']);
-  assert.deepEqual(render('eaten', 2, 0, 'actions:tắm'), ['Con tắm chưa?', 'Har du duschat?']);
+  assert.deepEqual(render('eaten', 2, 0, 'actions:tắm'), ['Con tắm chưa?', 'Har du duschat? (en äldre frågar dig)']);
   assert.deepEqual(render('eaten', 2, 1, 'actions:ăn'), ['Dạ, con ăn rồi ạ.', 'Ja, jag har ätit.']);
-  assert.deepEqual(render('eaten', 2, 0, 'actions:dậy'), ['Con dậy chưa?', 'Har du gått upp?']);
+  assert.deepEqual(render('eaten', 2, 0, 'actions:dậy'), ['Con dậy chưa?', 'Har du gått upp? (en äldre frågar dig)']);
   assert.deepEqual(render('eaten', 2, 1, 'actions:dậy'), ['Dạ, con dậy rồi ạ.', 'Ja, jag har gått upp.']);
   assert.ok(!wordsFor('eaten').includes(word('actions:ngủ')), 'Con ngủ chưa? asks "are you in bed yet", not "have you slept"');
   // An everyday act is offered to his girlfriend; the elders are invited with mời instead.
@@ -689,7 +689,7 @@ test('spot checks: relatives, everyday verbs and what they mean in Swedish', () 
   assert.deepEqual(render('love', 3, 0, 'actions:ngủ trưa'), ['Em muốn ngủ trưa không?', 'Vill du sova middag?']);
   assert.deepEqual(render('want', 0, 1, 'actions:chụp hình'), ['Con không muốn chụp hình.', 'Jag vill inte ta kort.']);
   assert.ok(!wordsFor('want').includes(word('actions:nằm')), '"Vill ni ligga?" says something else in Swedish');
-  assert.deepEqual(render('eaten', 2, 0, 'actions:đánh răng'), ['Con đánh răng chưa?', 'Har du borstat tänderna?']);
+  assert.deepEqual(render('eaten', 2, 0, 'actions:đánh răng'), ['Con đánh răng chưa?', 'Har du borstat tänderna? (en äldre frågar dig)']);
   assert.deepEqual(render('eaten', 2, 2, 'actions:thay đồ'), ['Dạ, con chưa thay đồ ạ.', 'Nej, jag har inte bytt om än.']);
   assert.deepEqual(render('eaten', 2, 1, 'actions:đi vệ sinh'), ['Dạ, con đi vệ sinh rồi ạ.', 'Ja, jag har gått på toaletten.']);
   assert.equal(svForm(word('family:con'), 'pl'), 'barn');
@@ -876,7 +876,7 @@ test('spot checks: talking with the family', () => {
   assert.deepEqual(render('gift', 0, 0, 'family:dì'), ['Con có chút quà biếu dì ạ.', 'Jag har en liten present till moster.']);
   assert.deepEqual(render('wish', 0, 0, 'family:ông nội'), ['Con chúc ông nội năm mới mạnh khỏe ạ.', 'Gott nytt år och god hälsa, farfar!']);
   assert.deepEqual(render('sorry', 0, 0, 'family:cô'), ['Con xin lỗi cô ạ.', 'Förlåt, faster!']);
-  assert.deepEqual(render('sweden', 0, 0, 'weather:nắng'), ['Bên Thụy Điển có nắng không?', 'Är det soligt i Sverige?']);
+  assert.deepEqual(render('sweden', 0, 0, 'weather:nắng'), ['Bên Thụy Điển có nắng không?', 'Är det soligt i Sverige? (en äldre frågar dig)']);
   assert.deepEqual(render('keepintouch', 1, 0, 'family:bà ngoại'), ['Con nhớ bà ngoại lắm.', 'Jag saknar mormor så mycket.']);
   // Polish the word tasks left for the patterns.
   assert.match(word('phrases:chúc ngủ ngon').note, /đi ngủ nha/, 'a Southerner says Con đi ngủ nha to the elders');
@@ -965,6 +965,75 @@ test("the family's questions about him are headlined by his answer, with the que
     const p = pattern(id);
     assert.deepEqual([p.vi, p.variants[0].vi, p.variants[0].ex[0][0]], [answer, answer, question], id);
   }
+});
+
+// ---------- who says it ----------
+
+// The book's rule, in the patterns: a line is his own, said to an older relative, unless its
+// Swedish ends with BY_ELDERS, "(en äldre frågar dig)" or "(en äldre säger till dig)". A card
+// drills the headline (SV → VI) and shows the variant's as his, so neither may be an older
+// relative's line. toHim (tests/vietnamese.js) guesses those lines, as the book's test does.
+const byElders = (sv) => BY_ELDERS.some((m) => sv.endsWith(m));
+
+test("an older relative's line to him heads nothing, and its Swedish says an older relative says it", () => {
+  assert.ok(toHim(`${A.me} ăn cơm chưa?`) && toHim(`Vô nhà đi ${A.me}!`), 'an elder asks him, an elder calls him');
+  assert.ok(toHim(`Không sao đâu, ${A.me}.`) && toHim(`Ngon không ${A.me}?`), 'an elder calls him after a comma or a question');
+  assert.ok(toHim(`Đẹp hen ${A.me}!`) && toHim(`Ngon mà ${A.me}!`), 'an elder calls him after the little words');
+  assert.ok(!toHim(`${A.me} ngồi đây được không ạ?`) && !toHim(`${A.me} là con út.`) && !toHim(`Dạ, ${A.me} đây!`), 'his own lines');
+  assert.ok(!toHim(`Đây là ba má ${A.me}.`) && !toHim(`Anh Hai cao hơn ${A.me}.`), 'him as "me" at the end');
+  assert.ok(toHim(`${A.me} {w} chưa?`) && !toHim(`dạ, ${A.me} {w} rồi ạ.`) && !toHim(`đây là {w} của ${A.me}.`), 'templates, with their gaps');
+  const bad = [];
+  for (const p of PATTERNS) {
+    if (toElders(p.variants[0]) && toHim(p.vi)) bad.push(`${p.id}: the headline ${p.vi}`);
+    p.variants.forEach((v, i) => {
+      // To a child he is the one who says con.
+      if (!toElders(v)) return;
+      if (toHim(v.vi)) bad.push(`${p.id}#${i}: the variant ${v.vi}`);
+      for (const [vi, sv] of [...v.ex, ...v.t]) if (toHim(vi) && !byElders(sv)) bad.push(`${p.id}#${i}: ${vi} = ${sv}`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});
+
+// Where an older relative's question or remark headed a variant, his answer heads it now and the
+// remark is its first example, labelled (as age, married and siblings above).
+test("an older relative's remark to him is the variant's first example, his answer its headline", () => {
+  const answered = {
+    'howareyou#2': [capVi(`dạ, ba má ${A.me} khỏe ạ`), capVi(`ba má ${A.me} khỏe không?`)],
+    'like#2': [capVi(`${A.me} thích ___`), capVi(`${A.me} thích làm gì?`)],
+    'sleep#1': [capVi(`dạ, ${A.me} ngủ ngon lắm ạ`), capVi(`tối qua ${A.me} ngủ ngon không?`)],
+    'married#1': [capVi(`dạ, tụi ${A.me} chưa biết ạ`), 'Chừng nào hai đứa cưới?'],
+    'married#2': [capVi(`dạ, ${A.me} chưa có con ạ`), capVi(`${A.me} có con chưa?`)],
+    'sick#2': [capVi(`dạ, ${A.me} hơi mệt thôi ạ`), capVi(`${A.me} bị sao vậy?`)],
+    'full#1': [capVi(`dạ, ${A.me} ăn nhiều rồi ạ`), 'Ăn nhiều vô!'],
+    'compliment#1': [capVi(`dạ, ${A.me} cám ơn ạ`), capVi(`${A.me} đẹp trai quá!`)],
+    'help#1': [capVi(`dạ, để ${A.me} phụ một chút ạ`), capVi(`thôi, ${A.me} ngồi chơi đi.`)],
+    'sorry#1': ['Dạ, không sao đâu ạ', capVi(`không sao đâu ${A.me}.`)],
+    'wait#1': [capVi(`${A.you} cứ từ từ ạ`), capVi(`từ từ thôi ${A.me}!`)],
+  };
+  for (const [key, [answer, remark]] of Object.entries(answered)) {
+    const [id, i] = key.split('#');
+    const v = pattern(id).variants[Number(i)];
+    assert.deepEqual([v.vi, v.ex[0][0]], [answer, remark], key);
+    assert.ok(byElders(v.ex[0][1]), `${key}: ${v.ex[0][1]}`);
+  }
+  // Lines toHim cannot tell from his own: an older relative thanks him, tells him what to do,
+  // praises him, speaks of herself as cô, answers with ừ, or asks without naming him.
+  const saidToHim = [
+    ['howareyou', 'Ông bà vẫn khỏe. Cháu khỏe không?'], ['thanks', capVi(`cám ơn ${A.me} nha.`)], ['full', capVi(`${A.me} ăn thêm đi!`)],
+    ['call', capVi(`${A.me} ơi, lại đây!`)], ['introduce', capVi(`${A.me} chào chú Ba đi.`)], ['compliment', capVi(`${A.me} nói tiếng Việt giỏi quá!`)],
+    ['compliment', capVi(`${A.me} cao quá!`)], ['help', capVi(`${A.me} là khách mà!`)], ['gift', capVi(`${A.me} lấy cái này đi.`)],
+    ['speak', 'Tiếng Thụy Điển có khó không?'], ['doing', capVi(`${A.youF} đang nấu cơm.`)], ['must', capVi(`để ${A.youF} chở ${A.me} đi.`)],
+    ['may', capVi(`được, ${A.me} ngồi đi.`)], ['should', 'Ừ, không nên uống nước máy.'], ['right', 'Ừ, đúng rồi.'],
+    ['also', capVi(`${A.youF} thích ăn cay lắm.`)], ['whatever', 'Mai mình đi đâu chơi?'], ['whatever', 'Mấy giờ mình đi?'],
+    ['clock', 'Hai giờ rưỡi rồi.'], ['sweden', 'bên Thụy Điển có {w} không?'],
+  ];
+  const bad = saidToHim.filter(([id, line]) => {
+    const pairs = pattern(id).variants.flatMap((v) => [...v.ex, ...v.t]);
+    const pair = pairs.find(([vi]) => vi === line);
+    return !pair || !byElders(pair[1]);
+  });
+  assert.deepEqual(bad, []);
 });
 
 test('to the elders a guest says dạ, ạ and mời, never a bare command', () => {
