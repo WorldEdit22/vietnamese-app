@@ -90,9 +90,9 @@ test('an example speaks the plain text and shows the bold, with no pronunciation
   assert.ok(html.includes('data-say="Con muốn ăn cơm."'));
   assert.ok(html.includes('Con muốn ăn <b>cơm</b>.'));
   assert.ok(html.includes('Jag vill äta <b>ris</b>.'));
-  assert.ok(html.includes('class="ex-sv"') && html.includes('class="ex-tr"'));
-  assert.ok(html.includes('<div class="ex-sv" lang="vi">'), 'the example is marked as Vietnamese');
-  assert.ok(html.indexOf('ex-sv') < html.indexOf('ex-tr'));
+  assert.ok(html.includes('<div class="ex-vi" lang="vi">Con muốn ăn <b>cơm</b>.</div>'), 'the Vietnamese, marked as Vietnamese');
+  assert.ok(html.includes('<div class="ex-sv">Jag vill äta <b>ris</b>.</div>'), 'then the Swedish');
+  assert.ok(html.indexOf('ex-vi') < html.indexOf('ex-sv'));
   assert.ok(!html.includes('class="hint"'));
 });
 

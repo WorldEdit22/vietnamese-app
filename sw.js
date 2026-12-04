@@ -27,7 +27,7 @@ const ASSETS = [
   'data/address.js',
   'data/alfabet.js',
   'data/bok.js',
-  'data/yardim.js',
+  'data/hjalp.js',
   'data/patterns.js',
   'data/words.js',
   'manifest.webmanifest',

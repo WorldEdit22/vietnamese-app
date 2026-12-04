@@ -135,7 +135,7 @@ test('the word list draws with Swedish labels and no broken values', () => {
   assert.equal((html.match(/class="block/g) || []).length, WORDS.length, 'every word has a block');
   assert.ok(html.includes('data-key="drinks:nước"'));
   assert.ok(html.includes('<span>vatten</span>'), 'the block shows the Swedish');
-  assert.ok(!html.includes('class="b-sv"'), 'the Vietnamese waits until it is switched on');
+  assert.ok(!html.includes('class="b-vi"'), 'the Vietnamese waits until it is switched on');
   assert.ok(clean(html));
 });
 
@@ -185,7 +185,7 @@ test('a word window shows the Vietnamese, its classifier phrase and examples, an
   assert.ok(html.includes('data-say="nước"'), 'with a speaker');
   assert.ok(html.includes('<div class="forms" lang="vi">ly nước</div>'), 'the classifier phrase');
   assert.ok(!html.includes('class="hint"'), 'no pronunciation hint');
-  assert.ok(html.includes('class="ex-sv" lang="vi"'), 'examples');
+  assert.ok(html.includes('class="ex-vi" lang="vi"'), 'examples');
   assert.ok(html.includes('data-act="book"') && html.includes('data-act="translate"'));
   assert.ok(clean(html));
   $('#sheet').close();
@@ -210,8 +210,8 @@ test('a pattern window shows its variants with examples', () => {
   const html = $('#sheet-body').innerHTML;
   assert.ok(html.includes('<h2>Jag vill ___</h2>'), 'Swedish title');
   assert.ok(html.includes('<span lang="vi">Con muốn ___</span>'), 'Vietnamese headline');
-  assert.ok(html.includes('<div class="v-sv" lang="vi">Cho con xin ___</div>') && html.includes('Kan jag få ___?'), 'every variant');
-  assert.ok(html.includes('class="ex-sv" lang="vi"'));
+  assert.ok(html.includes('<div class="v-vi" lang="vi">Cho con xin ___</div>') && html.includes('<div class="v-sv">Kan jag få ___?</div>'), 'every variant');
+  assert.ok(html.includes('class="ex-vi" lang="vi"'));
   assert.ok(!html.includes('class="hint"'));
   assert.ok(clean(html));
   $('#sheet').close();
@@ -367,14 +367,14 @@ const showVi = (checked) => {
 test('the Settings switch shows the Vietnamese on the blocks', () => {
   try {
     showVi(true);
-    assert.ok($('#list').innerHTML.includes('<div class="b-sv" lang="vi">nước</div>'));
+    assert.ok($('#list').innerHTML.includes('<div class="b-vi" lang="vi">nước</div>'));
   } finally {
     showVi(false);
   }
-  assert.ok(!$('#list').innerHTML.includes('class="b-sv"'));
+  assert.ok(!$('#list').innerHTML.includes('class="b-vi"'));
 });
 
-const { YARDIM } = await import('../data/yardim.js');
+const { HJALP } = await import('../data/hjalp.js');
 const clickHelp = (dataset) => $('#help').fire('click', { target: { closest: (s) => (s === '[data-act]' ? { dataset } : null) } });
 const helpRows = () => ($('#help-body').innerHTML.match(/data-act="open-section"/g) || []).length;
 
@@ -385,15 +385,16 @@ test('the ? button opens the help: intro, then the topics in order', () => {
     const html = $('#help-body').innerHTML;
     assert.ok(clean(html));
     assert.ok(html.includes(`<h2>${METIN.help.title}</h2>`), 'the title');
-    assert.ok(html.includes('class="gd-intro"') && html.includes(YARDIM.intro), 'the intro shows');
-    assert.equal(helpRows(), YARDIM.sections.length);
+    assert.ok(html.includes('class="gd-intro"') && html.includes(HJALP.intro), 'the intro shows');
+    assert.equal(helpRows(), HJALP.sections.length);
     const ids = [...html.matchAll(/data-act="open-section" data-id="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(ids, ['practice', 'browse', 'windows', 'search', 'translate', 'book', 'ai', 'settings', 'routine']);
-    clickHelp({ act: 'open-section', id: 'routine' });
+    assert.deepEqual(ids, ['practice', 'browse', 'windows', 'search', 'translate', 'book', 'ai', 'settings', 'phone', 'routine']);
+    clickHelp({ act: 'open-section', id: 'phone' });
     assert.ok($('#help-body').innerHTML.includes('data-act="back"') && !helpRows(), 'a topic page');
+    assert.ok($('#help-body').innerHTML.includes('<h2>Din telefon</h2>') && $('#help-body').innerHTML.includes('<b>Lägg till på startskärmen</b>'));
     assert.ok(clean($('#help-body').innerHTML));
     clickHelp({ act: 'back' });
-    assert.equal(helpRows(), YARDIM.sections.length, 'back shows the list');
+    assert.equal(helpRows(), HJALP.sections.length, 'back shows the list');
   } finally {
     if ($('#help').open) $('#help').close();
     $('#help-btn').fire('click');

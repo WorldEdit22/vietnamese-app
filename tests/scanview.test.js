@@ -43,8 +43,8 @@ test('without a Gemini key the list offers Settings instead of the photo button'
 test('the list shows reading, empty and error states, and every saved scan', () => {
   assert.ok(scansListHtml([], { hasKey: true, status: 'reading' }).includes(S.reading));
   assert.ok(scansListHtml([], { hasKey: true, status: 'empty' }).includes(S.none));
-  const err = scansListHtml([], { hasKey: true, status: { error: 'Hata.' } });
-  assert.ok(err.includes('Hata.') && err.includes('data-act="retry-read"') && err.includes(S.retry));
+  const err = scansListHtml([], { hasKey: true, status: { error: 'Något gick fel.' } });
+  assert.ok(err.includes('Något gick fel.') && err.includes('data-act="retry-read"') && err.includes(S.retry));
   const list = scansListHtml([scan([['Ett.']], { id: 'a' }), scan([['Två.']], { id: 'b' })], { hasKey: true, status: null });
   assert.equal((list.match(/data-act="open-scan"/g) || []).length, 2);
   assert.ok(list.includes('data-act="delete-scan" data-id="b"'));
@@ -57,7 +57,8 @@ test('a sentence shows translation, structure and every word, or its loading and
   for (const text of ['Jag vill gå.', S.structure, 'Con är subjektet.', S.words, '>gå<', 'đi (verb)']) assert.ok(html.includes(text), text);
   assert.ok(html.includes('data-say="Con muốn đi."'));
   assert.ok(html.includes('<span lang="vi">Con muốn đi.</span>'), 'the sentence is marked as Vietnamese');
-  assert.ok(html.includes('<div class="w-tr" lang="vi">đi</div>'));
+  assert.ok(html.includes('<div class="w-vi" lang="vi">đi</div>'));
+  assert.ok(html.includes('<p class="sent-sv">Jag vill gå.</p>') && html.includes('<div class="w-sv">gå</div>'), 'the Swedish');
   assert.ok(sentenceHtml('Kom.', undefined, 'loading').includes(S.explaining));
   const err = sentenceHtml('Kom.', undefined, { error: 'Fel.' });
   assert.ok(err.includes('Fel.') && err.includes('data-act="retry-explain"'));

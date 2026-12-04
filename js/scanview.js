@@ -64,19 +64,19 @@ export function scanHtml(scan, isExplained) {
 // status: null | 'loading' | { error }.
 export function sentenceHtml(sentence, data, status) {
   let h =
-    `<div class="s-tr sent-text"><span lang="vi">${esc(sentence)}</span>` +
+    `<div class="s-vi sent-text"><span lang="vi">${esc(sentence)}</span>` +
     `<button class="say" data-say="${esc(sentence)}" aria-label="${esc(T.aria.listen)}">${SPEAKER}</button></div>`;
   if (data) {
     h +=
-      `<p class="sent-en">${esc(data.sv)}</p>` +
+      `<p class="sent-sv">${esc(data.sv)}</p>` +
       (data.structure ? `<div class="sub"><span>${esc(S.structure)}</span></div><p class="sent-structure">${esc(data.structure)}</p>` : '') +
       (data.words.length
         ? `<div class="sub"><span>${esc(S.words)}</span></div><div class="words">` +
           data.words
             .map(
               (w) =>
-                `<div class="word"><div class="w-tr" lang="vi">${esc(w.w)}</div><div class="w-base" lang="vi">${esc(w.base)}</div>` +
-                `<div class="w-en">${esc(w.sv)}</div><div class="w-parts">${esc(w.parts)}</div></div>`,
+                `<div class="word"><div class="w-vi" lang="vi">${esc(w.w)}</div><div class="w-base" lang="vi">${esc(w.base)}</div>` +
+                `<div class="w-sv">${esc(w.sv)}</div><div class="w-parts">${esc(w.parts)}</div></div>`,
             )
             .join('') +
           '</div>'

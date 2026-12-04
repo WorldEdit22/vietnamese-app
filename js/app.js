@@ -17,7 +17,7 @@ import { translatorHtml, resultHtml } from './translateview.js';
 import { alfabetBodyHtml } from './alfabeview.js';
 import { guideListHtml, guideSectionHtml } from './guideview.js';
 import { BOK } from '../data/bok.js';
-import { YARDIM } from '../data/yardim.js';
+import { HJALP } from '../data/hjalp.js';
 import { T } from './metin.js';
 
 // Every visible string comes from T (js/metin.js) or the data; app.js has no text of its own.
@@ -152,7 +152,7 @@ function blockHtml(x, showIcon) {
     `<div class="block${sel ? ' sel' : ''}" data-key="${esc(keyOf(x))}" role="button" tabindex="0"` +
     ` aria-pressed="${sel}" aria-label="${esc(`${x.label}, ${x.vi}`)}">` +
     `<div class="b-label">${dot}<span>${esc(x.label)}</span></div>` +
-    (ui.showVi ? `<div class="b-sv" lang="vi">${esc(x.vi)}</div>` : '') +
+    (ui.showVi ? `<div class="b-vi" lang="vi">${esc(x.vi)}</div>` : '') +
     `<button class="b-info" aria-label="${esc(T.aria.details)}">${INFO}</button>` +
     (showIcon ? `<span class="b-icon">${CAT[x.cat].icon}</span>` : '') +
     `</div>`
@@ -314,7 +314,7 @@ function ensureSession() {
   return session;
 }
 
-// "N tekrar · M yeni" for the selection and direction; M is what today's dose still allows.
+// "N repetitioner · M nya" for the selection and direction; M is what today's dose still allows.
 function practiceCounts() {
   const today = dayOf(Date.now());
   const cards = selectionCards();
@@ -433,8 +433,8 @@ function exHtml(vi, sv, opts = {}) {
   const svH = opts.svParts ? partsHtml(opts.svParts) : esc(sv);
   return (
     `<div class="ex">${sayButton(vi)}` +
-    `<div><div class="ex-sv" lang="vi">${viH}</div>` +
-    `<div class="ex-tr">${svH}</div>` +
+    `<div><div class="ex-vi" lang="vi">${viH}</div>` +
+    `<div class="ex-sv">${svH}</div>` +
     (opts.from ? `<div class="ex-from">${esc(opts.from)}</div>` : '') +
     `</div></div>`
   );
@@ -487,7 +487,7 @@ function headHtml(key, title, x, { meta = '', forms = '' } = {}) {
   return (
     `<div class="s-top"><div class="grabber"></div>` +
     `<div class="s-head"><h2>${esc(title)}</h2>${headButtons()}</div></div>` +
-    `<div class="s-tr"><span lang="vi">${esc(x.vi)}</span>${sayButton(x.vi.replace(/_+|…|\.\.\./g, ' '))}</div>` +
+    `<div class="s-vi"><span lang="vi">${esc(x.vi)}</span>${sayButton(x.vi.replace(/_+|…|\.\.\./g, ' '))}</div>` +
     (forms ? `<div class="forms" lang="vi">${esc(forms)}</div>` : '') +
     (meta ? `<div class="s-meta">${meta}</div>` : '') +
     recallHtml(rows)
@@ -501,8 +501,8 @@ function patternSheet(p) {
   p.variants.forEach((v, i) => {
     h +=
       `<section class="variant">` +
-      `<div class="v-sv" lang="vi">${esc(v.vi)}</div>` +
-      `<div class="v-tr">${esc(v.sv)}</div>` +
+      `<div class="v-vi" lang="vi">${esc(v.vi)}</div>` +
+      `<div class="v-sv">${esc(v.sv)}</div>` +
       (v.note ? `<p class="note">${esc(v.note)}</p>` : '') +
       examplesHtml(patternExamples(p, i, exampleOpts()), (w) => w.label) +
       aiHtml(`${p.key}#${i}`, i) +
@@ -531,7 +531,7 @@ function wordSheet(w) {
 
 let scanView = null;
 let readStatus = null; // the list's status: null | 'reading' | 'empty' | { error }
-let pendingPhoto = null; // the shrunk photo, kept for "Tekrar dene"
+let pendingPhoto = null; // the shrunk photo, kept for "Försök igen"
 const explainStatus = new Map(); // sentence → 'loading' | { error }
 
 const errorText = (e) => (e instanceof AIError ? e.message : T.ai.failed);
@@ -967,8 +967,8 @@ const openBook = () => bookWindow.open();
 
 const helpWindow = guideWindow(help, $('#help-body'), () => ({
   title: T.help.title,
-  intro: YARDIM.intro,
-  sections: YARDIM.sections,
+  intro: HJALP.intro,
+  sections: HJALP.sections,
   alphabet: () => '',
 }));
 

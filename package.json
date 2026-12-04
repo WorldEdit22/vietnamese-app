@@ -1,12 +1,13 @@
 {
-  "name": "swedish-app",
+  "name": "vietnamese-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Learn everyday Swedish patterns and words, explained in Turkish. Home-screen web app for iPhone.",
+  "description": "Learn everyday Southern Vietnamese words and patterns, explained in Swedish. Home-screen web app for Android and iPhone.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/",
     "serve": "node tools/serve.mjs",
-    "sample": "node tools/sample.mjs"
+    "sample": "node tools/sample.mjs",
+    "review": "node tools/review.mjs"
   }
 }

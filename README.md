@@ -1,28 +1,30 @@
 # Tiếng Việt – sydvietnamesiska på svenska
 
-En liten, snabb webbapp som lär ut sydvietnamesiska, så som den talas i Vietnam i dag, med alla förklaringar på svenska. Den är gjord för dig som ska träffa och prata med släktingar från södra Vietnam, och den installeras på hemskärmen på en iPhone.
+En liten, snabb webbapp som lär ut sydvietnamesiska, så som den talas i Vietnam i dag, med alla förklaringar på svenska. Den är gjord för den som ska besöka och prata med släktingar i södra Vietnam. Den installeras från Chrome på Android och fungerar också på iPhone.
 
 Allt som syns i appen är svenska och vietnamesiska. Koden, kommentarerna i koden och utvecklarnas anteckningar kan vara på engelska.
 
-Appen är en omarbetad kopia av Svenska-appen (`../swedish-app`), som i sin tur kommer från den turkiska appen. Vi pratar som till en äldre släkting: du säger *con*, tilltalar med *cô* eller *chú*, svarar *dạ* och avslutar artiga meningar med *ạ*.
+Appen är byggd från Svenska-appen. Den pratar som till en äldre släkting: du säger *con* om dig själv, tilltalar med *cô* eller *chú*, svarar *dạ* och avslutar artiga meningar med *ạ*. De orden finns bara i `data/address.js`, så de ändras på ett enda ställe.
 
 ## Vad appen innehåller
 
-- **Ord** och **Mönster**: vanliga ord och meningsmönster, med klassord och exempel.
+- **Ord** och **Mönster**: drygt tusen ord och ett åttiotal meningsmönster för ett besök hos familjen, med klassord, exempel och det nordliga ordet där norr säger något annat.
 - **Öva**: repetition med glömskekurva, som Anki. Båda riktningarna har egen takt: SV → VI (säga) och VI → SV (förstå).
-- **Grammatik**: korta avsnitt med exempel du kan trycka på, från ljud och bokstäver till längre meningar.
-- **Hjälp**: knappen **?** förklarar vad appen är till för och föreslår en daglig rutin.
-- **Översättning** och **fler exempel** med gratis AI (valfritt, kräver nätet).
+- **Grammatik**: korta sidor i sju kapitel, från bokstäver och toner till längre meningar, med exempel att lyssna på.
+- **Hjälp**: knappen **?** förklarar varje del av appen, telefonen och en daglig vana.
+- **Översätt** (kräver internet), och **fler exempel** och fotoskanning med en gratis AI (frivilligt).
 
 Inget ramverk, inget byggsteg och ingen serverkod: bara HTML, CSS och JavaScript-moduler.
 
 ## Köra testerna
 
-Du behöver Node.js (valfri ny version). Själva appen behöver ingenting.
+Du behöver Node.js 22 eller nyare. Själva appen behöver ingenting.
 
 ```sh
 node --test tests/
 ```
+
+I Git Bash på Windows, om `node` inte finns i PATH: `"/c/Program Files/nodejs/node.exe" --test tests/`.
 
 Lokal server för att prova appen utan hosting:
 
@@ -30,27 +32,65 @@ Lokal server för att prova appen utan hosting:
 node tools/serve.mjs 8091
 ```
 
-Öppna adressen som skrivs ut i Safari på telefonen (samma wifi). Allt fungerar utom offlineläget.
+Öppna adressen som skrivs ut i Chrome på telefonen (samma wifi). Allt fungerar utom offlineläget.
 
-Ikonerna ritas om med `node tools/make-icons.mjs`.
+Ikonerna ritas om med `node tools/make-icons.mjs`. `node tools/sample.mjs` skriver ut meningar byggda av mönstren, för korrläsning.
+
+## Granskningslistan
+
+En modersmålstalare kan granska all vietnamesiska i appen i ett enda kalkylark.
+
+1. Skapa listan:
+
+   ```sh
+   node tools/review.mjs
+   ```
+
+   (I Git Bash på Windows: `"/c/Program Files/nodejs/node.exe" tools/review.mjs`.) Den skriver `granskning.csv` i appens mapp. Filen hör inte till git; ange en annan sökväg efter kommandot om du vill ha den någon annanstans.
+2. Öppna filen i Excel, eller importera den i Google Kalkylark (välj semikolon som avgränsare om den frågar).
+3. Granskaren skriver i kolumnen **Rättelse**: den rätta vietnamesiskan, eller en kort kommentar. En tom ruta betyder att raden är rätt. Svenskan granskas inte här.
+
+Kolumnerna:
+
+| Kolumn | Innehåll |
+|---|---|
+| Typ | **Ord**, **Exempel**, **Mönster**, **Byggd mening** eller **Bok** |
+| Var | var raden finns i appen: ämnet (ord), mönstrets svenska namn (mönster) eller sidans titel i Grammatik (bok) |
+| Vietnamesiska | texten som den står i appen, med tilltalet ifyllt (*con*, *cô chú*) |
+| Svenska | betydelsen |
+| Anteckning | ordets klassord, anteckning och nordliga ord; mönstrets tips; för en byggd mening ordet och mallen |
+| Rättelse | tom, för granskaren |
+
+En **byggd mening** är ett urval: varje mall i ett mönster fylld med två av sina ord (ett om bara ett passar), samma ord varje gång. Appen bygger många fler meningar av samma mall.
+
+### Föra in rättelserna
+
+Gå igenom raderna som har något i **Rättelse** och ändra i datafilerna:
+
+- **Ord** och deras **Exempel**: `data/words.js`, under ämnet i **Var**.
+- **Mönster**, deras **Exempel** och **Byggd mening**: `data/patterns.js`, mönstret med det svenska namnet i **Var**. En byggd mening rättas i mallen som **Anteckning** visar, så att alla meningar av den blir rätt, eller i ordet om felet sitter där.
+- **Bok**: `data/bok.js`, sidan med titeln i **Var**; exemplen på sidan *Bokstäver och toner* står i `data/alfabet.js`.
+- Ska tilltalet vara ett annat (till exempel *bác* i stället för *cô chú*): ändra bara `data/address.js`.
+
+Kör sedan testerna och skapa listan igen för att se att allt kom med.
 
 ## Hosting på GitHub Pages
 
-Appen måste serveras över HTTPS för att fungera offline från hemskärmen. GitHub Pages är gratis:
+Appen måste serveras över HTTPS för att fungera offline från startskärmen. GitHub Pages är gratis:
 
 1. Skapa ett **publikt** GitHub-repo och lägg upp mappen på grenen `main`.
 2. Öppna **Settings → Pages**, välj "Deploy from a branch", `main` och `/ (root)`, och spara.
 3. Efter en minut är appen uppe på sin github.io-adress.
-4. Öppna adressen i **Safari** på iPhone och tryck **Dela → Lägg till på hemskärmen**.
+4. Android: öppna adressen i **Chrome**, tryck på menyn **⋮** och välj **Lägg till på startskärmen** eller **Installera app**. iPhone: öppna den i **Safari** och tryck **Dela → Lägg till på hemskärmen**.
 
 Framsteg sparas på varje telefon. Ta en säkerhetskopia i inställningarna då och då.
 
-### Tillsammans med de andra apparna
+### Samma adress som andra appar
 
-Appen delar webbplats (`github.io`) med Svenska-appen och den turkiska appen, och därmed webbläsarens lagring. För att hålla isär dem:
+Appen kan dela webbplats (`github.io`) med andra appar, och därmed webbläsarens lagring. För att hålla isär dem:
 
-- Lagringsnycklarna här börjar med `vi.` (Svenska använder `sv.`, den turkiska `tl.`).
-- Offline-cachen heter `vietnamese-v…` och tjänstearbetaren tar bara bort cachar som börjar med `vietnamese-`.
-- En säkerhetskopia från en app avvisas av de andra.
+- Lagringsnycklarna här börjar med `vi.`.
+- Offline-cachen heter `vietnamese-v…`, och tjänstearbetaren tar bara bort cachar som börjar med `vietnamese-`.
+- En säkerhetskopia från en annan app avvisas.
 
 Höj `CACHE` i `sw.js` vid varje ny version.

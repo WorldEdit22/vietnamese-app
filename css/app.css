@@ -331,7 +331,7 @@ main {
 }
 .b-info svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .b-label .dot { transform: translateY(-1px); }
-.b-sv { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.b-vi { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .b-icon { position: absolute; right: 10px; bottom: 9px; font-size: 13px; }
 
 .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
@@ -582,7 +582,7 @@ dialog#translator { height: 92vh; height: 92dvh; }
 .tr-msg { flex: 1; margin: 0; color: var(--faint); font-size: 16px; }
 .tr-msg.err { color: var(--danger); }
 .tr-link { display: inline-block; margin: 14px 2px 0; color: var(--accent); font-size: 14px; font-weight: 700; }
-.s-tr { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+.s-vi { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 4px; }
 .s-meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
 
 .recall-row { margin: 8px 0; }
@@ -604,8 +604,8 @@ dialog#translator { height: 92vh; height: 92dvh; }
 .note { color: var(--muted); font-size: 14px; margin: 6px 0; }
 
 .variant { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }
-.v-sv { font-weight: 800; font-size: 17px; }
-.v-tr { color: var(--muted); font-size: 14px; }
+.v-vi { font-weight: 800; font-size: 17px; }
+.v-sv { color: var(--muted); font-size: 14px; }
 
 .sub {
   display: flex;
@@ -631,8 +631,8 @@ dialog#translator { height: 92vh; height: 92dvh; }
   background: var(--card);
   box-shadow: var(--shadow-press);
 }
-.ex-sv { font-size: 16px; }
-.ex-tr { color: var(--muted); font-size: 14px; }
+.ex-vi { font-size: 16px; }
+.ex-sv { color: var(--muted); font-size: 14px; }
 
 /* The forms line on a word's window. */
 .forms { color: var(--muted); font-size: 13px; margin-top: 4px; }
@@ -722,7 +722,7 @@ dialog#translator { height: 92vh; height: 92dvh; }
 .sent.done { text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
 .sent-text { font-size: 19px; align-items: flex-start; }
-.sent-en { font-size: 17px; margin: 10px 0 4px; }
+.sent-sv { font-size: 17px; margin: 10px 0 4px; }
 .sent-structure { font-size: 15px; line-height: 1.5; margin: 4px 0; }
 .words { display: grid; gap: 8px; }
 .word {
@@ -735,9 +735,9 @@ dialog#translator { height: 92vh; height: 92dvh; }
   background: var(--card);
   box-shadow: var(--shadow-press);
 }
-.w-tr { font-weight: 800; color: var(--hl); }
+.w-vi { font-weight: 800; color: var(--hl); }
 .w-base { color: var(--muted); font-size: 14px; text-align: right; }
-.w-en { grid-column: 1 / -1; }
+.w-sv { grid-column: 1 / -1; }
 .w-parts { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 .not-used { color: var(--faint); font-size: 13px; margin: 6px 2px 0; }
 .ex b { color: var(--hl); font-weight: 800; }
