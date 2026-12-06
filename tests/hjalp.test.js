@@ -98,6 +98,13 @@ const isShown = (label) => {
 };
 const starred = (text) => [...text.matchAll(/\*([^*]+)\*/g)].map((m) => m[1]);
 
+test('a help sentence that names a pattern group sends a person to Browse: Practice has no groups', () => {
+  const browse = `*${T.practice.modes.browse}*`;
+  const sentences = HJALP.sections.map(textOf).join(' ').split(/(?<=[.:!?])\s+/);
+  const bad = sentences.filter((s) => Object.values(GROUPS).some((g) => s.includes(`*${g}*`)) && !s.includes(browse));
+  assert.deepEqual(bad, []);
+});
+
 test('every *label* the help names is one the app shows (Chrome\'s menu only in the phone topic)', () => {
   const bad = [];
   for (const s of HJALP.sections) {

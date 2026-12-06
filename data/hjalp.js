@@ -130,7 +130,7 @@ export const HJALP = {
       sub: 'Lite varje dag räcker',
       blocks: [
         { p: 'Öva 5 till 10 minuter om dagen. Kort och ofta är bättre än länge och sällan.' },
-        { p: 'Inför ett besök: öva gruppen *Familjen* under *Mönster*. Hör du ett nytt ord hos familjen, sök efter det under *Bläddra*.' },
+        { p: 'Inför ett besök: gå igenom gruppen *Familjen* under *Mönster* i *Bläddra*. Hör du ett nytt ord hos familjen, sök efter det där.' },
         { tip: 'Lyssna på hur familjen säger orden och härma dem. Så låter det i söder.' },
       ],
     },
