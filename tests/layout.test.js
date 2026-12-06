@@ -69,6 +69,11 @@ test('the Show answer button is large; the topic icon sits in the card corner', 
   assert.ok(rule(css, '.pc-icon').includes('position: absolute'));
 });
 
+test("Practice hides the tab bar, and the list then clears the phone's bottom edge", () => {
+  assert.ok(rule(css, '.tabs[hidden]').includes('display: none'), '.tabs sets display, so hidden needs its own rule');
+  assert.ok(rule(css, 'body:has(.tabs[hidden]) main').includes('padding-bottom: calc(16px + env(safe-area-inset-bottom))'));
+});
+
 test('the bars sit outside the scrolling area', () => {
   assert.ok(!rule(css, '.tabs').includes('position: fixed'));
   assert.ok(!rule(css, '.top').includes('position: sticky'));

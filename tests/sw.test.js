@@ -53,11 +53,11 @@ test("activate deletes only this app's old caches", async () => {
   // The Svenska and Turkish apps on the same github.io origin keep their offline copies.
   const deleted = [];
   const handlers = load({
-    keys: async () => ['vietnamese-v0', 'swedish-v7', 'turkish-v17', 'vietnamese-v1'],
+    keys: async () => ['vietnamese-v0', 'swedish-v7', 'turkish-v17', 'vietnamese-v1', 'vietnamese-v2'],
     delete: async (k) => deleted.push(k),
   });
   let done;
   handlers.activate({ waitUntil: (p) => (done = p) });
   await done;
-  assert.deepEqual(deleted, ['vietnamese-v0']);
+  assert.deepEqual(deleted, ['vietnamese-v0', 'vietnamese-v1']);
 });

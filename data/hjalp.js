@@ -13,8 +13,8 @@ export const HJALP = {
       title: 'Öva',
       sub: 'Kort som kommer tillbaka i rätt tid',
       blocks: [
-        { p: 'Välj *Öva* överst och *Ord* eller *Mönster* längst ner. Med knapparna under *Öva* väljer du ett ämne eller en mönstergrupp. Korten kommer ett i taget: säg svaret för dig själv och tryck sedan på *Visa svaret*.' },
-        { p: 'Säg hur det gick: *Glömde*, *Svårt* eller *Lätt*. Varje knapp visar när kortet kommer tillbaka. Ett glömt kort kommer snart igen, ett lätt mycket senare.' },
+        { p: 'Välj *Öva* överst. Ord och mönster kommer blandade, ett kort i taget: säg svaret för dig själv och tryck sedan på *Visa svaret*.' },
+        { p: 'Säg hur det gick: *Glömde*, *Svårt* eller *Lätt*. Varje knapp visar när kortet kommer tillbaka. Ett nytt kort kommer tillbaka en gång till samma dag och sedan dagen efter; därefter blir det allt längre mellan gångerna.' },
         {
           list: [
             'Tryckte du fel? *Ångra* tar tillbaka svaret.',

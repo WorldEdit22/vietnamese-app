@@ -8,7 +8,7 @@ Object.defineProperty(globalThis, 'localStorage', {
   value: { getItem: (k) => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, String(v)) },
 });
 // Saved settings from before the two switches existed.
-saved.set('vi.ui',JSON.stringify({ tab: 'words', sort: { words: 'todo', patterns: 'learned' }, status: { words: 'learned' } }));
+saved.set('vi.ui',JSON.stringify({ tab: 'words', sort: { words: 'todo', patterns: 'learned' }, status: { words: 'learned' }, topic: 'drinks' }));
 // Marks from before practice mode, migrated once on first load.
 saved.set('vi.learned',JSON.stringify({ 'food:bröd': 1 }));
 // The Turkish and Svenska apps' data on the same origin must not be read.
@@ -123,13 +123,13 @@ test('old learned marks become known in both directions', () => {
   assert.equal(store.card('food:ekmek', 'say'), undefined, "the Turkish app's marks are not migrated");
 });
 
-test('saved learned sorts and the status filter are dropped', () => {
+test('saved learned sorts, the status filter and the practice topic are dropped', () => {
   assert.equal(store.ui.sort.words, 'topic');
   assert.equal(store.ui.sort.patterns, 'common');
   assert.equal(store.ui.status, undefined);
   assert.equal(store.ui.mode, 'practice');
   assert.equal(store.ui.dir, 'say');
-  assert.equal(store.ui.topic, 'all');
+  assert.equal(store.ui.topic, undefined);
 });
 
 test('setCard saves under vi.practice', () => {

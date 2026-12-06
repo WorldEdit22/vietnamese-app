@@ -15,7 +15,7 @@ export const T = {
   },
   all: 'Alla',
   aria: {
-    wordType: 'Ordtyp', patternGroup: 'Mönstergrupp', topic: 'Ämne', details: 'Detaljer', listen: 'Lyssna', close: 'Stäng', back: 'Tillbaka',
+    wordType: 'Ordtyp', patternGroup: 'Mönstergrupp', details: 'Detaljer', listen: 'Lyssna', close: 'Stäng', back: 'Tillbaka',
     translate: 'Översätt', book: 'Grammatik', swap: 'Byt språk', clearText: 'Rensa texten', deleteScan: 'Ta bort skanningen',
   },
   clear: (n) => `Rensa (${n})`,

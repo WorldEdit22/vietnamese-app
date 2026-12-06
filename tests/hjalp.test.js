@@ -39,6 +39,8 @@ test('practice names both directions, the daily dose and the week before an item
   assert.ok(text.includes(String(NEW_PER_DAY)), 'the new cards a day');
   assert.equal(HOLD_DAYS, 7);
   assert.match(text, /en vecka/);
+  assert.match(text, /blandade/);
+  assert.match(text, /en gång till samma dag/);
 });
 
 test('the book topic names the book, its chapters, the letters and tones on its first page, and Next', () => {

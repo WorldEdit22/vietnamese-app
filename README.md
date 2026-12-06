@@ -9,7 +9,7 @@ Appen är byggd från Svenska-appen. Den pratar som till en äldre släkting: du
 ## Vad appen innehåller
 
 - **Ord** och **Mönster**: drygt tusen ord och ett åttiotal meningsmönster för ett besök hos familjen, med klassord, exempel och det nordliga ordet där norr säger något annat.
-- **Öva**: repetition med glömskekurva, som Anki. Båda riktningarna har egen takt: SV → VI (säga) och VI → SV (förstå).
+- **Öva**: repetition med glömskekurva, som Anki, med ord och mönster blandade i en hög. Båda riktningarna har egen takt: SV → VI (säga) och VI → SV (förstå). Ett nytt kort kommer en gång till samma dag, sedan efter 1 dag och sedan efter ungefär 3, 8 och 20 dagar; *Svårt* och *Glömde* gör det kortets uppehåll kortare från och med då.
 - **Grammatik**: korta sidor i sju kapitel, från bokstäver och toner till längre meningar, med exempel att lyssna på.
 - **Hjälp**: knappen **?** förklarar varje del av appen, telefonen och en daglig vana.
 - **Översätt** (kräver internet), och **fler exempel** och fotoskanning med en gratis AI (frivilligt).

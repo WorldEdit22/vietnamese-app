@@ -1,16 +1,30 @@
-// Spaced-repetition scheduling for practice mode (shared byte for byte by both apps).
+// Spaced-repetition scheduling for practice mode (shared byte for byte by all three apps),
+// on AnkiDroid's rhythm: a card is learned in two steps on the same day, then comes back
+// after 1 day, then about 3, 8, 20 days (Easy plays the part of Anki's "Good").
 //
-// A card is { ivl, due, last, prev, seen }: ivl is the current interval in days, due the
-// day number it is next due (null for a card marked New), last the latest grade,
-// prev the state before that answer (stored without its own prev, so it never nests),
-// seen the day of the latest answer (missing on cards from before it was recorded).
-// A card that has never been answered is simply undefined. Everything here is pure;
-// the random source and "today" are passed in so tests can fix them.
+// A card is { ivl, due, last, prev, seen, ease, step }: ivl is the current interval in days
+// (0 while the card is being learned today), due the day number it is next due (null for a
+// card marked New), last the latest grade, prev the state before that answer (stored without
+// its own prev, so it never nests), seen the day of the latest answer, ease how fast its
+// interval grows, and step its learning step (only while ivl is 0). seen, ease and step are
+// missing on cards from before they were recorded. A card that has never been answered is
+// simply undefined. Everything here is pure; the random source and "today" are passed in so
+// tests can fix them.
 
 export const DIRS = ['say', 'understand'];
 export const NEW_PER_DAY = 15;
 export const MASTERED_DAYS = 21;
+// Short waits are counted in cards: a card forgotten while being learned comes back this many
+// cards later (about Anki's 1 minute)...
 export const REQUEUE_GAP = 4;
+// ...and one answered Hard or Easy while being learned, or a forgotten review card, this many
+// (Anki's 10 minutes).
+export const LEARN_GAP = 10;
+export const LEARN_STEPS = 2;
+export const START_EASE = 2.5;
+export const MIN_EASE = 1.3;
+const HARD_EASE = 0.15;
+const FORGOT_EASE = 0.2;
 // New cards are drawn at random from this many of the most common unseen items, so the
 // two directions get different words while beginners still meet useful ones first.
 export const NEW_POOL = 60;
@@ -34,23 +48,54 @@ export function fuzz(days, rand = Math.random) {
 }
 
 export const isNew = (card) => !card || card.last === 'new';
+// Being learned today: answered, but not yet away for a day.
+export const isLearning = (card) => !isNew(card) && card.ivl === 0;
 export const isKnown = (card) => !isNew(card) && card.ivl >= 1;
 export const isMastered = (card) => !isNew(card) && card.ivl >= MASTERED_DAYS;
 
-// The interval before fuzz; also the number on the answer button.
+const easeOf = (card) => card?.ease ?? START_EASE;
+// A new card starts on the first step; one being learned from before steps were recorded is on the last.
+const stepOf = (card) => (isNew(card) ? 0 : card.step ?? LEARN_STEPS - 1);
+const lowered = (ease, by) => Math.max(MIN_EASE, Math.round((ease - by) * 100) / 100);
+
+// The interval before fuzz, 0 for a card that comes back today; also the number on the answer button.
 export function nextInterval(card, grade) {
+  if (isNew(card) || isLearning(card)) {
+    if (grade !== 'easy') return 0;
+    return stepOf(card) + 1 < LEARN_STEPS ? 0 : 1;
+  }
   if (grade === 'forgot') return 0;
-  const base = isNew(card) ? 0 : card.ivl;
-  if (base === 0) return grade === 'easy' ? 3 : 1; // new, or starting over after Forgot
-  const factor = grade === 'easy' ? 2.5 : 1.2;
-  return Math.max(base + 1, Math.round(base * factor));
+  const hard = Math.max(card.ivl + 1, Math.round(card.ivl * 1.2));
+  if (grade === 'hard') return hard;
+  return Math.max(hard + 1, Math.round(card.ivl * easeOf(card)));
 }
 
-const stripped = (card) => (card ? { ivl: card.ivl, due: card.due, last: card.last, prev: null } : null);
+const stripped = (card) => {
+  if (!card) return null;
+  const out = { ivl: card.ivl, due: card.due, last: card.last, prev: null };
+  if (card.ease != null) out.ease = card.ease;
+  if (card.step != null) out.step = card.step;
+  return out;
+};
 
 export function answer(card, grade, today, rand = Math.random) {
-  const ivl = grade === 'forgot' ? 0 : fuzz(nextInterval(card, grade), rand);
-  return { ivl, due: today + ivl, last: grade, prev: stripped(card), seen: today };
+  const learning = isNew(card) || isLearning(card);
+  const ivl = fuzz(nextInterval(card, grade), rand);
+  let ease = easeOf(card);
+  if (!learning && grade === 'hard') ease = lowered(ease, HARD_EASE);
+  if (!learning && grade === 'forgot') ease = lowered(ease, FORGOT_EASE);
+  const out = { ivl, due: today + ivl, last: grade, prev: stripped(card), seen: today, ease };
+  if (ivl === 0) {
+    if (!learning) out.step = LEARN_STEPS - 1; // a forgotten review card relearns from the last step
+    else out.step = grade === 'forgot' ? 0 : grade === 'hard' ? stepOf(card) : stepOf(card) + 1;
+  }
+  return out;
+}
+
+// How many cards later an answered card comes back in this round, or null when it leaves for a day or more.
+export function againIn(card, grade) {
+  if (nextInterval(card, grade) > 0) return null;
+  return grade === 'forgot' && (isNew(card) || isLearning(card)) ? REQUEUE_GAP : LEARN_GAP;
 }
 
 // Replaces the last answer: the grade is applied to the state before it.
@@ -84,22 +129,26 @@ export function newCandidates(keys, cardOf, today, otherOf = () => undefined) {
   return keys.filter((k) => isNew(cardOf(k)) && !seenWithin(otherOf(k), today, HOLD_DAYS));
 }
 
-// Due cards oldest first (shuffled within a day, the sort is stable), then new cards, at random
-// from the first `pool` candidates. Due cards answered in the other direction today go last,
-// after the new cards, so they are not fresh in memory.
-export function buildQueue(keys, cardOf, today, newLeft, rand = Math.random, otherOf = () => undefined, pool = NEW_POOL) {
+// pools: [[keys, size], ...], each list in its own order (words most common first, patterns most
+// useful first) with how many of its first new candidates go into the draw.
+// Due cards from every list, oldest first (shuffled within a day, the sort is stable), then new
+// cards, at random from all the lists' candidates together. Due cards answered in the other
+// direction today go last, after the new cards, so they are not fresh in memory.
+export function buildQueue(pools, cardOf, today, newLeft, rand = Math.random, otherOf = () => undefined) {
+  const keys = pools.flatMap(([list]) => list);
   const due = keys.filter((k) => {
     const c = cardOf(k);
     return !isNew(c) && c.due <= today;
   });
   const sorted = shuffle(due, rand).sort((x, y) => cardOf(x).due - cardOf(y).due);
   const fresh = (k) => !seenWithin(otherOf(k), today, 1);
-  const news = shuffle(newCandidates(keys, cardOf, today, otherOf).slice(0, pool), rand).slice(0, Math.max(0, newLeft));
+  const drawn = pools.flatMap(([list, size]) => newCandidates(list, cardOf, today, otherOf).slice(0, size));
+  const news = shuffle(drawn, rand).slice(0, Math.max(0, newLeft));
   return [...sorted.filter(fresh), ...news, ...sorted.filter((k) => !fresh(k))];
 }
 
-export function requeue(queue, key) {
-  const at = Math.min(REQUEUE_GAP, queue.length);
+export function requeue(queue, key, gap = REQUEUE_GAP) {
+  const at = Math.min(gap, queue.length);
   return [...queue.slice(0, at), key, ...queue.slice(at)];
 }
 

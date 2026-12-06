@@ -5,7 +5,7 @@ import { fits } from './combine.js';
 import { patternExamples, wordExamples, wordPatternPairs, slotOf } from './examples.js';
 import { viForm, compareVi } from './viet.js';
 import { store } from './store.js';
-import { answer, buildQueue, correct, dayOf, DIRS, isKnown, isMastered, isNew, newCandidates, NEW_POOL, nextInterval, PATTERN_POOL, requeue, status, unqueue } from './srs.js';
+import { againIn, answer, buildQueue, correct, dayOf, DIRS, isKnown, isMastered, isNew, newCandidates, NEW_POOL, nextInterval, PATTERN_POOL, requeue, status, unqueue } from './srs.js';
 import { cardHtml, countsText, doneHtml, recallHtml } from './practiceview.js';
 import { PROVIDERS, AIError, generate, patternPrompt, wordPrompt, readPage, explainSentence } from './ai.js';
 import { reloadOnUpdate } from './update.js';
@@ -191,15 +191,11 @@ function renderProgress() {
   else $('#progress').textContent = T.mastered(all.filter(mastered).length, all.length);
 }
 
-// The chip row: pattern groups on Patterns; on Words, word types (Browse) or topics (Practice).
+// The chip row, in Browse only: pattern groups on Patterns, word types on Words.
 function chipRow() {
   const all = [['all', T.all, '']];
   if (ui.tab === 'patterns') {
     return { attr: 'data-group', current: ui.pgroup, label: T.aria.patternGroup, chips: all.concat(Object.entries(GROUPS).map(([id, label]) => [id, label, ''])) };
-  }
-  if (ui.mode === 'practice') {
-    const topics = CATEGORIES.map((c) => [c.id, c.label, `<span aria-hidden="true">${esc(c.icon)}</span>`]);
-    return { attr: 'data-topic', current: ui.topic, label: T.aria.topic, chips: all.concat(topics) };
   }
   const types = Object.entries(TYPES).map(([id, t]) => [id, t.label, `<span class="dot t-${id}"></span>`]);
   return { attr: 'data-type', current: ui.type, label: T.aria.wordType, chips: all.concat(types) };
@@ -212,6 +208,8 @@ function renderControls() {
   $('#controls').hidden = !listTab;
   renderClear();
   $('#gear').setAttribute('aria-pressed', String(!listTab));
+  // Practice mixes words and patterns, so the Words / Patterns bar has nothing to switch there.
+  $('.tabs').hidden = practice;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (!listTab) {
     renderProgress();
@@ -223,9 +221,10 @@ function renderControls() {
     b.classList.toggle('on', b.dataset.mode === ui.mode);
     b.setAttribute('aria-pressed', String(b.dataset.mode === ui.mode));
   });
-  // Practice has nothing to search or sort; the direction switch takes the sort menu's place.
+  // Practice has nothing to search, sort or filter; the direction switch takes the sort menu's place.
   $('.search-row').hidden = practice;
   $('#sort').hidden = practice;
+  $('#types').hidden = practice;
   $('#dir').hidden = !practice;
   $('#dir').textContent = T.practice.dirs[ui.dir];
 
@@ -266,10 +265,10 @@ function setTab(tab) {
 
 // ---------- practice ----------
 //
-// One card at a time from the tab and chip the user is on, in the chosen direction.
+// One card at a time from every word and pattern, in the chosen direction.
 // session: { sig, queue, face, revealed, undo }
-//   sig       the tab, chip, direction and day the queue was built for; when any of them
-//             changes (a new day too), the next render builds a fresh queue
+//   sig       the direction and day the queue was built for; when either changes
+//             (a new day too), the next render builds a fresh queue
 //   face      what the front card shows, with its key; made once per card shown, so
 //             revealing keeps the same example
 //   undo      { key, dir, before, wasNew } for the last answer, until the queue is rebuilt
@@ -278,17 +277,16 @@ let session = null;
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// Words of the chosen topic, most common first; patterns of the chosen group, most useful first.
-// Only items in the data, so cards for removed words never come up.
-function selectionKeys() {
-  if (ui.tab === 'patterns') return PATTERNS.filter((p) => ui.pgroup === 'all' || p.group === ui.pgroup).map(keyOf);
-  return BY_COMMON.filter((w) => ui.topic === 'all' || w.cat === ui.topic).map(keyOf);
-}
+// Words most common first and patterns most useful first. Only items in the data, so cards
+// for removed words never come up.
+const WORD_KEYS = BY_COMMON.map(keyOf);
+const PATTERN_KEYS = PATTERNS.map(keyOf);
+const PRACTICE_KEYS = [...WORD_KEYS, ...PATTERN_KEYS];
 
-const selectionCards = () => selectionKeys().map((key) => store.card(key, ui.dir));
+const practiceCards = () => PRACTICE_KEYS.map((key) => store.card(key, ui.dir));
 // The same item's card in the other direction: what was just practised there is held back here.
 const otherOf = (key) => store.card(key, ui.dir === 'say' ? 'understand' : 'say');
-const offerable = (today) => newCandidates(selectionKeys(), (key) => store.card(key, ui.dir), today, otherOf);
+const offerable = (today) => newCandidates(PRACTICE_KEYS, (key) => store.card(key, ui.dir), today, otherOf);
 
 // See practiceview.js for the face's fields: native is the Swedish, target the Vietnamese.
 function faceOf(x) {
@@ -305,19 +303,19 @@ function faceOf(x) {
 
 function ensureSession() {
   const today = dayOf(Date.now());
-  const sig = `${ui.tab}|${ui.tab === 'patterns' ? ui.pgroup : ui.topic}|${ui.dir}|${today}`;
+  const sig = `${ui.dir}|${today}`;
   if (session?.sig !== sig) {
-    const pool = ui.tab === 'patterns' ? PATTERN_POOL : NEW_POOL;
-    const queue = buildQueue(selectionKeys(), (key) => store.card(key, ui.dir), today, store.doseLeft(ui.dir, today), Math.random, otherOf, pool);
+    const pools = [[WORD_KEYS, NEW_POOL], [PATTERN_KEYS, PATTERN_POOL]];
+    const queue = buildQueue(pools, (key) => store.card(key, ui.dir), today, store.doseLeft(ui.dir, today), Math.random, otherOf);
     session = { sig, queue, face: null, revealed: false, undo: null };
   }
   return session;
 }
 
-// "N repetitioner · M nya" for the selection and direction; M is what today's dose still allows.
+// "N repetitioner · M nya" in this direction; M is what today's dose still allows.
 function practiceCounts() {
   const today = dayOf(Date.now());
-  const cards = selectionCards();
+  const cards = practiceCards();
   const due = cards.filter((c) => !isNew(c) && c.due <= today).length;
   const fresh = Math.min(store.doseLeft(ui.dir, today), offerable(today).length);
   return countsText(due, Math.max(0, fresh));
@@ -325,7 +323,7 @@ function practiceCounts() {
 
 function doneState() {
   const today = dayOf(Date.now());
-  const cards = selectionCards();
+  const cards = practiceCards();
   const ahead = cards.filter((c) => !isNew(c) && c.due > today).map((c) => c.due - today);
   return { newToday: store.doseUsed(ui.dir, today), canMore: offerable(today).length > 0, nextIn: ahead.length ? Math.min(...ahead) : null };
 }
@@ -357,7 +355,8 @@ function answerCard(grade) {
   store.setCard(key, dir, answer(before, grade, today, Math.random));
   if (wasNew) store.useDose(dir, today);
   s.queue = s.queue.slice(1);
-  if (grade === 'forgot') s.queue = requeue(s.queue, key);
+  const gap = againIn(before, grade);
+  if (gap != null) s.queue = requeue(s.queue, key, gap);
   s.undo = { key, dir, before, wasNew };
   s.revealed = false;
   renderList();
@@ -1242,10 +1241,9 @@ $('#sort').addEventListener('change', (e) => {
 });
 
 $('#types').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-type], [data-group], [data-topic]');
+  const b = e.target.closest('[data-type], [data-group]');
   if (!b) return;
   if (b.dataset.group) ui.pgroup = b.dataset.group;
-  else if (b.dataset.topic) ui.topic = b.dataset.topic;
   else ui.type = b.dataset.type;
   store.saveUi();
   renderControls();

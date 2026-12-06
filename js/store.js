@@ -52,12 +52,14 @@ function loadPractice() {
 }
 
 // The "todo" and "learned" sorts and the status filter are gone; saved ones fall back to the default.
+// So is the practice topic: Practice mixes everything.
 function sanitiseUi(ui) {
   const sort = { patterns: 'common', words: 'topic', ...ui.sort };
   if (sort.patterns === 'todo' || sort.patterns === 'learned') sort.patterns = 'common';
   if (sort.words === 'todo' || sort.words === 'learned') sort.words = 'topic';
   ui.sort = sort;
   delete ui.status;
+  delete ui.topic;
   return ui;
 }
 
@@ -74,7 +76,6 @@ export const store = {
     pgroup: 'all',
     mode: 'practice',
     dir: 'say',
-    topic: 'all',
     showVi: false, // blocks show the Swedish; the Vietnamese is for checking yourself
   })),
   settings: load(KEYS.settings, { provider: '', keys: {}, models: {} }),

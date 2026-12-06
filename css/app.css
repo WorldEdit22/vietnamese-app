@@ -457,6 +457,9 @@ main {
   background: var(--bar);
   box-shadow: var(--bar-shadow-bottom);
 }
+/* Practice hides the bar; the list then keeps clear of the phone's bottom edge itself. */
+.tabs[hidden] { display: none; }
+body:has(.tabs[hidden]) main { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .tabs button {
   flex: 1;
   border: 0;

@@ -581,6 +581,7 @@ test("searching Patterns also looks in the variants' Vietnamese and Swedish", ()
 
 const { esc } = await import('../js/html.js');
 const { isNew } = await import('../js/srs.js');
+const { intervalText } = await import('../js/practiceview.js');
 const { PATTERNS } = await import('../data/patterns.js');
 const ui = store.ui;
 const today = () => dayOf(Date.now());
@@ -590,7 +591,6 @@ const reveal = () => tapList({ '[data-act]': { act: 'reveal' } });
 const answerWith = (grade) => tapList({ '[data-grade]': { grade } });
 const act = (name) => tapList({ '[data-act]': { act: name } });
 const setMode = (mode) => $('#mode').fire('click', { target: { closest: (s) => (s === '[data-mode]' ? { dataset: { mode } } : null) } });
-const tapChip = (dataset) => $('#types').fire('click', { target: { closest: () => ({ dataset }) } });
 // The Swedish on the front of the card on screen (the say side).
 const front = () => $('#list').innerHTML.match(/<div class="pc-native">([^<]*)<\/div>/)?.[1];
 const label = (x) => esc(x.label);
@@ -604,14 +604,14 @@ const heldBack = (id, dir) => {
   const seen = store.card(id, otherDir(dir))?.seen;
   return seen != null && today() - seen < 7;
 };
-const newWords = (dir, cat) => BY_RANK.filter((w) => (!cat || w.cat === cat) && isNew(store.card(w.id, dir)) && !heldBack(w.id, dir));
+const newWords = (dir) => BY_RANK.filter((w) => isNew(store.card(w.id, dir)) && !heldBack(w.id, dir));
 
-// Runs fn in Practice (after setup); then back to Browse with the cards, the dose, the direction and the topic as they were.
+// Runs fn in Practice (after setup); then back to Browse with the cards, the dose and the direction as they were.
 // Math.random near 1 leaves every shuffle in order, so new cards come most common first and the tests can name them.
 function inPractice(fn, setup = () => {}) {
   const cards = structuredClone(store.cards);
   const daily = structuredClone(store.practice.daily);
-  const { dir, topic } = ui;
+  const { dir } = ui;
   const random = Math.random;
   Math.random = () => 0.999;
   try {
@@ -624,7 +624,7 @@ function inPractice(fn, setup = () => {}) {
     store.replaceCards(cards);
     store.practice.daily = daily;
     store.savePractice();
-    Object.assign(ui, { dir, topic });
+    Object.assign(ui, { dir });
     store.saveUi();
   }
 }
@@ -658,9 +658,11 @@ test("Practice shows the most common word's native text and hides the search row
       assert.equal($('#clear-sel').hidden, true);
       assert.equal($('#dir').hidden, false);
       assert.equal($('#dir').textContent, 'SV → VI');
-      assert.ok($('#types').innerHTML.includes('data-topic="food"'), 'topic chips');
-      assert.ok(!$('#types').innerHTML.includes('data-type='), 'no word-type chips');
+      assert.equal($('#types').hidden, true, 'no chips');
+      assert.equal($('.tabs').hidden, true, 'no Words / Patterns bar');
     });
+    assert.equal($('#types').hidden, false, 'Browse shows its chips again');
+    assert.equal($('.tabs').hidden, false, 'and the bar');
     assert.equal($('.search-row').hidden, false, 'Browse shows the search row again');
     assert.equal($('#sort').hidden, false);
     assert.equal($('#clear-sel').hidden, false);
@@ -681,13 +683,13 @@ test('revealing shows three answers; answering Easy saves the card and shows the
     assert.equal((html.match(/data-grade="/g) || []).length, 3);
     assert.ok(html.includes(target(a.vi)), 'the Vietnamese is on the back');
     assert.ok(!html.includes('pc-hint'), 'without a pronunciation hint');
-    assert.ok(html.includes(METIN.practice.days(1)) && html.includes(METIN.practice.days(3)), "a new card's intervals");
+    assert.equal(html.split(`<span class="grade-ivl">${esc(intervalText(0))}</span>`).length - 1, 3, "a new card's buttons all say today");
     assert.ok(clean(html));
 
     answerWith('easy');
     const card = store.card(a.id, 'say');
     assert.equal(card.last, 'easy');
-    assert.ok(card.due > t);
+    assert.deepEqual([card.due, card.step], [t, 1], 'still today, on the second step');
     assert.equal(store.doseLeft('say', t), dose - 1, "a new card uses one of the day's new cards");
     html = $('#list').innerHTML;
     assert.equal(front(), label(b));
@@ -713,6 +715,57 @@ test('Forgot brings the card back 4 cards later', () =>
       answerWith('easy');
     }
     assert.deepEqual(shown, [b, c, d, e, a].map(label));
+  }));
+
+test('Easy on a new card brings it back 10 cards later; Easy again sends it away for a day', () =>
+  inPractice(() => {
+    const t = today();
+    const words = newWords('say');
+    reveal();
+    answerWith('easy');
+    const shown = [];
+    for (let i = 0; i < 11; i++) {
+      shown.push(front());
+      reveal();
+      answerWith('easy');
+    }
+    assert.deepEqual(shown, [...words.slice(1, 11), words[0]].map(label));
+    const card = store.card(words[0].id, 'say');
+    assert.deepEqual([card.ivl, card.due, 'step' in card], [1, t + 1, false]);
+  }));
+
+test('a forgotten review card comes back 10 cards later, then leaves for a day with a lower ease', () => {
+  const w = newWords('say').at(-1);
+  inPractice(
+    () => {
+      const t = today();
+      assert.equal(front(), label(w), 'the due card comes first');
+      reveal();
+      answerWith('forgot');
+      assert.deepEqual([store.card(w.id, 'say').step, store.card(w.id, 'say').ease], [1, 2.3]);
+      const shown = [];
+      for (let i = 0; i < 11; i++) {
+        shown.push(front());
+        reveal();
+        answerWith('easy');
+      }
+      assert.equal(shown.indexOf(label(w)), 10);
+      assert.deepEqual([store.card(w.id, 'say').ivl, store.card(w.id, 'say').due], [1, t + 1]);
+    },
+    () => store.setCard(w.id, 'say', { ivl: 8, due: today() - 1, last: 'easy', prev: null }),
+  );
+});
+
+test('a card still being learned comes back after leaving Practice and returning', () =>
+  inPractice(() => {
+    const [a, b] = newWords('say');
+    reveal();
+    answerWith('easy');
+    assert.equal(front(), label(b));
+    $('#gear').fire('click'); // to Settings and back: a fresh stack
+    $('#gear').fire('click');
+    assert.equal(front(), label(a), 'due today, so first in the new stack');
+    assert.ok($('#progress').textContent.startsWith(METIN.practice.counts(1, 0).split(' · ')[0]), $('#progress').textContent);
   }));
 
 test('Undo after Forgot restores the card and leaves it in the queue once', () =>
@@ -741,14 +794,18 @@ test('Undo after the last card of a session brings that card back', () => {
   inPractice(
     () => {
       const [a] = newWords('say');
-      assert.equal(store.doseLeft('say', t), 1, 'one card in this session');
+      assert.equal(store.doseLeft('say', t), 1, 'one new card in this session');
+      reveal();
+      answerWith('easy');
+      assert.equal(front(), label(a), 'the only card comes straight back for its second step');
       reveal();
       answerWith('easy');
       const html = $('#list').innerHTML;
       assert.ok(html.includes(METIN.practice.done) && html.includes('data-act="undo"'), 'Undo on the done screen');
       act('undo');
-      assert.equal(store.card(a.id, 'say'), undefined, 'as it was: never answered');
-      assert.equal(store.doseLeft('say', t), 1, 'its new-card count is given back');
+      const card = store.card(a.id, 'say');
+      assert.deepEqual([card.ivl, card.step], [0, 1], 'as it was: on its second step');
+      assert.equal(store.doseLeft('say', t), 0, 'a second answer gives back no new card');
       assert.equal(front(), label(a), 'the card is back');
       assert.ok(!$('#list').innerHTML.includes('data-act="undo"'));
     },
@@ -770,7 +827,7 @@ test('after 15 new cards: Done for today with More; More gives 15 more', () =>
       return n;
     };
     assert.equal(store.doseLeft('say', t), 15);
-    assert.equal(answerAll(), 15);
+    assert.equal(answerAll(), 30, 'each new card comes twice');
     let html = $('#list').innerHTML;
     assert.ok(html.includes(METIN.practice.done));
     assert.ok(html.includes(METIN.practice.newToday(15)));
@@ -779,7 +836,7 @@ test('after 15 new cards: Done for today with More; More gives 15 more', () =>
 
     act('more');
     assert.equal(store.doseLeft('say', t), 15);
-    assert.equal(answerAll(), 15, 'More gives 15 more');
+    assert.equal(answerAll(), 30, 'More gives 15 more, each coming twice');
     html = $('#list').innerHTML;
     assert.ok(html.includes(METIN.practice.newToday(30)));
     assert.ok(clean(html));
@@ -910,43 +967,26 @@ test("words done as new in one direction don't come up as new in the other the s
     for (const w of [a, b, c]) assert.ok(!html.includes(target(w.vi)), w.vi);
   }));
 
-test('"M new" and More count only the new cards that may be offered', () => {
-  const drinks = WORDS.filter((w) => w.cat === 'drinks');
+test('"M new" and More count only the new cards that may be offered', () =>
   inPractice(
     () => {
       assert.equal($('#progress').textContent, METIN.practice.counts(0, 0));
-      assert.ok(!$('#list').innerHTML.includes('data-act="more"'), 'no More: every drink was just answered the other way');
+      assert.ok(!$('#list').innerHTML.includes('data-act="more"'), 'no More: everything was just answered the other way');
     },
     () => {
-      for (const w of drinks) store.setCard(w.id, 'understand', { ivl: 3, due: today() + 3, last: 'easy', prev: null, seen: today() });
-      Object.assign(ui, { dir: 'say', topic: 'drinks' });
+      const t = today();
+      const answered = { ivl: 3, due: t + 3, last: 'easy', prev: null, seen: t };
+      const keys = [...WORDS.map((w) => w.id), ...PATTERNS.map((p) => p.key)];
+      store.replaceCards(Object.fromEntries(keys.map((k) => [k, { understand: answered }])));
+      ui.dir = 'say';
     },
-  );
-});
+  ));
 
-test('a topic chip limits practice to that topic', () =>
-  inPractice(() => {
-    tapChip({ topic: 'drinks' });
-    assert.equal(ui.topic, 'drinks');
-    assert.ok($('#types').innerHTML.includes('class="chip on" data-topic="drinks"'));
-    const drinks = newWords('say', 'drinks');
-    assert.equal($('#progress').textContent, METIN.practice.counts(0, Math.min(15, drinks.length)));
-    const shown = [];
-    for (let i = 0; i < 3; i++) {
-      shown.push(front());
-      reveal();
-      answerWith('easy');
-    }
-    assert.deepEqual(shown, drinks.slice(0, 3).map(label));
-  }));
-
-test('on Patterns, practice starts with the most useful pattern; the back shows a variant and an example', () =>
-  inPractice(() => {
-    tabTo('patterns');
-    try {
-      const p = PATTERNS.find((x) => isNew(store.card(x.key, 'say')));
-      assert.equal(front(), esc(p.sv));
-      assert.ok($('#types').innerHTML.includes('data-group="family"'), 'group chips');
+test('a pattern card in the mix shows an example on the front, and a variant and the example on the back', () => {
+  const p = PATTERNS[0];
+  inPractice(
+    () => {
+      assert.equal(front(), esc(p.sv), 'the due pattern comes first');
       // The front also shows one of its own example sentences, in Swedish.
       const pairs = p.variants.flatMap((v) => v.ex);
       const shown = pairs.find(([, sv]) => $('#list').innerHTML.includes(`<div class="pc-front-ex"><div class="pc-native">${esc(sv)}</div>`));
@@ -957,32 +997,41 @@ test('on Patterns, practice starts with the most useful pattern; the back shows 
       assert.ok(p.variants.some((v) => html.includes(target(v.vi))), "one of the pattern's own variants");
       assert.ok(html.includes(target(shown[0])), 'the same example in Vietnamese on the back');
       assert.ok(clean(html));
-    } finally {
-      tabTo('words');
-    }
-  }));
+    },
+    () => store.setCard(p.key, 'say', { ivl: 3, due: today() - 1, last: 'easy', prev: null }),
+  );
+});
 
-test("on Patterns, a beginner's new cards come at random from the 20 most useful", () =>
-  inPractice(() => {
-    let seed = 7; // repeatable "random"
-    Math.random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-    tabTo('patterns');
-    try {
-      const top = PATTERNS.slice(0, 20).map((p) => esc(p.sv));
-      const n = Math.min(15, PATTERNS.length); // the day's dose, or every pattern while there are fewer
-      const shown = [];
-      for (let i = 0; i < n; i++) {
-        shown.push(front());
+test('new cards mix the 60 most common words and the 20 most useful patterns, at random', () => {
+  const words = newWords('say').slice(0, 60).map(label);
+  const pats = PATTERNS.filter((p) => isNew(store.card(p.key, 'say'))).slice(0, 20).map((p) => esc(p.sv));
+  inPractice(
+    () => {
+      const shown = new Set();
+      for (let i = 0; i < 40 && shown.size < 15 && $('#list').innerHTML.includes('data-act="reveal"'); i++) {
+        shown.add(front());
         reveal();
         answerWith('easy');
       }
-      assert.ok(shown.every((s) => top.includes(s)), shown.join(' | '));
-      assert.equal(new Set(shown).size, n, 'each once');
-      assert.notDeepEqual(shown, top.slice(0, n), 'at random');
-    } finally {
-      tabTo('words');
-    }
-  }));
+      assert.equal(shown.size, 15);
+      assert.ok([...shown].every((s) => words.includes(s) || pats.includes(s)), [...shown].join(' | '));
+      assert.ok([...shown].some((s) => pats.includes(s)) && [...shown].some((s) => words.includes(s)), 'both kinds');
+    },
+    () => {
+      let seed = 7; // repeatable "random", set before the stack is built
+      Math.random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    },
+  );
+});
+
+test('Practice is the same mix whichever tab Browse was on', () => {
+  tabTo('patterns');
+  try {
+    inPractice(() => assert.equal(front(), label(newWords('say')[0])));
+  } finally {
+    tabTo('words');
+  }
+});
 
 test('the title row shows due and new counts', () => {
   const w = newWords('say').at(-1); // the least common word, made due below
@@ -997,7 +1046,7 @@ test('the title row shows due and new counts', () => {
       assert.equal($('#progress').textContent, METIN.practice.counts(0, fresh));
       reveal();
       answerWith('easy');
-      assert.equal($('#progress').textContent, METIN.practice.counts(0, fresh - 1));
+      assert.equal($('#progress').textContent, METIN.practice.counts(1, fresh - 1), 'the new card, still being learned, is due today');
     },
     () => {
       const t = today();
